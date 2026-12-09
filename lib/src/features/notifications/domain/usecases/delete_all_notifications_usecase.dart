@@ -7,7 +7,5 @@ class DeleteAllNotificationsUseCase {
 
   DeleteAllNotificationsUseCase(this.repository);
 
-  Future<Either<Failure, void>> call() {
-    return repository.deleteAllNotifications();
-  }
+  Future<Either<Failure, void>> call() => repository.deleteAllNotifications();
 }

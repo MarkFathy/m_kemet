@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OtpTimerResendSection extends StatelessWidget {
   final bool isLoading;
@@ -25,48 +24,48 @@ class OtpTimerResendSection extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: isLoading
-          ? Padding(
-              padding: EdgeInsets.symmetric(vertical: 8.h),
-              child: AppProgressIndicator.small(
-                size: 22.r,
-                strokeWidth: 2.5,
-                color: AppColors.darkNavy,
+  Widget build(BuildContext context) => Center(
+    child: isLoading
+        ? Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: AppProgressIndicator.small(
+              size: 22,
+              strokeWidth: 2.5,
+              color: AppColors.darkNavy,
+            ),
+          )
+        : secondsRemaining > 0
+        ? Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 4,
+            children: [
+              Text(
+                S.of(context).resendIn,
+                style: getTextStyle().greyColor.w400.s14,
               ),
-            )
-          : secondsRemaining > 0
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      S.of(context).resendIn,
-                      style: getTextStyle().greyColor.w400.s14,
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      _formatTimer(secondsRemaining),
-                      style: getTextStyle().darkNavy.w700.s14,
-                    ),
-                  ],
-                )
-              : Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      S.of(context).didNotReceiveCode,
-                      style: getTextStyle().greyColor.w400.s14,
-                    ),
-                    TextButton(
-                      onPressed: onResend,
-                      child: Text(
-                        S.of(context).resendCode,
-                        style: getTextStyle().darkNavy.w700.s14,
-                      ),
-                    ),
-                  ],
+              Text(
+                _formatTimer(secondsRemaining),
+                style: getTextStyle().darkNavy.w700.s14,
+              ),
+            ],
+          )
+        : Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                S.of(context).didNotReceiveCode,
+                style: getTextStyle().greyColor.w400.s14,
+              ),
+              TextButton(
+                onPressed: onResend,
+                child: Text(
+                  S.of(context).resendCode,
+                  style: getTextStyle().darkNavy.w700.s14,
                 ),
-    );
-  }
+              ),
+            ],
+          ),
+  );
 }

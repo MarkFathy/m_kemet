@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
@@ -10,32 +10,31 @@ import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
+import 'package:m_kemet/src/core/responsive/responsive.dart';
 import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
 import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
-import 'package:m_kemet/src/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:m_kemet/src/features/auth/presentation/cubit/auth_state.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   final UserType? userType;
 
-  const ForgotPasswordScreen({
-    super.key,
-    this.userType,
-  });
+  const ForgotPasswordScreen({super.key, this.userType});
 
   @override
   Widget build(BuildContext context) {
     final selectedType = userType ?? UserType.jobSeeker;
 
-    return BlocProvider<AuthCubit>(
-      create: (context) => sl<AuthCubit>()..setUserType(selectedType),
+    return BlocProvider<AuthBloc>(
+      create: (context) => sl<AuthBloc>()..setUserType(selectedType),
       child: _ForgotPasswordView(userType: selectedType),
     );
   }
@@ -62,7 +61,9 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
 
   void _onSendResetCodePressed() {
     if (_formKey.currentState?.validate() ?? false) {
-      context.read<AuthCubit>().forgotPassword(_accountController.text.trim());
+      unawaited(
+        context.read<AuthBloc>().forgotPassword(_accountController.text.trim()),
+      );
     }
   }
 
@@ -70,17 +71,23 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
   Widget build(BuildContext context) {
     final isEmployer = widget.userType == UserType.employer;
 
-    return BlocConsumer<AuthCubit, AuthState>(
+    return BlocConsumer<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state.status == AuthStatus.error && state.errorMessage != null) {
           CustomSnackBar.showError(context, message: state.errorMessage!);
         } else if (state.status == AuthStatus.otpSent) {
-          Go.toNamed(
-            NamedRoutes.otpVerification,
-            arguments: OtpScreenArgs(
-              email: _accountController.text.trim(),
-              userType: widget.userType,
-              isPasswordReset: true,
+          CustomSnackBar.showSuccess(
+            context,
+            message: state.successMessage ?? S.of(context).otpSentSuccess,
+          );
+          unawaited(
+            Go.toNamed(
+              NamedRoutes.otpVerification,
+              arguments: OtpScreenArgs(
+                email: _accountController.text.trim(),
+                userType: widget.userType,
+                isPasswordReset: true,
+              ),
             ),
           );
         }
@@ -90,11 +97,11 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
 
         return AppScaffold(
           safeTop: true,
-          safeBottom: true,
+          maxContentWidth: Responsive.formMaxWidth,
           backgroundColor: const Color(0xFFF7F9FC),
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: EdgeInsets.symmetric(
+            padding: const EdgeInsets.symmetric(
               horizontal: AppPadding.pW20,
               vertical: AppPadding.pH16,
             ),
@@ -128,7 +135,11 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                     label: S.of(context).emailLabel,
                     hint: S.of(context).emailHint,
                     inputType: TextInputType.emailAddress,
-                    prefixIcon: Icon(Icons.email_outlined, color: AppColors.greyColor, size: 20.sp),
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                      color: AppColors.greyColor,
+                      size: 20,
+                    ),
                     validator: (value) => Validators.validateEmail(
                       value,
                       emptyMessage: S.of(context).emailHint,
@@ -152,8 +163,12 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                   // Return to Login Link
                   Center(
                     child: TextButton.icon(
-                      onPressed: () => Go.back(),
-                      icon: Icon(Icons.arrow_back_rounded, color: AppColors.darkNavy, size: 18.sp),
+                      onPressed: Go.back,
+                      icon: const Icon(
+                        Icons.arrow_back_rounded,
+                        color: AppColors.darkNavy,
+                        size: 18,
+                      ),
                       label: Text(
                         S.of(context).signInNow,
                         style: getTextStyle().darkNavy.w600.s14,

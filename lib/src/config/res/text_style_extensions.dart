@@ -1,6 +1,5 @@
 import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension TextStyleEx on TextStyle {
   TextStyle get bold => copyWith(fontWeight: FontWeight.bold);
@@ -12,30 +11,31 @@ extension TextStyleEx on TextStyle {
   TextStyle get w400 => copyWith(fontWeight: FontWeight.w400);
   TextStyle get w300 => copyWith(fontWeight: FontWeight.w300);
 
-  TextStyle get s8 => copyWith(fontSize: 8.sp);
-  TextStyle get s10 => copyWith(fontSize: 10.sp);
-  TextStyle get s11 => copyWith(fontSize: 11.sp);
-  TextStyle get s12 => copyWith(fontSize: 12.sp);
-  TextStyle get s13 => copyWith(fontSize: 13.sp);
-  TextStyle get s14 => copyWith(fontSize: 14.sp);
-  TextStyle get s15 => copyWith(fontSize: 15.sp);
-  TextStyle get s16 => copyWith(fontSize: 16.sp);
-  TextStyle get s18 => copyWith(fontSize: 18.sp);
-  TextStyle get s20 => copyWith(fontSize: 20.sp);
-  TextStyle get s22 => copyWith(fontSize: 22.sp);
-  TextStyle get s24 => copyWith(fontSize: 24.sp);
-  TextStyle get s26 => copyWith(fontSize: 26.sp);
-  TextStyle get s28 => copyWith(fontSize: 28.sp);
-  TextStyle get s32 => copyWith(fontSize: 32.sp);
-  TextStyle get s40 => copyWith(fontSize: 40.sp);
-  TextStyle get s50 => copyWith(fontSize: 50.sp);
+  TextStyle get s8 => copyWith(fontSize: 8.0);
+  TextStyle get s10 => copyWith(fontSize: 10.0);
+  TextStyle get s11 => copyWith(fontSize: 11.0);
+  TextStyle get s12 => copyWith(fontSize: 12.0);
+  TextStyle get s13 => copyWith(fontSize: 13.0);
+  TextStyle get s14 => copyWith(fontSize: 14.0);
+  TextStyle get s15 => copyWith(fontSize: 15.0);
+  TextStyle get s16 => copyWith(fontSize: 16.0);
+  TextStyle get s18 => copyWith(fontSize: 18.0);
+  TextStyle get s20 => copyWith(fontSize: 20.0);
+  TextStyle get s22 => copyWith(fontSize: 22.0);
+  TextStyle get s24 => copyWith(fontSize: 24.0);
+  TextStyle get s26 => copyWith(fontSize: 26.0);
+  TextStyle get s28 => copyWith(fontSize: 28.0);
+  TextStyle get s32 => copyWith(fontSize: 32.0);
+  TextStyle get s40 => copyWith(fontSize: 40.0);
+  TextStyle get s50 => copyWith(fontSize: 50.0);
 
   TextStyle get underline => copyWith(decoration: TextDecoration.underline);
   TextStyle get lineThrough => copyWith(decoration: TextDecoration.lineThrough);
   TextStyle get overLine => copyWith(decoration: TextDecoration.overline);
   TextStyle get ellipsis => copyWith(overflow: TextOverflow.ellipsis);
 
-  TextStyle get scaffoldBackgroundColor => copyWith(color: AppColors.scaffoldBackgroundColor);
+  TextStyle get scaffoldBackgroundColor =>
+      copyWith(color: AppColors.scaffoldBackgroundColor);
   TextStyle get skyBlue => copyWith(color: AppColors.skyBlue);
   TextStyle get darkNavy => copyWith(color: AppColors.darkNavy);
   TextStyle get steelBlue => copyWith(color: AppColors.steelBlue);
@@ -45,10 +45,8 @@ extension TextStyleEx on TextStyle {
   TextStyle get grey => copyWith(color: AppColors.greyColor);
   TextStyle get lightGrey => copyWith(color: AppColors.lightGrey);
   TextStyle get borderGrey => copyWith(color: AppColors.lightGrey);
-  TextStyle get yellowColor => copyWith(color: AppColors.skyBlue);
-  TextStyle get yellow => copyWith(color: AppColors.skyBlue);
-  TextStyle get redColor => copyWith(color: AppColors.steelBlue);
-  TextStyle get red => copyWith(color: AppColors.steelBlue);
+  TextStyle get errorRed => copyWith(color: AppColors.errorRed);
+  TextStyle get warningAmber => copyWith(color: AppColors.warningAmber);
   TextStyle get cyanColor => copyWith(color: AppColors.skyBlue);
   TextStyle get cyan => copyWith(color: AppColors.skyBlue);
   TextStyle get blackColor => copyWith(color: AppColors.darkNavy);

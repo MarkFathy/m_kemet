@@ -9,7 +9,5 @@ class LogoutUseCase implements BaseUseCaseNoParams<void> {
   LogoutUseCase(this.repository);
 
   @override
-  Future<Either<Failure, void>> call() {
-    return repository.logout();
-  }
+  Future<Either<Failure, void>> call() => repository.logout();
 }

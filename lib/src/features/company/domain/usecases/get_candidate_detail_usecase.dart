@@ -10,7 +10,6 @@ class GetCandidateDetailUseCase extends BaseUseCase<CandidateEntity, String> {
   GetCandidateDetailUseCase(this.repository);
 
   @override
-  Future<Either<Failure, CandidateEntity>> call(String candidateId) async {
-    return await repository.getCandidateDetail(candidateId);
-  }
+  Future<Either<Failure, CandidateEntity>> call(String candidateId) async =>
+      repository.getCandidateDetail(candidateId);
 }

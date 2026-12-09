@@ -1,24 +1,19 @@
 import 'package:dartz/dartz.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/repositories/auth_repository.dart';
 
-class ResetPasswordParams extends Equatable {
-  final String email;
-  final String code;
-  final String password;
-  final String passwordConfirmation;
+part 'reset_password_usecase.freezed.dart';
 
-  const ResetPasswordParams({
-    required this.email,
-    required this.code,
-    required this.password,
-    required this.passwordConfirmation,
-  });
-
-  @override
-  List<Object?> get props => [email, code, password, passwordConfirmation];
+@freezed
+abstract class ResetPasswordParams with _$ResetPasswordParams {
+  const factory ResetPasswordParams({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  }) = _ResetPasswordParams;
 }
 
 class ResetPasswordUseCase implements BaseUseCase<String, ResetPasswordParams> {
@@ -27,12 +22,11 @@ class ResetPasswordUseCase implements BaseUseCase<String, ResetPasswordParams> {
   ResetPasswordUseCase(this.repository);
 
   @override
-  Future<Either<Failure, String>> call(ResetPasswordParams params) {
-    return repository.resetPassword(
-      email: params.email,
-      code: params.code,
-      password: params.password,
-      passwordConfirmation: params.passwordConfirmation,
-    );
-  }
+  Future<Either<Failure, String>> call(ResetPasswordParams params) =>
+      repository.resetPassword(
+        email: params.email,
+        code: params.code,
+        password: params.password,
+        passwordConfirmation: params.passwordConfirmation,
+      );
 }

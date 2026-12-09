@@ -8,7 +8,6 @@ class GetGendersUseCase {
 
   GetGendersUseCase(this.repository);
 
-  Future<Either<Failure, List<GenderEntity>>> call() {
-    return repository.fetchGenders();
-  }
+  Future<Either<Failure, List<GenderEntity>>> call() =>
+      repository.fetchGenders();
 }

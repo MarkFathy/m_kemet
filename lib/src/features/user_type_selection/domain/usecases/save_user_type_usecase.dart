@@ -10,7 +10,6 @@ class SaveUserTypeUseCase extends BaseUseCase<void, UserType> {
   SaveUserTypeUseCase(this.repository);
 
   @override
-  Future<Either<Failure, void>> call(UserType params) async {
-    return await repository.saveSelectedUserType(params);
-  }
+  Future<Either<Failure, void>> call(UserType params) async =>
+      repository.saveSelectedUserType(params);
 }

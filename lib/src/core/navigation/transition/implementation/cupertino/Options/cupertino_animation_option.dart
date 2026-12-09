@@ -1,4 +1,3 @@
-
 import 'package:m_kemet/src/core/navigation/helper/Interfaces/helper_imports.dart';
 
 class CupertinoAnimationOptions extends AnimationOption {

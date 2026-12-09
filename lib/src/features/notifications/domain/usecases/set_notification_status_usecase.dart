@@ -7,7 +7,6 @@ class SetNotificationStatusUseCase {
 
   SetNotificationStatusUseCase(this.repository);
 
-  Future<Either<Failure, bool>> call(bool enable) {
-    return repository.setNotificationStatus(enable);
-  }
+  Future<Either<Failure, bool>> call(bool enable) =>
+      repository.setNotificationStatus(enable);
 }

@@ -10,23 +10,23 @@ import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_ty
 abstract class AuthRepository {
   Future<Either<Failure, AuthEntity>> registerCandidate({
     required String name,
-    /* Email optional */
-    String? email,
     required String phone,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
+    /* Email optional */
+    String? email,
   });
 
   Future<Either<Failure, AuthEntity>> registerCompany({
     required String name,
     required String phone,
-    /* Email optional */
-    String? email,
     required String password,
     required String passwordConfirmation,
+    /* Email optional */
+    String? email,
   });
 
   Future<Either<Failure, AuthEntity>> login({
@@ -42,13 +42,9 @@ abstract class AuthRepository {
     UserType? expectedUserType,
   });
 
-  Future<Either<Failure, String>> resendOtp({
-    required String email,
-  });
+  Future<Either<Failure, String>> resendOtp({required String email});
 
-  Future<Either<Failure, String>> forgotPassword({
-    required String email,
-  });
+  Future<Either<Failure, String>> forgotPassword({required String email});
 
   Future<Either<Failure, String>> verifyResetOtp({
     required String email,
@@ -65,8 +61,6 @@ abstract class AuthRepository {
   Future<Either<Failure, UserEntity>> getProfile();
 
   Future<Either<Failure, void>> logout();
-
-  Future<Either<Failure, void>> logoutAll();
 
   Future<Either<Failure, void>> deleteAccount();
 

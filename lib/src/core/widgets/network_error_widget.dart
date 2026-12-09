@@ -1,12 +1,11 @@
-﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A professional error widget shown when a network/server error occurs
 /// that connectivity_plus cannot detect (host unreachable, timeouts, etc.).
@@ -39,8 +38,8 @@ class NetworkErrorWidget extends StatelessWidget {
     final config = _resolveConfig(context, exception);
 
     return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 24.h),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -58,32 +57,47 @@ class NetworkErrorWidget extends StatelessWidget {
 
             // Title
             Text(
-              config.title,
-              textAlign: TextAlign.center,
-              style: getTextStyle().darkNavy.w700.s18,
-            )
+                  config.title,
+                  textAlign: TextAlign.center,
+                  style: getTextStyle().darkNavy.w700.s18,
+                )
                 .animate(delay: 80.ms)
-                .slideY(begin: 0.3, end: 0, duration: 350.ms, curve: Curves.easeOut)
+                .slideY(
+                  begin: 0.3,
+                  end: 0,
+                  duration: 350.ms,
+                  curve: Curves.easeOut,
+                )
                 .fadeIn(),
 
             10.szH,
 
             // Subtitle
             Text(
-              config.subtitle,
-              textAlign: TextAlign.center,
-              style: getTextStyle().greyColor.w400.s13,
-              maxLines: 3,
-            )
+                  config.subtitle,
+                  textAlign: TextAlign.center,
+                  style: getTextStyle().greyColor.w400.s13,
+                  maxLines: 3,
+                )
                 .animate(delay: 150.ms)
-                .slideY(begin: 0.3, end: 0, duration: 350.ms, curve: Curves.easeOut)
+                .slideY(
+                  begin: 0.3,
+                  end: 0,
+                  duration: 350.ms,
+                  curve: Curves.easeOut,
+                )
                 .fadeIn(),
 
             if (onRetry != null) ...[
               28.szH,
               _RetryButton(onTap: onRetry!)
                   .animate(delay: 220.ms)
-                  .slideY(begin: 0.4, end: 0, duration: 350.ms, curve: Curves.easeOut)
+                  .slideY(
+                    begin: 0.4,
+                    end: 0,
+                    duration: 350.ms,
+                    curve: Curves.easeOut,
+                  )
                   .fadeIn(),
             ],
           ],
@@ -101,26 +115,25 @@ class NetworkErrorWidget extends StatelessWidget {
     if (exception is NetworkException) {
       return switch (exception.kind) {
         NetworkErrorKind.hostUnreachable => _ErrorConfig(
-            icon: Icons.cloud_off_rounded,
-            color: AppColors.steelBlue,
-            title: s.hostUnreachableTitle,
-            subtitle: s.hostUnreachableSubtitle,
-          ),
+          icon: Icons.cloud_off_rounded,
+          color: AppColors.steelBlue,
+          title: s.hostUnreachableTitle,
+          subtitle: s.hostUnreachableSubtitle,
+        ),
         NetworkErrorKind.connectionTimeout ||
         NetworkErrorKind.receiveTimeout ||
-        NetworkErrorKind.sendTimeout =>
-          _ErrorConfig(
-            icon: Icons.timer_off_rounded,
-            color: AppColors.warningAmber,
-            title: s.timeoutErrorTitle,
-            subtitle: s.timeoutErrorSubtitle,
-          ),
+        NetworkErrorKind.sendTimeout => _ErrorConfig(
+          icon: Icons.timer_off_rounded,
+          color: AppColors.warningAmber,
+          title: s.timeoutErrorTitle,
+          subtitle: s.timeoutErrorSubtitle,
+        ),
         _ => _ErrorConfig(
-            icon: Icons.signal_wifi_connected_no_internet_4_rounded,
-            color: AppColors.steelBlue,
-            title: s.networkErrorTitle,
-            subtitle: s.networkErrorSubtitle,
-          ),
+          icon: Icons.signal_wifi_connected_no_internet_4_rounded,
+          color: AppColors.steelBlue,
+          title: s.networkErrorTitle,
+          subtitle: s.networkErrorSubtitle,
+        ),
       };
     }
 
@@ -168,9 +181,10 @@ class _AnimatedErrorIconState extends State<_AnimatedErrorIcon>
       vsync: this,
       duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
-    _pulse = Tween<double>(begin: 0.92, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _pulse = Tween<double>(
+      begin: 0.92,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -180,28 +194,19 @@ class _AnimatedErrorIconState extends State<_AnimatedErrorIcon>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _pulse,
-      builder: (_, child) => Transform.scale(scale: _pulse.value, child: child),
-      child: Container(
-        width: 88.r,
-        height: 88.r,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.color.withValues(alpha: 0.1),
-          boxShadow: [
-            BoxShadow(
-              color: widget.color.withValues(alpha: 0.15),
-              blurRadius: 24.r,
-              spreadRadius: 4.r,
-            ),
-          ],
-        ),
-        child: Icon(widget.icon, size: 40.sp, color: widget.color),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _pulse,
+    builder: (_, child) => Transform.scale(scale: _pulse.value, child: child),
+    child: Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: widget.color.withValues(alpha: 0.1),
       ),
-    );
-  }
+      child: Icon(widget.icon, size: 40, color: widget.color),
+    ),
+  );
 }
 
 class _RetryButton extends StatelessWidget {
@@ -209,38 +214,25 @@ class _RetryButton extends StatelessWidget {
   const _RetryButton({required this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 13.h),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.darkNavy, Color(0xFF0A4F84)],
-            begin: AlignmentDirectional.centerStart,
-            end: AlignmentDirectional.centerEnd,
-          ),
-          borderRadius: BorderRadius.circular(30.r),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.darkNavy.withValues(alpha: 0.28),
-              blurRadius: 14.r,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.refresh_rounded, color: Colors.white, size: 18.sp),
-            8.szW,
-            Text(
-              S.of(context).retryAction,
-              style: getTextStyle().whiteColor.w700.s14,
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.darkNavy,
+        borderRadius: BorderRadius.circular(8),
       ),
-    );
-  }
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.refresh_rounded, color: Colors.white, size: 18),
+          8.szW,
+          Text(
+            S.of(context).retryAction,
+            style: getTextStyle().whiteColor.w700.s14,
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -1,23 +1,12 @@
-import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:material_ui/material_ui.dart';
 
-class AppState extends Equatable {
-  final Locale locale;
-  final ThemeMode themeMode;
+part 'app_state.freezed.dart';
 
-  const AppState({
-    required this.locale,
-    this.themeMode = ThemeMode.dark,
-  });
-
-  AppState copyWith({
-    Locale? locale,
-    ThemeMode? themeMode,
-  }) => AppState(
-      locale: locale ?? this.locale,
-      themeMode: themeMode ?? this.themeMode,
-    );
-
-  @override
-  List<Object?> get props => [locale, themeMode];
+@freezed
+abstract class AppState with _$AppState {
+  const factory AppState({
+    required Locale locale,
+    @Default(ThemeMode.dark) ThemeMode themeMode,
+  }) = _AppState;
 }

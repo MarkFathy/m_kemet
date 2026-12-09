@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLoadingOverlay extends StatelessWidget {
   final bool isLoading;
@@ -14,15 +14,15 @@ class AppLoadingOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-        children: [
-          child,
-          if (isLoading)
-            ModalBarrier(
-              dismissible: false,
-              color: Colors.black.withValues(alpha: 0.65),
-            ),
-          if (isLoading)
-            const AppProgressIndicator.centered(color: AppColors.skyBlue),
-        ],
-      );
+    children: [
+      child,
+      if (isLoading)
+        ModalBarrier(
+          dismissible: false,
+          color: Colors.black.withValues(alpha: 0.65),
+        ),
+      if (isLoading)
+        const AppProgressIndicator.centered(color: AppColors.skyBlue),
+    ],
+  );
 }

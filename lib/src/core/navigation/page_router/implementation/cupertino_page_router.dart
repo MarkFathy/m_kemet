@@ -7,8 +7,5 @@ class CupertinoPageRouterCreator implements PageRouterCreator {
     RouteSettings? settings,
     TransitionType? transition,
     AnimationOption? animationOptions,
-  }) => CupertinoPageRoute(
-      builder: (context) => page,
-      settings: settings,
-    );
+  }) => CupertinoPageRoute(builder: (context) => page, settings: settings);
 }

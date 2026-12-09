@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A high-performance, smooth custom shimmer effect widget.
 /// Wraps any widget tree containing [ShimmerBox], [ShimmerCircle], or [ShimmerLine]
@@ -31,10 +30,8 @@ class _CustomShimmerState extends State<CustomShimmer>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    )..repeat();
+    _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..repeat();
   }
 
   @override
@@ -54,29 +51,17 @@ class _CustomShimmerState extends State<CustomShimmer>
 
     return AnimatedBuilder(
       animation: _controller,
-      builder: (context, child) {
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              begin: const Alignment(-1.0, -0.4),
-              end: const Alignment(1.0, 0.4),
-              stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
-              colors: [
-                base,
-                base,
-                highlight,
-                base,
-                base,
-              ],
-              transform: _SlidingGradientTransform(
-                slidePercent: _controller.value,
-              ),
-            ).createShader(bounds);
-          },
-          child: child,
-        );
-      },
+      builder: (context, child) => ShaderMask(
+        blendMode: BlendMode.srcATop,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: const Alignment(-1.0, -0.4),
+          end: const Alignment(1.0, 0.4),
+          stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
+          colors: [base, base, highlight, base, base],
+          transform: _SlidingGradientTransform(slidePercent: _controller.value),
+        ).createShader(bounds),
+        child: child,
+      ),
       child: widget.child,
     );
   }
@@ -116,21 +101,19 @@ class ShimmerBox extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      margin: margin,
-      decoration: BoxDecoration(
-        color: color ?? const Color(0xFFE2E8F0),
-        shape: shape,
-        borderRadius: shape == BoxShape.circle
-            ? null
-            : BorderRadius.circular(borderRadius ?? 8.r),
-        border: border,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    margin: margin,
+    decoration: BoxDecoration(
+      color: color ?? const Color(0xFFE2E8F0),
+      shape: shape,
+      borderRadius: shape == BoxShape.circle
+          ? null
+          : BorderRadius.circular(borderRadius ?? 8),
+      border: border,
+    ),
+  );
 }
 
 /// A circular placeholder for avatars or icon buttons in shimmer loading.
@@ -147,17 +130,15 @@ class ShimmerCircle extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: radius * 2,
-      height: radius * 2,
-      margin: margin,
-      decoration: BoxDecoration(
-        color: color ?? const Color(0xFFE2E8F0),
-        shape: BoxShape.circle,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: radius * 2,
+    height: radius * 2,
+    margin: margin,
+    decoration: BoxDecoration(
+      color: color ?? const Color(0xFFE2E8F0),
+      shape: BoxShape.circle,
+    ),
+  );
 }
 
 /// A text-line placeholder for titles, subtitles, or labels in shimmer loading.
@@ -178,15 +159,13 @@ class ShimmerLine extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height.h,
-      margin: margin,
-      decoration: BoxDecoration(
-        color: color ?? const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(borderRadius ?? 6.r),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    margin: margin,
+    decoration: BoxDecoration(
+      color: color ?? const Color(0xFFE2E8F0),
+      borderRadius: BorderRadius.circular(borderRadius ?? 6),
+    ),
+  );
 }

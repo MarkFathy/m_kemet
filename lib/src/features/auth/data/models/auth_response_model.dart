@@ -1,33 +1,33 @@
 import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 
-class AuthResponseModel extends AuthEntity {
-  const AuthResponseModel({
-    super.accessToken,
-    super.refreshToken,
-    super.tokenType,
-    super.user,
-    super.message,
-  });
-
-  factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
+abstract final class AuthResponseModel {
+  static AuthEntity fromJson(Map<String, dynamic> json) {
     // Nested data extraction if response is wrapped in 'data'
-    final data = json['data'] is Map<String, dynamic> ? json['data'] as Map<String, dynamic> : json;
+    final data = json['data'] is Map<String, dynamic>
+        ? json['data'] as Map<String, dynamic>
+        : json;
 
-    final token = data['auth_token']?.toString() ??
+    final token =
+        data['auth_token']?.toString() ??
         data['token']?.toString() ??
         data['access_token']?.toString() ??
         json['auth_token']?.toString() ??
         json['token']?.toString() ??
         json['access_token']?.toString();
 
-    final refreshToken = data['refresh_token']?.toString() ?? json['refresh_token']?.toString();
+    final refreshToken =
+        data['refresh_token']?.toString() ?? json['refresh_token']?.toString();
 
-    final tokenType = data['token_type']?.toString() ?? json['token_type']?.toString() ?? 'Bearer';
+    final tokenType =
+        data['token_type']?.toString() ??
+        json['token_type']?.toString() ??
+        'Bearer';
 
     final message = json['message']?.toString() ?? data['message']?.toString();
 
-    UserModel? user;
+    UserEntity? user;
     if (data['user'] is Map<String, dynamic>) {
       user = UserModel.fromJson(data['user'] as Map<String, dynamic>);
     } else if (json['user'] is Map<String, dynamic>) {
@@ -48,7 +48,7 @@ class AuthResponseModel extends AuthEntity {
       user = UserModel.fromJson(json);
     }
 
-    return AuthResponseModel(
+    return AuthEntity(
       accessToken: token,
       refreshToken: refreshToken,
       tokenType: tokenType,
@@ -56,15 +56,15 @@ class AuthResponseModel extends AuthEntity {
       message: message,
     );
   }
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'auth_token': accessToken,
-      'access_token': accessToken,
-      'refresh_token': refreshToken,
-      'token_type': tokenType,
-      'user': (user as UserModel?)?.toJson(),
-      'message': message,
-    };
-  }
+extension AuthResponseModelJson on AuthEntity {
+  Map<String, dynamic> toJson() => {
+    'auth_token': accessToken,
+    'access_token': accessToken,
+    'refresh_token': refreshToken,
+    'token_type': tokenType,
+    'user': user?.toJson(),
+    'message': message,
+  };
 }

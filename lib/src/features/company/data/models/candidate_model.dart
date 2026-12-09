@@ -1,43 +1,10 @@
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
-class CandidateModel extends CandidateEntity {
-  const CandidateModel({
-    required super.id,
-    required super.name,
-    required super.profession,
-    super.experienceYears,
-    super.qualification,
-    super.languages,
-    super.gender,
-    super.age,
-    super.currentCountry,
-    super.targetCountries,
-    super.isValidPassport,
-    super.isVerified,
-    super.isSaved,
-    super.isContactRequested,
-    super.contactRequestStatus,
-    super.photoUrl,
-    super.introVideoUrl,
-    super.videoThumbnailUrl,
-    super.cvUrl,
-    super.expectedSalary,
-    super.bio,
-    super.userId,
-    super.profileId,
-    super.verificationBadge,
-    super.professionWithExperience,
-    super.currentCountryFlag,
-    super.passportStatusLabel,
-    super.targetCountryNames,
-    super.email,
-    super.phone,
-  });
-
-  factory CandidateModel.fromJson(Map<String, dynamic> json) {
+abstract final class CandidateModel {
+  static CandidateEntity fromJson(Map<String, dynamic> json) {
     // Current country
-    String countryName = '';
-    String countryFlag = '';
+    var countryName = '';
+    var countryFlag = '';
     if (json['current_country'] is Map) {
       final cMap = json['current_country'] as Map;
       countryName = cMap['name']?.toString() ?? '';
@@ -55,13 +22,13 @@ class CandidateModel extends CandidateEntity {
     }
 
     // Target countries
-    List<String> targetNames = [];
+    var targetNames = <String>[];
     if (json['target_country_names'] is List) {
       targetNames = (json['target_country_names'] as List)
           .map((e) => e.toString())
           .toList();
     } else if (json['target_countries'] is List) {
-      for (final item in json['target_countries']) {
+      for (final item in json['target_countries'] as List<dynamic>) {
         if (item is Map && item['name'] != null) {
           targetNames.add(item['name'].toString());
         } else if (item is String) {
@@ -74,8 +41,8 @@ class CandidateModel extends CandidateEntity {
         : (json['targetCountries']?.toString() ?? '');
 
     // Passport status
-    bool hasPassport = false;
-    String passportLabel = '';
+    var hasPassport = false;
+    var passportLabel = '';
     if (json['passport_status'] is Map) {
       final pMap = json['passport_status'] as Map;
       hasPassport = pMap['has_passport'] == true || pMap['is_approved'] == true;
@@ -90,11 +57,13 @@ class CandidateModel extends CandidateEntity {
 
     // Experience
     final profWithExp = json['profession_with_experience']?.toString() ?? '';
-    String expYearsStr = '';
-    if (json['experience_level'] is Map && json['experience_level']['name'] != null) {
-      expYearsStr = json['experience_level']['name'].toString();
-    } else if (json['experience_level'] is String && json['experience_level'].toString().isNotEmpty) {
-      expYearsStr = json['experience_level'].toString();
+    var expYearsStr = '';
+    final experienceLevel = json['experience_level'];
+    if (experienceLevel is Map<String, dynamic> &&
+        experienceLevel['name'] != null) {
+      expYearsStr = experienceLevel['name'].toString();
+    } else if (experienceLevel is String && experienceLevel.isNotEmpty) {
+      expYearsStr = experienceLevel;
     } else if (json['experience_level_name'] != null) {
       expYearsStr = json['experience_level_name'].toString();
     } else if (json['experience_years'] != null) {
@@ -106,22 +75,23 @@ class CandidateModel extends CandidateEntity {
           expYearsStr = '';
         }
       } else {
-        expYearsStr = '$expVal سنوات';
+        expYearsStr = expVal.toString();
       }
     } else if (json['experienceYears'] != null) {
       expYearsStr = json['experienceYears'].toString();
     }
 
     // Gender
-    String genderStr = '';
-    if (json['gender'] is Map) {
-      genderStr = json['gender']['name']?.toString() ?? '';
-    } else if (json['gender'] != null) {
-      genderStr = json['gender'].toString();
+    var genderStr = '';
+    final gender = json['gender'];
+    if (gender is Map<String, dynamic>) {
+      genderStr = gender['name']?.toString() ?? '';
+    } else if (gender != null) {
+      genderStr = gender.toString();
     }
 
     // Languages
-    String languagesStr = '';
+    var languagesStr = '';
     if (json['languages'] is List) {
       languagesStr = (json['languages'] as List).join(', ');
     } else if (json['languages'] != null) {
@@ -129,18 +99,19 @@ class CandidateModel extends CandidateEntity {
     }
 
     // Qualification
-    String qualificationStr = '';
+    var qualificationStr = '';
+    final qualification = json['qualification'];
     if (json['qualification_text'] != null) {
       qualificationStr = json['qualification_text'].toString();
-    } else if (json['qualification'] is Map) {
-      qualificationStr = json['qualification']['name']?.toString() ?? '';
-    } else if (json['qualification'] != null) {
-      qualificationStr = json['qualification'].toString();
+    } else if (qualification is Map<String, dynamic>) {
+      qualificationStr = qualification['name']?.toString() ?? '';
+    } else if (qualification != null) {
+      qualificationStr = qualification.toString();
     }
 
     // Video
-    String videoUrl = '';
-    String videoThumbnail = '';
+    var videoUrl = '';
+    var videoThumbnail = '';
     if (json['video'] is Map) {
       final vMap = json['video'] as Map;
       videoUrl = vMap['video_url']?.toString() ?? '';
@@ -158,10 +129,13 @@ class CandidateModel extends CandidateEntity {
     final bioStr = json['bio']?.toString() ?? json['summary']?.toString() ?? '';
 
     // Expected Salary
-    final expectedSalaryStr = json['expected_salary']?.toString() ?? json['expectedSalary']?.toString() ?? '';
+    final expectedSalaryStr =
+        json['expected_salary']?.toString() ??
+        json['expectedSalary']?.toString() ??
+        '';
 
     // Contact request status
-    String contactStatus = '';
+    var contactStatus = '';
     if (json['contact_request'] is Map) {
       final cr = json['contact_request'] as Map;
       contactStatus = cr['status']?.toString().toLowerCase() ?? '';
@@ -176,29 +150,37 @@ class CandidateModel extends CandidateEntity {
       contactStatus = json['status'].toString().toLowerCase();
     }
 
-    final isRejected = contactStatus == 'rejected' ||
+    final isRejected =
+        contactStatus == 'rejected' ||
         contactStatus == 'refused' ||
         contactStatus == 'declined' ||
         contactStatus.contains('مرفوض');
 
-    bool hasContactReq = false;
+    var hasContactReq = false;
     if (!isRejected) {
-      hasContactReq = json['already_sent'] == true ||
+      hasContactReq =
+          json['already_sent'] == true ||
           json['has_contact_request'] == true ||
           json['is_contact_requested'] == true ||
-          (json['contact_request'] != null && json['contact_request'] != false) ||
+          (json['contact_request'] != null &&
+              json['contact_request'] != false) ||
           (json['application'] != null && json['application'] != false);
     }
 
-    return CandidateModel(
+    return CandidateEntity(
       id: (json['id'] ?? json['user_id'])?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      profession: json['profession_title']?.toString() ?? json['profession']?.toString() ?? '',
+      profession:
+          json['profession_title']?.toString() ??
+          json['profession']?.toString() ??
+          '',
       experienceYears: expYearsStr,
       qualification: qualificationStr,
       languages: languagesStr,
       gender: genderStr,
-      age: json['age'] is int ? json['age'] as int : int.tryParse(json['age']?.toString() ?? '0') ?? 0,
+      age: json['age'] is int
+          ? json['age'] as int
+          : int.tryParse(json['age']?.toString() ?? '0') ?? 0,
       currentCountry: countryName,
       targetCountries: targetCountriesStr,
       isValidPassport: hasPassport,
@@ -206,16 +188,24 @@ class CandidateModel extends CandidateEntity {
       isSaved: json['is_bookmarked'] == true || json['isSaved'] == true,
       isContactRequested: hasContactReq,
       contactRequestStatus: contactStatus,
-      photoUrl: json['profile_photo']?.toString() ?? json['photoUrl']?.toString() ?? '',
+      photoUrl:
+          json['profile_photo']?.toString() ??
+          json['photoUrl']?.toString() ??
+          '',
       introVideoUrl: videoUrl,
       videoThumbnailUrl: videoThumbnail,
       cvUrl: json['cvUrl']?.toString() ?? '',
       expectedSalary: expectedSalaryStr,
       bio: bioStr,
-      userId: json['user_id'] is int ? json['user_id'] as int : int.tryParse(json['user_id']?.toString() ?? ''),
-      profileId: json['profile_id'] is int ? json['profile_id'] as int : int.tryParse(json['profile_id']?.toString() ?? ''),
+      userId: json['user_id'] is int
+          ? json['user_id'] as int
+          : int.tryParse(json['user_id']?.toString() ?? ''),
+      profileId: json['profile_id'] is int
+          ? json['profile_id'] as int
+          : int.tryParse(json['profile_id']?.toString() ?? ''),
       verificationBadge: json['verification_badge']?.toString() ?? '',
-      professionWithExperience: json['profession_with_experience']?.toString() ?? '',
+      professionWithExperience:
+          json['profession_with_experience']?.toString() ?? '',
       currentCountryFlag: countryFlag,
       passportStatusLabel: passportLabel,
       targetCountryNames: targetNames,
@@ -223,70 +213,36 @@ class CandidateModel extends CandidateEntity {
       phone: json['phone']?.toString() ?? '',
     );
   }
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'profession': profession,
-      'experienceYears': experienceYears,
-      'qualification': qualification,
-      'languages': languages,
-      'gender': gender,
-      'age': age,
-      'currentCountry': currentCountry,
-      'targetCountries': targetCountries,
-      'isValidPassport': isValidPassport,
-      'isVerified': isVerified,
-      'isSaved': isSaved,
-      'photoUrl': photoUrl,
-      'introVideoUrl': introVideoUrl,
-      'cvUrl': cvUrl,
-      'expectedSalary': expectedSalary,
-      'bio': bio,
-      'user_id': userId,
-      'profile_id': profileId,
-      'verification_badge': verificationBadge,
-      'profession_with_experience': professionWithExperience,
-      'current_country_flag': currentCountryFlag,
-      'passport_status_label': passportStatusLabel,
-      'target_country_names': targetCountryNames,
-      'email': email,
-      'phone': phone,
-    };
-  }
-
-  factory CandidateModel.fromEntity(CandidateEntity entity) {
-    return CandidateModel(
-      id: entity.id,
-      name: entity.name,
-      profession: entity.profession,
-      experienceYears: entity.experienceYears,
-      qualification: entity.qualification,
-      languages: entity.languages,
-      gender: entity.gender,
-      age: entity.age,
-      currentCountry: entity.currentCountry,
-      targetCountries: entity.targetCountries,
-      isValidPassport: entity.isValidPassport,
-      isVerified: entity.isVerified,
-      isSaved: entity.isSaved,
-      isContactRequested: entity.isContactRequested,
-      photoUrl: entity.photoUrl,
-      introVideoUrl: entity.introVideoUrl,
-      videoThumbnailUrl: entity.videoThumbnailUrl,
-      cvUrl: entity.cvUrl,
-      expectedSalary: entity.expectedSalary,
-      bio: entity.bio,
-      userId: entity.userId,
-      profileId: entity.profileId,
-      verificationBadge: entity.verificationBadge,
-      professionWithExperience: entity.professionWithExperience,
-      currentCountryFlag: entity.currentCountryFlag,
-      passportStatusLabel: entity.passportStatusLabel,
-      targetCountryNames: entity.targetCountryNames,
-      email: entity.email,
-      phone: entity.phone,
-    );
-  }
+extension CandidateModelJson on CandidateEntity {
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+    'profession': profession,
+    'experienceYears': experienceYears,
+    'qualification': qualification,
+    'languages': languages,
+    'gender': gender,
+    'age': age,
+    'currentCountry': currentCountry,
+    'targetCountries': targetCountries,
+    'isValidPassport': isValidPassport,
+    'isVerified': isVerified,
+    'isSaved': isSaved,
+    'photoUrl': photoUrl,
+    'introVideoUrl': introVideoUrl,
+    'cvUrl': cvUrl,
+    'expectedSalary': expectedSalary,
+    'bio': bio,
+    'user_id': userId,
+    'profile_id': profileId,
+    'verification_badge': verificationBadge,
+    'profession_with_experience': professionWithExperience,
+    'current_country_flag': currentCountryFlag,
+    'passport_status_label': passportStatusLabel,
+    'target_country_names': targetCountryNames,
+    'email': email,
+    'phone': phone,
+  };
 }

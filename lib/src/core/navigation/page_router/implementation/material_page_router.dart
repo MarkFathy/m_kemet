@@ -7,8 +7,5 @@ class MaterialPageRouterCreator implements PageRouterCreator {
     RouteSettings? settings,
     TransitionType? transition,
     AnimationOption? animationOptions,
-  }) => MaterialPageRoute(
-      builder: (context) => page,
-      settings: settings,
-    );
+  }) => MaterialPageRoute(builder: (context) => page, settings: settings);
 }

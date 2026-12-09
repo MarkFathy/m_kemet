@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/themes/status_bar_and_orientations_theme.dart';
-import 'package:m_kemet/src/core/widgets/connectivity_wrapper.dart';
+import 'package:m_kemet/src/core/responsive/responsive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppScaffold extends StatelessWidget {
   final Widget body;
@@ -15,8 +14,8 @@ class AppScaffold extends StatelessWidget {
   final bool safeBottom;
   final bool extendBody;
 
-  /// Set to false to opt out of the automatic connectivity banner (rarely needed).
-  final bool showConnectivityBanner;
+  /// Maximum width of the body content on tablet/expanded screens.
+  final double maxContentWidth;
 
   const AppScaffold({
     required this.body,
@@ -28,28 +27,34 @@ class AppScaffold extends StatelessWidget {
     this.safeTop = false,
     this.safeBottom = true,
     this.extendBody = false,
-    this.showConnectivityBanner = true,
+    this.maxContentWidth = Responsive.contentMaxWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    final wrappedBody = showConnectivityBanner
-        ? ConnectivityWrapper(child: body)
-        : body;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = Responsive.scaffoldHorizontalPadding(screenWidth);
+    final constrainedBody = ResponsiveConstrainedBox(
+      maxWidth: maxContentWidth,
+      child: body,
+    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppStatusBarAndOrientationsTheme.systemUiOverlayStyle,
       child: Scaffold(
-        backgroundColor: backgroundColor ?? AppColors.scaffoldBackgroundColor,
+        backgroundColor: backgroundColor ?? AppColors.pageBg,
         appBar: appBar,
         floatingActionButton: floatingActionButton,
         extendBody: extendBody,
         body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: 12,
+          ),
           child: SafeArea(
             top: safeTop,
-            bottom: extendBody ? false : safeBottom,
-            child: wrappedBody,
+            bottom: !extendBody && safeBottom,
+            child: constrainedBody,
           ),
         ),
         bottomNavigationBar: bottomNavigationBar != null
@@ -62,4 +67,4 @@ class AppScaffold extends StatelessWidget {
       ),
     );
   }
-}
+}

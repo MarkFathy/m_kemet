@@ -1,33 +1,39 @@
-import 'package:m_kemet/src/features/company/data/models/candidate_model.dart';
+import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
 abstract class BookmarksLocalDataSource {
-  Future<List<CandidateModel>> getBookmarks();
-  Future<void> saveBookmarks(List<CandidateModel> bookmarks);
-  Future<CandidateModel> toggleBookmark(String candidateId);
+  Future<List<CandidateEntity>> getBookmarks();
+  Future<void> saveBookmarks(List<CandidateEntity> bookmarks);
+  Future<CandidateEntity> toggleBookmark(String candidateId);
+  Future<void> clearAll();
 }
 
 class BookmarksLocalDataSourceImpl implements BookmarksLocalDataSource {
-  final List<CandidateModel> _saved = [];
+  final List<CandidateEntity> _saved = [];
 
   @override
-  Future<List<CandidateModel>> getBookmarks() async {
-    return List.unmodifiable(_saved);
-  }
-
-  @override
-  Future<void> saveBookmarks(List<CandidateModel> bookmarks) async {
+  Future<void> clearAll() async {
     _saved.clear();
-    _saved.addAll(bookmarks);
   }
 
   @override
-  Future<CandidateModel> toggleBookmark(String candidateId) async {
+  Future<List<CandidateEntity>> getBookmarks() async =>
+      List.unmodifiable(_saved);
+
+  @override
+  Future<void> saveBookmarks(List<CandidateEntity> bookmarks) async {
+    _saved
+      ..clear()
+      ..addAll(bookmarks);
+  }
+
+  @override
+  Future<CandidateEntity> toggleBookmark(String candidateId) async {
     final index = _saved.indexWhere((c) => c.id == candidateId);
     if (index >= 0) {
       final removed = _saved.removeAt(index);
-      return CandidateModel.fromEntity(removed.copyWith(isSaved: false));
+      return removed.copyWith(isSaved: false);
     }
-    final newModel = CandidateModel(
+    final newModel = CandidateEntity(
       id: candidateId,
       name: '',
       profession: '',

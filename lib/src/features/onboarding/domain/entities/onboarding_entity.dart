@@ -1,16 +1,12 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class OnboardingEntity extends Equatable {
-  final String title;
-  final String subTitle;
-  final String imagePath;
+part 'onboarding_entity.freezed.dart';
 
-  const OnboardingEntity({
-    required this.title,
-    required this.subTitle,
-    required this.imagePath,
-  });
-
-  @override
-  List<Object?> get props => [title, subTitle, imagePath];
+@freezed
+abstract class OnboardingEntity with _$OnboardingEntity {
+  const factory OnboardingEntity({
+    required String title,
+    required String subTitle,
+    required String imagePath,
+  }) = _OnboardingEntity;
 }

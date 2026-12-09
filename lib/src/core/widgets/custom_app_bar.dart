@@ -1,7 +1,6 @@
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -38,10 +37,13 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             ? Center(
                 child: IconButton(
                   padding: EdgeInsets.zero,
-                  constraints: BoxConstraints.tightFor(width: 40.r, height: 40.r),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
                   icon: Container(
-                    height: 40.r,
-                    width: 40.r,
+                    height: 40,
+                    width: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
@@ -49,8 +51,12 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       color: context.colors.primary,
                     ),
                     child: Padding(
-                      padding: EdgeInsets.only(left: 2.w),
-                      child: Icon(Icons.arrow_back_ios_new_rounded, color: context.colors.onSurface, size: 20.sp),
+                      padding: const EdgeInsetsDirectional.only(start: 2),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: context.colors.onSurface,
+                        size: 20,
+                      ),
                     ),
                   ),
                   onPressed: onTap ?? Go.back,
@@ -59,7 +65,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             : null),
     actions: action != null ? [action!] : null,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(bottomLeft: Radius.circular(25), bottomRight: Radius.circular(25)),
+      borderRadius: BorderRadius.only(
+        bottomLeft: Radius.circular(25),
+        bottomRight: Radius.circular(25),
+      ),
     ),
   );
 

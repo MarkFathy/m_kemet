@@ -1,44 +1,18 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'notification_entity.freezed.dart';
+
 /// Represents an in-app notification entity.
-class NotificationEntity {
-  final String id;
-  final String title;
-  final String body;
-  final DateTime createdAt;
-  final bool isRead;
-  final String? actionRoute;
-  final String? type; // 'request', 'approval', 'status', 'security', 'tip'
-  final String? timeAgo;
-
-  const NotificationEntity({
-    required this.id,
-    required this.title,
-    required this.body,
-    required this.createdAt,
-    required this.isRead,
-    this.actionRoute,
-    this.type,
-    this.timeAgo,
-  });
-
-  NotificationEntity copyWith({
-    String? id,
-    String? title,
-    String? body,
-    DateTime? createdAt,
-    bool? isRead,
+@freezed
+abstract class NotificationEntity with _$NotificationEntity {
+  const factory NotificationEntity({
+    required String id,
+    required String title,
+    required String body,
+    required DateTime createdAt,
+    required bool isRead,
     String? actionRoute,
-    String? type,
+    String? type, // 'request', 'approval', 'status', 'security', 'tip'
     String? timeAgo,
-  }) {
-    return NotificationEntity(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      body: body ?? this.body,
-      createdAt: createdAt ?? this.createdAt,
-      isRead: isRead ?? this.isRead,
-      actionRoute: actionRoute ?? this.actionRoute,
-      type: type ?? this.type,
-      timeAgo: timeAgo ?? this.timeAgo,
-    );
-  }
+  }) = _NotificationEntity;
 }

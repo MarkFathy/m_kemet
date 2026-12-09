@@ -8,7 +8,5 @@ class GetTermsUseCase {
 
   GetTermsUseCase(this.repository);
 
-  Future<Either<Failure, List<TermEntity>>> call() {
-    return repository.fetchTerms();
-  }
+  Future<Either<Failure, List<TermEntity>>> call() => repository.fetchTerms();
 }

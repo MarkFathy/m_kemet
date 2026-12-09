@@ -1,7 +1,7 @@
+import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
@@ -11,36 +11,41 @@ import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
 import 'package:m_kemet/src/core/widgets/image_source_selection_bottom_sheet.dart';
 import 'package:m_kemet/src/core/widgets/video_preview_modal.dart';
-import 'package:m_kemet/src/features/job_seeker/presentation/cubit/job_seeker_profile_cubit.dart';
-import 'package:m_kemet/src/features/job_seeker/presentation/cubit/job_seeker_profile_state.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 class IntroVideoUploadCard extends StatelessWidget {
   const IntroVideoUploadCard({super.key});
 
   void _previewVideo(BuildContext context, JobSeekerProfileState state) {
-    final file = state.localVideoPath != null && state.localVideoPath!.isNotEmpty
+    final file =
+        state.localVideoPath != null && state.localVideoPath!.isNotEmpty
         ? File(state.localVideoPath!)
         : null;
-    final url = state.uploadedVideo?.fileUrl ??
+    final url =
+        state.uploadedVideo?.fileUrl ??
         state.uploadedVideo?.filePath ??
         state.profileDetail?.videoUrl;
 
-    VideoPreviewModal.show(
-      context,
-      file: file,
-      videoUrl: url,
-      title: S.of(context).introVideoTitle,
-      onChange: () => _pickAndUploadVideo(context),
+    unawaited(
+      VideoPreviewModal.show(
+        context,
+        file: file,
+        videoUrl: url,
+        title: S.of(context).introVideoTitle,
+        onChange: () => _pickAndUploadVideo(context),
+      ),
     );
   }
 
   Future<void> _pickAndUploadVideo(BuildContext context) async {
-    ImageSourceSelectionBottomSheet.show(
+    await ImageSourceSelectionBottomSheet.show(
       context,
-      title: 'اختيار الفيديو التعريفي',
-      cameraLabel: 'تسجيل بالكاميرا',
-      galleryLabel: 'المعرض',
+      title: S.of(context).chooseIntroVideo,
+      cameraLabel: S.of(context).recordCamera,
+      galleryLabel: S.of(context).gallery,
       cameraIcon: Icons.videocam_rounded,
       galleryIcon: Icons.video_library_rounded,
       onSourceSelected: (source) async {
@@ -64,256 +69,305 @@ class IntroVideoUploadCard extends StatelessWidget {
             if (context.mounted) {
               CustomSnackBar.showError(
                 context,
-                message: 'يرجى رفع فيديو لا يتجاوز دقيقة واحدة (60 ثانية)',
+                message: S.of(context).videoMaxDurationError,
               );
             }
             return;
           }
-        } catch (_) {
+        } on Object catch (_) {
           // If video controller initialization fails, allow flow to proceed
         } finally {
           await videoController?.dispose();
         }
 
         if (context.mounted) {
-          await context.read<JobSeekerProfileCubit>().uploadIntroVideo(file);
+          await context.read<JobSeekerProfileBloc>().uploadIntroVideo(file);
         }
       },
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<JobSeekerProfileCubit, JobSeekerProfileState>(
-      builder: (context, state) {
-        final isUploaded = state.isVideoUploaded;
-        final isUploading = state.videoStatus == DocumentUploadStatus.uploading;
-        final fileName = state.uploadedVideo?.originalName ??
-            state.localVideoPath?.split(Platform.pathSeparator).last;
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<JobSeekerProfileBloc, JobSeekerProfileState>(
+    buildWhen: (previous, current) =>
+        previous.videoStatus != current.videoStatus ||
+        previous.videoUploadProgress != current.videoUploadProgress ||
+        previous.uploadedVideo != current.uploadedVideo ||
+        previous.localVideoPath != current.localVideoPath ||
+        previous.profileDetail?.videoUrl != current.profileDetail?.videoUrl,
+    builder: (context, state) {
+      final isUploaded = state.isVideoUploaded;
+      final isUploading = state.videoStatus == DocumentUploadStatus.uploading;
+      final fileName =
+          state.uploadedVideo?.originalName ??
+          state.localVideoPath?.split(Platform.pathSeparator).last;
 
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(
-              color: isUploaded
-                  ? AppColors.successGreen
-                  : AppColors.warningAmber.withValues(alpha: 0.5),
-              width: 1.5.w,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10.r,
-                offset: const Offset(0, 4),
-              ),
-            ],
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isUploaded ? AppColors.successGreen : AppColors.borderGrey,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(10.w),
-                    decoration: BoxDecoration(
-                      color: isUploaded ? AppColors.successBg : AppColors.warningBg,
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: Icon(
-                      isUploaded ? Icons.check_circle_outline_rounded : Icons.videocam_rounded,
-                      color: isUploaded ? AppColors.successGreen : AppColors.warningAmber,
-                      size: 22.sp,
-                    ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isUploaded
+                        ? AppColors.successBg
+                        : AppColors.softBlueBg,
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  12.szW,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          S.of(context).introVideoTitle,
-                          style: getTextStyle().darkNavy.w700.s16,
-                        ),
-                        4.szH,
-                        Text(
-                          'فيديو تعريفي لا يتجاوز دقيقة واحدة (60 ثانية)',
-                          style: getTextStyle().greyColor.w600.s12,
-                        ),
-                      ],
-                    ),
+                  child: Icon(
+                    isUploaded
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.videocam_rounded,
+                    color: isUploaded
+                        ? AppColors.successGreen
+                        : AppColors.warningAmber,
+                    size: 22,
                   ),
-                  if (isUploaded)
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: AppColors.successBg,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Text(
-                        S.of(context).uploadedBadge,
-                        style: getTextStyle().w600.s11.copyWith(color: AppColors.successGreen),
-                      ),
-                    )
-                  else
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                      decoration: BoxDecoration(
-                        color: AppColors.errorBg,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Text(
-                        S.of(context).requiredBadge,
-                        style: getTextStyle().w600.s11.copyWith(color: AppColors.errorRed),
-                      ),
-                    ),
-                ],
-              ),
-
-              12.szH,
-
-              // Instructions Callout
-              Container(
-                padding: EdgeInsets.all(12.w),
-                decoration: BoxDecoration(
-                  color: AppColors.pageBg,
-                  borderRadius: BorderRadius.circular(10.r),
-                  border: Border.all(color: AppColors.warningAmber.withValues(alpha: 0.4)),
                 ),
-                child: Row(
-                  children: [
-                    Icon(Icons.lightbulb_outline_rounded, color: AppColors.warningAmber, size: 20.sp),
-                    8.szW,
-                    Expanded(
-                      child: Text(
-                        S.of(context).introVideoDesc,
-                        style: getTextStyle().darkNavy.w500.s13.copyWith(height: 1.4),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              14.szH,
-
-              if (isUploading)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.h),
+                12.szW,
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6.r),
-                        child: LinearProgressIndicator(
-                          value: state.videoUploadProgress > 0 ? state.videoUploadProgress : null,
-                          minHeight: 8.h,
-                          backgroundColor: AppColors.borderGrey,
-                          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.darkNavy),
-                        ),
-                      ),
-                      8.szH,
                       Text(
-                        state.videoUploadProgress > 0
-                            ? 'جاري رفع الفيديو التعريفي... (${(state.videoUploadProgress * 100).toInt()}%)'
-                            : 'جاري رفع الفيديو التعريفي...',
-                        style: getTextStyle().darkNavy.w500.s13,
+                        S.of(context).introVideoTitle,
+                        style: getTextStyle().darkNavy.w600.s16,
+                      ),
+                      4.szH,
+                      Text(
+                        S.of(context).introVideoDurationLimit,
+                        style: getTextStyle().greyColor.w400.s13,
                       ),
                     ],
                   ),
-                )
-              else if (isUploaded)
-                Row(
-                  children: [
-                    // Play & Watch Video Button
-                    Expanded(
-                      flex: 3,
-                      child: ElevatedButton.icon(
-                        onPressed: () => _previewVideo(context, state),
-                        icon: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 20.sp),
-                        label: Text(
-                          S.of(context).watchVideo,
-                          style: getTextStyle().whiteColor.w700.s14,
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.darkNavy,
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                        ),
-                      ),
-                    ),
-                    10.szW,
-                    // Change Button
-                    Expanded(
-                      flex: 2,
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickAndUploadVideo(context),
-                        icon: Icon(Icons.refresh_rounded, color: AppColors.darkNavy, size: 18.sp),
-                        label: Text(
-                          S.of(context).changeMedia,
-                          style: getTextStyle().darkNavy.w600.s13,
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.darkNavy),
-                          padding: EdgeInsets.symmetric(vertical: 12.h),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
-              if (isUploaded && fileName != null) ...[
-                8.szH,
-                Row(
-                  children: [
-                    Icon(Icons.attachment_rounded, size: 14.sp, color: AppColors.greyColor),
-                    4.szW,
-                    Expanded(
-                      child: Text(
-                        fileName,
-                        style: getTextStyle().greyColor.w500.s12,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                if (isUploaded)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
                     ),
-                  ],
-                ),
-              ],
-              if (!isUploaded && !isUploading)
-                InkWell(
-                  onTap: () => _pickAndUploadVideo(context),
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 14.w),
                     decoration: BoxDecoration(
-                      color: AppColors.softBlueBg,
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: AppColors.darkNavy,
-                        width: 1.w,
+                      color: AppColors.successBg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      S.of(context).uploadedBadge,
+                      style: getTextStyle().w600.s12.copyWith(
+                        color: AppColors.successGreen,
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.video_call_rounded,
-                          size: 22.sp,
-                          color: AppColors.darkNavy,
-                        ),
-                        8.szW,
-                        Text(
-                          'اختر فيديو أو قم بالتسجيل',
-                          style: getTextStyle().darkNavy.w700.s14,
-                        ),
-                      ],
+                  )
+                else
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.errorBg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      S.of(context).requiredBadge,
+                      style: getTextStyle().w600.s12.copyWith(
+                        color: AppColors.errorRed,
+                      ),
                     ),
                   ),
+              ],
+            ),
+
+            12.szH,
+
+            // Instructions Callout
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.pageBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.warningAmber.withValues(alpha: 0.4),
                 ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.lightbulb_outline_rounded,
+                    color: AppColors.warningAmber,
+                    size: 20,
+                  ),
+                  8.szW,
+                  Expanded(
+                    child: Text(
+                      S.of(context).introVideoDesc,
+                      style: getTextStyle().darkNavy.w500.s13.copyWith(
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            14.szH,
+
+            if (isUploading)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: LinearProgressIndicator(
+                        value: state.videoUploadProgress > 0
+                            ? state.videoUploadProgress
+                            : null,
+                        minHeight: 8,
+                        backgroundColor: AppColors.borderGrey,
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.darkNavy,
+                        ),
+                      ),
+                    ),
+                    8.szH,
+                    Text(
+                      state.videoUploadProgress > 0
+                          ? S
+                                .of(context)
+                                .uploadingIntroVideoWithProgress(
+                                  (state.videoUploadProgress * 100).toInt(),
+                                )
+                          : S.of(context).uploadingIntroVideo,
+                      style: getTextStyle().darkNavy.w500.s13,
+                    ),
+                  ],
+                ),
+              )
+            else if (isUploaded)
+              Row(
+                children: [
+                  // Play & Watch Video Button
+                  Expanded(
+                    flex: 3,
+                    child: ElevatedButton.icon(
+                      onPressed: () => _previewVideo(context, state),
+                      icon: const Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      label: Text(
+                        S.of(context).watchVideo,
+                        style: getTextStyle().whiteColor.w700.s14,
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.darkNavy,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                  10.szW,
+                  // Change Button
+                  Expanded(
+                    flex: 2,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _pickAndUploadVideo(context),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.darkNavy,
+                        size: 18,
+                      ),
+                      label: Text(
+                        S.of(context).changeMedia,
+                        style: getTextStyle().darkNavy.w600.s13,
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.borderGrey),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            if (isUploaded && fileName != null) ...[
+              8.szH,
+              Row(
+                children: [
+                  const Icon(
+                    Icons.attachment_rounded,
+                    size: 14,
+                    color: AppColors.greyColor,
+                  ),
+                  4.szW,
+                  Expanded(
+                    child: Text(
+                      fileName,
+                      style: getTextStyle().greyColor.w500.s12,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
-        );
-      },
-    );
-  }
+            if (!isUploaded && !isUploading)
+              InkWell(
+                onTap: () => _pickAndUploadVideo(context),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softBlueBg,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.borderGrey),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.video_call_rounded,
+                        size: 20,
+                        color: AppColors.darkNavy,
+                      ),
+                      8.szW,
+                      Flexible(
+                        child: Text(
+                          S.of(context).chooseVideoOrRecord,
+                          textAlign: TextAlign.center,
+                          style: getTextStyle().darkNavy.w600.s14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
+  );
 }

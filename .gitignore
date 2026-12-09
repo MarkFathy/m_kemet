@@ -54,4 +54,5 @@ app.*.map.json
 
 /android/build/
 android/.gradle/
+.agents/
 

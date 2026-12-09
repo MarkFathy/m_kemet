@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
+import 'package:m_kemet/src/core/network/api_call_helper.dart';
 import 'package:m_kemet/src/features/bookmarks/data/datasources/bookmarks_local_data_source.dart';
 import 'package:m_kemet/src/features/bookmarks/data/datasources/bookmarks_remote_data_source.dart';
 import 'package:m_kemet/src/features/bookmarks/domain/repositories/bookmarks_repository.dart';
@@ -23,50 +24,34 @@ class BookmarksRepositoryImpl implements BookmarksRepository {
       await localDataSource.saveBookmarks(remoteResult);
       return Right(remoteResult);
     } on ServerException catch (e) {
-      try {
-        final localResult = await localDataSource.getBookmarks();
-        if (localResult.isNotEmpty) return Right(localResult);
-      } catch (_) {}
-      return Left(ServerFailure(e));
+      return _fallbackOrFailure(ServerFailure(e));
     } on DioException catch (e) {
-      try {
-        final localResult = await localDataSource.getBookmarks();
-        if (localResult.isNotEmpty) return Right(localResult);
-      } catch (_) {}
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to load bookmarks',
-            null,
-          ),
+      return _fallbackOrFailure(
+        mapDioExceptionToFailure(
+          e,
+          fallbackMessage: 'Failed to load bookmarks',
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }
 
-  @override
-  Future<Either<Failure, CandidateEntity>> toggleBookmark(String candidateId) async {
+  Future<Either<Failure, List<CandidateEntity>>> _fallbackOrFailure(
+    ServerFailure failure,
+  ) async {
     try {
-      final result = await remoteDataSource.toggleBookmark(candidateId);
-      await localDataSource.toggleBookmark(candidateId);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to update bookmark',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
+      final localResult = await localDataSource.getBookmarks();
+      if (localResult.isNotEmpty) return Right(localResult);
+    } on Object catch (_) {}
+    return Left(failure);
   }
+
+  @override
+  Future<Either<Failure, CandidateEntity>> toggleBookmark(String candidateId) =>
+      safeApiCall(() async {
+        final result = await remoteDataSource.toggleBookmark(candidateId);
+        await localDataSource.toggleBookmark(candidateId);
+        return result;
+      }, fallbackMessage: 'Failed to update bookmark');
 }

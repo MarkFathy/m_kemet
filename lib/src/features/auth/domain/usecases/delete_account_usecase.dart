@@ -9,7 +9,5 @@ class DeleteAccountUseCase implements BaseUseCaseNoParams<void> {
   DeleteAccountUseCase(this.repository);
 
   @override
-  Future<Either<Failure, void>> call() {
-    return repository.deleteAccount();
-  }
+  Future<Either<Failure, void>> call() => repository.deleteAccount();
 }

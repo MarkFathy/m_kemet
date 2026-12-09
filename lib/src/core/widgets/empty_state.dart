@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A generic empty-state placeholder: large icon + bold title + optional subtitle.
 ///
@@ -34,35 +33,30 @@ class EmptyState extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 40.h, horizontal: 24.w),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 54.sp, color: AppColors.greyColor),
-            12.szH,
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 54, color: AppColors.greyColor),
+          12.szH,
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: getTextStyle().darkNavy.w700.s16,
+          ),
+          if (subtitle != null) ...[
+            6.szH,
             Text(
-              title,
+              subtitle!,
               textAlign: TextAlign.center,
-              style: getTextStyle().darkNavy.w700.s16,
+              style: getTextStyle().greyColor.w400.s13,
             ),
-            if (subtitle != null) ...[
-              6.szH,
-              Text(
-                subtitle!,
-                textAlign: TextAlign.center,
-                style: getTextStyle().greyColor.w400.s13,
-              ),
-            ],
-            if (action != null) ...[
-              20.szH,
-              action!,
-            ],
           ],
-        ),
+          if (action != null) ...[20.szH, action!],
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

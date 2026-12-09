@@ -1,4 +1,1 @@
-enum UserType {
-  jobSeeker,
-  employer,
-}
+enum UserType { jobSeeker, employer }

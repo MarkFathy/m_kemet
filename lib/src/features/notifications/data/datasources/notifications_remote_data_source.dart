@@ -2,9 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/network/dio_client.dart';
 import 'package:m_kemet/src/features/notifications/data/models/notification_model.dart';
+import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 
 abstract class NotificationsRemoteDataSource {
-  Future<List<NotificationModel>> getNotifications();
+  Future<List<NotificationEntity>> getNotifications({CancelToken? cancelToken});
   Future<void> markAsRead(String id);
   Future<void> markAllAsRead();
   Future<void> deleteNotification(String id);
@@ -14,14 +15,20 @@ abstract class NotificationsRemoteDataSource {
   Future<bool> turnOffNotifications();
 }
 
-class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource {
+class NotificationsRemoteDataSourceImpl
+    implements NotificationsRemoteDataSource {
   final DioClient _dioClient;
 
   NotificationsRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<List<NotificationModel>> getNotifications() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.notifications);
+  Future<List<NotificationEntity>> getNotifications({
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.notifications,
+      cancelToken: cancelToken,
+    );
     final data = response.data;
 
     List<dynamic>? list;
@@ -56,10 +63,10 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   Future<void> markAsRead(String id) async {
     final url = ApiEndpoints.notificationRead(id);
     try {
-      await _dioClient.dio.get(url);
+      await _dioClient.dio.get<dynamic>(url);
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.post(url);
+        await _dioClient.dio.post<dynamic>(url);
       } else {
         rethrow;
       }
@@ -68,12 +75,12 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
 
   @override
   Future<void> markAllAsRead() async {
-    final url = ApiEndpoints.notificationsReadAll;
+    const url = ApiEndpoints.notificationsReadAll;
     try {
-      await _dioClient.dio.get(url);
+      await _dioClient.dio.get<dynamic>(url);
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.post(url);
+        await _dioClient.dio.post<dynamic>(url);
       } else {
         rethrow;
       }
@@ -83,10 +90,10 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   @override
   Future<void> deleteNotification(String id) async {
     try {
-      await _dioClient.dio.delete(ApiEndpoints.notificationDelete(id));
+      await _dioClient.dio.delete<dynamic>(ApiEndpoints.notificationDelete(id));
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.post(ApiEndpoints.notificationDelete(id));
+        await _dioClient.dio.post<dynamic>(ApiEndpoints.notificationDelete(id));
       } else {
         rethrow;
       }
@@ -96,10 +103,10 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   @override
   Future<void> deleteAllNotifications() async {
     try {
-      await _dioClient.dio.delete(ApiEndpoints.notificationsDeleteAll);
+      await _dioClient.dio.delete<dynamic>(ApiEndpoints.notificationsDeleteAll);
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.post(ApiEndpoints.notificationsDeleteAll);
+        await _dioClient.dio.post<dynamic>(ApiEndpoints.notificationsDeleteAll);
       } else {
         rethrow;
       }
@@ -109,7 +116,9 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   @override
   Future<bool> getNotificationStatus() async {
     try {
-      final response = await _dioClient.dio.get(ApiEndpoints.notificationStatus);
+      final response = await _dioClient.dio.get<dynamic>(
+        ApiEndpoints.notificationStatus,
+      );
       final data = response.data;
       if (data == null) return true;
 
@@ -120,8 +129,20 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
         if (val is num) return val == 1;
         if (val is String) {
           final s = val.toLowerCase().trim();
-          if (s == '1' || s == 'true' || s == 'on' || s == 'active' || s == 'enabled') return true;
-          if (s == '0' || s == 'false' || s == 'off' || s == 'inactive' || s == 'disabled') return false;
+          if (s == '1' ||
+              s == 'true' ||
+              s == 'on' ||
+              s == 'active' ||
+              s == 'enabled') {
+            return true;
+          }
+          if (s == '0' ||
+              s == 'false' ||
+              s == 'off' ||
+              s == 'inactive' ||
+              s == 'disabled') {
+            return false;
+          }
         }
         return null;
       }
@@ -163,7 +184,7 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
 
       // Default in normal state is true
       return true;
-    } catch (_) {
+    } on Object catch (_) {
       // In normal state, default to enabled
       return true;
     }
@@ -172,11 +193,11 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   @override
   Future<bool> turnOnNotifications() async {
     try {
-      await _dioClient.dio.post(ApiEndpoints.notificationTurnOn);
+      await _dioClient.dio.post<dynamic>(ApiEndpoints.notificationTurnOn);
       return true;
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.get(ApiEndpoints.notificationTurnOn);
+        await _dioClient.dio.get<dynamic>(ApiEndpoints.notificationTurnOn);
         return true;
       }
       rethrow;
@@ -186,11 +207,11 @@ class NotificationsRemoteDataSourceImpl implements NotificationsRemoteDataSource
   @override
   Future<bool> turnOffNotifications() async {
     try {
-      await _dioClient.dio.post(ApiEndpoints.notificationTurnOff);
+      await _dioClient.dio.post<dynamic>(ApiEndpoints.notificationTurnOff);
       return false;
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.get(ApiEndpoints.notificationTurnOff);
+        await _dioClient.dio.get<dynamic>(ApiEndpoints.notificationTurnOff);
         return false;
       }
       rethrow;

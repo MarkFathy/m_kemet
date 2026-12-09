@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
@@ -12,39 +12,37 @@ import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
 import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
-import 'package:m_kemet/src/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:m_kemet/src/features/auth/presentation/cubit/auth_state.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NewPasswordBottomSheet extends StatefulWidget {
   final UserType? userType;
   final void Function(String password, String confirmPassword) onConfirm;
 
   const NewPasswordBottomSheet({
+    required this.onConfirm,
     super.key,
     this.userType,
-    required this.onConfirm,
   });
 
   static Future<void> show(
     BuildContext context, {
-    UserType? userType,
     required void Function(String password, String confirmPassword) onConfirm,
+    UserType? userType,
   }) {
-    final authCubit = context.read<AuthCubit>();
+    final authBloc = context.read<AuthBloc>();
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       backgroundColor: Colors.white,
       builder: (modalContext) => BlocProvider.value(
-        value: authCubit,
-        child: NewPasswordBottomSheet(
-          userType: userType,
-          onConfirm: onConfirm,
-        ),
+        value: authBloc,
+        child: NewPasswordBottomSheet(userType: userType, onConfirm: onConfirm),
       ),
     );
   }
@@ -66,29 +64,34 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<AuthCubit, AuthState>(
-      listener: (context, state) {
-        if (state.status == AuthStatus.passwordResetSuccess) {
-          Navigator.pop(context);
-          CustomSnackBar.showSuccess(
-            context,
-            message: state.successMessage ?? S.of(context).passwordResetSuccessMessage,
-          );
-          Go.offAllNamed(NamedRoutes.login, arguments: widget.userType);
-        } else if (state.status == AuthStatus.error && state.errorMessage != null) {
-          CustomSnackBar.showError(context, message: state.errorMessage!);
-        }
-      },
-      builder: (context, state) {
-        final isResetLoading = state.resetPasswordLoading;
+  Widget build(BuildContext context) => BlocConsumer<AuthBloc, AuthState>(
+    listener: (context, state) {
+      if (state.status == AuthStatus.passwordResetSuccess) {
+        Navigator.pop(context);
+        CustomSnackBar.showSuccess(
+          context,
+          message:
+              state.successMessage ?? S.of(context).passwordResetSuccessMessage,
+        );
+        unawaited(
+          Go.offAllNamed(NamedRoutes.login, arguments: widget.userType),
+        );
+      } else if (state.status == AuthStatus.error &&
+          state.errorMessage != null) {
+        CustomSnackBar.showError(context, message: state.errorMessage!);
+      }
+    },
+    builder: (context, state) {
+      final isResetLoading = state.resetPasswordLoading;
 
-        return Padding(
+      return SafeArea(
+        top: false,
+        child: SingleChildScrollView(
           padding: EdgeInsets.only(
-            left: 20.w,
-            right: 20.w,
-            top: 16.h,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24.h,
+            left: 20,
+            right: 20,
+            top: 16,
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 24,
           ),
           child: Form(
             key: _formKey,
@@ -98,11 +101,11 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
               children: [
                 Center(
                   child: Container(
-                    width: 40.w,
-                    height: 4.h,
+                    width: 40,
+                    height: 4,
                     decoration: BoxDecoration(
                       color: const Color(0xFFCBD5E1),
-                      borderRadius: BorderRadius.circular(2.r),
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
@@ -123,7 +126,11 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                   label: S.of(context).passwordLabel,
                   hint: S.of(context).passwordHint,
                   isPassword: true,
-                  prefixIcon: Icon(Icons.lock_outline_rounded, color: AppColors.greyColor, size: 20.sp),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: AppColors.greyColor,
+                    size: 20,
+                  ),
                   validator: (val) => Validators.validatePassword(
                     val,
                     emptyMessage: S.of(context).passwordHint,
@@ -138,7 +145,11 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                   label: S.of(context).confirmPasswordLabel,
                   hint: S.of(context).confirmPasswordHint,
                   isPassword: true,
-                  prefixIcon: Icon(Icons.lock_reset_rounded, color: AppColors.greyColor, size: 20.sp),
+                  prefixIcon: const Icon(
+                    Icons.lock_reset_rounded,
+                    color: AppColors.greyColor,
+                    size: 20,
+                  ),
                   validator: (val) => Validators.validatePasswordConfirm(
                     val,
                     _passCtrl.text,
@@ -156,7 +167,10 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                       ? null
                       : () {
                           if (_formKey.currentState?.validate() ?? false) {
-                            widget.onConfirm(_passCtrl.text, _confirmPassCtrl.text);
+                            widget.onConfirm(
+                              _passCtrl.text,
+                              _confirmPassCtrl.text,
+                            );
                           }
                         },
                   backgroundColor: AppColors.darkNavy,
@@ -165,8 +179,8 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
               ],
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 }

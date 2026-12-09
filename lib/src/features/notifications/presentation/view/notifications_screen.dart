@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
@@ -12,23 +12,41 @@ import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
-import 'package:m_kemet/src/features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'package:m_kemet/src/features/notifications/presentation/cubit/notifications_state.dart';
+import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_event.dart';
+import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_state.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_card.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_detail_bottom_sheet.dart';
+import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_filter_chip.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notifications_empty_card.dart';
+import 'package:material_ui/material_ui.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: sl<NotificationsCubit>()..loadNotifications(),
-      child: const _NotificationsView(),
-    );
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen>
+    with InternetRestoreListener {
+  late final NotificationsBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    // Load once per screen open instead of on every build.
+    _bloc = sl<NotificationsBloc>();
+    unawaited(_bloc.loadNotifications());
+    listenForInternetRestore(() => unawaited(_bloc.loadNotifications()));
   }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocProvider.value(value: _bloc, child: const _NotificationsView());
 }
 
 class _NotificationsView extends StatelessWidget {
@@ -46,20 +64,32 @@ class _NotificationsView extends StatelessWidget {
       confirmLabel: S.of(context).notificationsDeleteAllConfirm,
       confirmColor: AppColors.errorRed,
       onConfirm: () {
-        context.read<NotificationsCubit>().deleteAllNotifications();
+        context.read<NotificationsBloc>().add(
+          const NotificationsDeleteAllRequested(),
+        );
       },
     );
   }
 
   void _onNotificationTap(BuildContext context, NotificationEntity item) {
     if (!item.isRead) {
-      context.read<NotificationsCubit>().markAsRead(item.id);
+      context.read<NotificationsBloc>().add(
+        NotificationsMarkReadRequested(item.id),
+      );
     }
-    NotificationDetailBottomSheet.show(context, item.copyWith(isRead: true));
+    unawaited(
+      NotificationDetailBottomSheet.show(context, item.copyWith(isRead: true)),
+    );
   }
 
-  void _onDeleteNotification(BuildContext context, int index, NotificationEntity item) {
-    context.read<NotificationsCubit>().deleteNotification(item.id);
+  void _onDeleteNotification(
+    BuildContext context,
+    int index,
+    NotificationEntity item,
+  ) {
+    context.read<NotificationsBloc>().add(
+      NotificationsDeleteRequested(item.id),
+    );
 
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -73,7 +103,9 @@ class _NotificationsView extends StatelessWidget {
           label: S.of(context).notificationsUndo,
           textColor: AppColors.skyBlue,
           onPressed: () {
-            context.read<NotificationsCubit>().restoreNotification(index, item);
+            context.read<NotificationsBloc>().add(
+              NotificationsRestoreRequested(index, item),
+            );
           },
         ),
         duration: const Duration(seconds: 3),
@@ -82,217 +114,200 @@ class _NotificationsView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<NotificationsCubit, NotificationsState>(
-      listenWhen: (previous, current) =>
-          previous.errorMessage != current.errorMessage ||
-          previous.successMessage != current.successMessage,
-      listener: (context, state) {
-        if (state.errorMessage != null) {
-          CustomSnackBar.showError(context, message: state.errorMessage!);
-        } else if (state.successMessage != null) {
-          CustomSnackBar.showSuccess(context, message: state.successMessage!);
-        }
-      },
-      builder: (context, state) {
-        final displayList = state.filteredNotifications;
+  Widget build(BuildContext context) =>
+      BlocConsumer<NotificationsBloc, NotificationsState>(
+        buildWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.selectedFilterIndex != current.selectedFilterIndex ||
+            previous.notificationsEnabled != current.notificationsEnabled ||
+            previous.isTogglingStatus != current.isTogglingStatus ||
+            !identical(previous.notifications, current.notifications),
+        listenWhen: (previous, current) =>
+            previous.errorMessage != current.errorMessage ||
+            previous.successMessage != current.successMessage,
+        listener: (context, state) {
+          if (state.errorMessage != null) {
+            CustomSnackBar.showError(context, message: state.errorMessage!);
+          } else if (state.successMessage != null) {
+            CustomSnackBar.showSuccess(context, message: state.successMessage!);
+          }
+        },
+        builder: (context, state) {
+          final displayList = state.filteredNotifications;
 
-        return AppScaffold(
-          safeTop: true,
-          safeBottom: true,
-          backgroundColor: AppColors.pageBg,
-          body: Column(
-            children: [
-              // ── Header Bar ─────────────────────────────────────────────
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppPadding.pW12,
-                  vertical: AppPadding.pH12,
-                ),
-                child: Row(
-                  children: [
-                    const CustomBackButton(),
-                    12.szW,
-                    Text(
-                      S.of(context).notificationsTitle,
-                      style: getTextStyle().darkNavy.w700.s20,
-                    ),
-                    const Spacer(),
-
-                    // Mark all as read button
-                    if (state.unreadCount > 0) ...[
-                      InkWell(
-                        onTap: () => context.read<NotificationsCubit>().markAllAsRead(),
-                        borderRadius: BorderRadius.circular(10.r),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.done_all_rounded,
-                                size: 16.sp,
-                                color: AppColors.steelBlue,
-                              ),
-                              4.szW,
-                              Text(
-                                S.of(context).notificationsMarkAllAsRead,
-                                style: getTextStyle().steelBlue.w600.s12,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      6.szW,
-                    ],
-
-                    // Delete all button
-                    if (state.notifications.isNotEmpty)
-                      InkWell(
-                        onTap: () => _showDeleteAllConfirmation(context),
-                        borderRadius: BorderRadius.circular(10.r),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            size: 20.sp,
-                            color: AppColors.errorRed.withValues(alpha: 0.8),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-
-              // ── Filter Chips ────────────────────────────────────────────
-              if (state.notifications.isNotEmpty)
+          return AppScaffold(
+            safeTop: true,
+            backgroundColor: AppColors.pageBg,
+            body: Column(
+              children: [
+                // ── Header Bar ─────────────────────────────────────────────
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppPadding.pW12,
-                    vertical: 4.h,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppPadding.pH12,
                   ),
                   child: Row(
                     children: [
-                      _buildFilterChip(
-                        context: context,
-                        index: 0,
-                        label: S.of(context).notificationsFilterAll,
-                        count: state.notifications.length,
-                        isSelected: state.selectedFilterIndex == 0,
+                      const CustomBackButton(),
+                      12.szW,
+                      Expanded(
+                        child: Text(
+                          S.of(context).notificationsTitle,
+                          overflow: TextOverflow.ellipsis,
+                          style: getTextStyle().darkNavy.w700.s20,
+                        ),
                       ),
-                      8.szW,
-                      _buildFilterChip(
-                        context: context,
-                        index: 1,
-                        label: S.of(context).notificationsFilterUnread,
-                        count: state.unreadCount,
-                        isSelected: state.selectedFilterIndex == 1,
-                      ),
+
+                      // Mark all as read button
+                      if (state.unreadCount > 0) ...[
+                        InkWell(
+                          onTap: () => context.read<NotificationsBloc>().add(
+                            const NotificationsMarkAllReadRequested(),
+                          ),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.done_all_rounded,
+                                  size: 16,
+                                  color: AppColors.steelBlue,
+                                ),
+                                4.szW,
+                                Text(
+                                  S.of(context).notificationsMarkAllAsRead,
+                                  style: getTextStyle().steelBlue.w600.s12,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        6.szW,
+                      ],
+
+                      // Delete all button
+                      if (state.notifications.isNotEmpty)
+                        InkWell(
+                          onTap: () => _showDeleteAllConfirmation(context),
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 6,
+                            ),
+                            child: Icon(
+                              Icons.delete_outline_rounded,
+                              size: 20,
+                              color: AppColors.errorRed.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
 
-              12.szH,
+                // ── Filter Chips ────────────────────────────────────────────
+                if (state.notifications.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        NotificationFilterChip(
+                          index: 0,
+                          label: S.of(context).notificationsFilterAll,
+                          count: state.notifications.length,
+                          isSelected: state.selectedFilterIndex == 0,
+                        ),
+                        8.szW,
+                        NotificationFilterChip(
+                          index: 1,
+                          label: S.of(context).notificationsFilterUnread,
+                          count: state.unreadCount,
+                          isSelected: state.selectedFilterIndex == 1,
+                        ),
+                      ],
+                    ),
+                  ),
 
-              // ── Notifications Body ──────────────────────────────────────
-              Expanded(
-                child: _buildBody(context, state, displayList),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+                12.szH,
+
+                // ── Notifications Body ──────────────────────────────────────
+                Expanded(child: _buildBody(context, state, displayList)),
+              ],
+            ),
+          );
+        },
+      );
 
   Widget _buildBody(
     BuildContext context,
     NotificationsState state,
     List<NotificationEntity> displayList,
   ) {
-    if (state.status == NotificationListStatus.loading && state.notifications.isEmpty) {
+    if (state.status == NotificationListStatus.loading &&
+        state.notifications.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(color: AppColors.darkNavy),
       );
     }
 
-    if (state.status == NotificationListStatus.failure && state.notifications.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.w),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.wifi_off_rounded, size: 48.sp, color: AppColors.greyColor),
-              12.szH,
-              Text(
-                state.errorMessage ?? S.of(context).notificationsLoadError,
-                textAlign: TextAlign.center,
-                style: getTextStyle().greyColor.w500.s14,
-              ),
-              16.szH,
-              ElevatedButton.icon(
-                onPressed: () => context.read<NotificationsCubit>().loadNotifications(),
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(S.of(context).notificationsRetry),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  foregroundColor: AppColors.whiteColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                ),
-              ),
-            ],
-          ),
-        ),
+    if (state.status == NotificationListStatus.failure &&
+        state.notifications.isEmpty) {
+      return NetworkErrorWidget(
+        onRetry: () => context.read<NotificationsBloc>().loadNotifications(),
       );
     }
 
     if (displayList.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () => context.read<NotificationsCubit>().loadNotifications(),
+        onRefresh: () => context.read<NotificationsBloc>().loadNotifications(),
         color: AppColors.darkNavy,
         backgroundColor: AppColors.whiteColor,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
+        child: const SingleChildScrollView(
+          physics: AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppPadding.pW12,
-            vertical: AppPadding.pH16,
-          ),
-          child: const NotificationsEmptyCard(),
+          padding: EdgeInsets.symmetric(vertical: AppPadding.pH16),
+          child: NotificationsEmptyCard(),
         ),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: () => context.read<NotificationsCubit>().loadNotifications(),
+      onRefresh: () => context.read<NotificationsBloc>().loadNotifications(),
       color: AppColors.darkNavy,
       backgroundColor: AppColors.whiteColor,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppPadding.pW12,
-          vertical: 6.h,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 6),
         itemCount: displayList.length,
         itemBuilder: (context, index) {
           final item = displayList[index];
           return Dismissible(
-            key: ValueKey('notification_${item.id}_${item.createdAt.millisecondsSinceEpoch}'),
+            key: ValueKey(
+              'notification_${item.id}_${item.createdAt.millisecondsSinceEpoch}',
+            ),
             direction: DismissDirection.endToStart,
             background: Container(
               alignment: AlignmentDirectional.centerEnd,
-              padding: EdgeInsetsDirectional.only(end: 20.w),
+              padding: const EdgeInsetsDirectional.only(end: 20),
               decoration: BoxDecoration(
                 color: AppColors.errorRed,
-                borderRadius: BorderRadius.circular(16.r),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.delete_outline_rounded, color: AppColors.whiteColor, size: 22.sp),
+                  const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.whiteColor,
+                    size: 22,
+                  ),
                   8.szW,
                   Text(
                     S.of(context).notificationsSwipeDelete,
@@ -303,7 +318,7 @@ class _NotificationsView extends StatelessWidget {
             ),
             onDismissed: (_) => _onDeleteNotification(context, index, item),
             child: Padding(
-              padding: EdgeInsets.only(bottom: 10.h),
+              padding: const EdgeInsets.only(bottom: 10),
               child: NotificationCard(
                 notification: item,
                 onTap: () => _onNotificationTap(context, item),
@@ -311,68 +326,6 @@ class _NotificationsView extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildFilterChip({
-    required BuildContext context,
-    required int index,
-    required String label,
-    required int count,
-    required bool isSelected,
-  }) {
-    return GestureDetector(
-      onTap: () => context.read<NotificationsCubit>().setFilter(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 7.h),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.darkNavy : AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(
-            color: isSelected ? AppColors.darkNavy : AppColors.borderGrey,
-            width: 1.w,
-          ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.darkNavy.withValues(alpha: 0.18),
-                    blurRadius: 8.r,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: isSelected
-                  ? getTextStyle().whiteColor.w600.s13
-                  : getTextStyle().darkNavy.w500.s13,
-            ),
-            if (count > 0) ...[
-              6.szW,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.whiteColor.withValues(alpha: 0.22)
-                      : AppColors.softBlueBg,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Text(
-                  count > 99 ? '99+' : count.toString(),
-                  style: isSelected
-                      ? getTextStyle().whiteColor.w700.s11
-                      : getTextStyle().darkNavy.w700.s11,
-                ),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

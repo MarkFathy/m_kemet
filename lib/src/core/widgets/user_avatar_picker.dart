@@ -2,12 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/gen/assets.gen.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/widgets/image_source_selection_bottom_sheet.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 class UserAvatarPicker extends StatelessWidget {
   final File? selectedImage;
@@ -45,20 +44,21 @@ class UserAvatarPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = selectedImage != null || (imageUrl != null && imageUrl!.isNotEmpty);
+    final hasImage =
+        selectedImage != null || (imageUrl != null && imageUrl!.isNotEmpty);
 
     return Center(
       child: Stack(
         children: [
           // Avatar with Sharp Border
           Container(
-            padding: EdgeInsets.all(3.r),
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: context.colors.primary, width: 2.5.w),
+              border: Border.all(color: context.colors.primary, width: 2.5),
             ),
             child: CircleAvatar(
-              radius: radius.r,
+              radius: radius,
               backgroundColor: context.colors.surfaceContainerHighest,
               backgroundImage: _getImageProvider(),
             ),
@@ -72,7 +72,12 @@ class UserAvatarPicker extends StatelessWidget {
                   ? onRemoveImage
                   : () {
                       if (onPickImageSource != null) {
-                        unawaited(ImageSourceSelectionBottomSheet.show(context, onSourceSelected: onPickImageSource!));
+                        unawaited(
+                          ImageSourceSelectionBottomSheet.show(
+                            context,
+                            onSourceSelected: onPickImageSource!,
+                          ),
+                        );
                       } else if (onPickImage != null) {
                         unawaited(
                           ImageSourceSelectionBottomSheet.show(
@@ -85,15 +90,19 @@ class UserAvatarPicker extends StatelessWidget {
                       }
                     },
               child: Container(
-                padding: EdgeInsets.all(2.r),
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: context.colors.primary, width: 1.5.w),
+                  border: Border.all(color: context.colors.primary, width: 1.5),
                 ),
                 child: CircleAvatar(
-                  radius: 16.r,
+                  radius: 16,
                   backgroundColor: context.colors.surfaceContainerHighest,
-                  child: Icon(hasImage ? Icons.close : Icons.add, color: context.colors.onSurface, size: 20.sp),
+                  child: Icon(
+                    hasImage ? Icons.close : Icons.add,
+                    color: context.colors.onSurface,
+                    size: 20,
+                  ),
                 ),
               ),
             ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
@@ -29,19 +31,34 @@ class GetJobSeekerLookupsUseCase {
 
   GetJobSeekerLookupsUseCase(this.repository);
 
-  Future<Either<Failure, JobSeekerLookupsResult>> call() async {
-    try {
-      final professionsRes = await repository.getProfessions();
-      final expLevelsRes = await repository.getExperienceLevels();
-      final qualificationsRes = await repository.getQualifications();
-      final countriesRes = await repository.getCountries();
-      final gendersRes = await repository.getGenders();
+  JobSeekerLookupsResult? _cachedLookups;
 
-      List<ProfessionEntity> professions = [];
-      List<ExperienceLevelEntity> expLevels = [];
-      List<QualificationEntity> qualifications = [];
-      List<CountryEntity> countries = [];
-      List<GenderEntity> genders = [];
+  Future<Either<Failure, JobSeekerLookupsResult>> call() async {
+    final cached = _cachedLookups;
+    if (cached != null) return Right(cached);
+
+    try {
+      // Lookups are independent; run them in parallel instead of five
+      // sequential round-trips.
+      final (
+        professionsRes,
+        expLevelsRes,
+        qualificationsRes,
+        countriesRes,
+        gendersRes,
+      ) = await (
+        repository.getProfessions(),
+        repository.getExperienceLevels(),
+        repository.getQualifications(),
+        repository.getCountries(),
+        repository.getGenders(),
+      ).wait;
+
+      var professions = <ProfessionEntity>[];
+      var expLevels = <ExperienceLevelEntity>[];
+      var qualifications = <QualificationEntity>[];
+      var countries = <CountryEntity>[];
+      var genders = <GenderEntity>[];
 
       professionsRes.fold((_) => null, (data) => professions = data);
       expLevelsRes.fold((_) => null, (data) => expLevels = data);
@@ -49,16 +66,16 @@ class GetJobSeekerLookupsUseCase {
       countriesRes.fold((_) => null, (data) => countries = data);
       gendersRes.fold((_) => null, (data) => genders = data);
 
-      return Right(
-        JobSeekerLookupsResult(
-          professions: professions,
-          experienceLevels: expLevels,
-          qualifications: qualifications,
-          countries: countries,
-          genders: genders,
-        ),
+      final result = JobSeekerLookupsResult(
+        professions: professions,
+        experienceLevels: expLevels,
+        qualifications: qualifications,
+        countries: countries,
+        genders: genders,
       );
-    } catch (e) {
+      _cachedLookups = result;
+      return Right(result);
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }

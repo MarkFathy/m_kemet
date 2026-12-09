@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 
@@ -7,6 +8,12 @@ import 'package:m_kemet/src/core/error/exceptions.dart';
 class ErrorInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
+    // Cancellation is not a failure; let it propagate with its type intact.
+    if (err.type == DioExceptionType.cancel) {
+      handler.next(err);
+      return;
+    }
+
     // ── Step 1: Check for connection-level errors FIRST ─────────────────────
     // These happen when the device has WiFi but the server is unreachable
     // (DNS failure, SSL error, connection refused) — connectivity_plus cannot
@@ -44,20 +51,33 @@ class ErrorInterceptor extends Interceptor {
         final isHostLookup =
             inner is SocketException &&
             (inner.message.toLowerCase().contains('failed host lookup') ||
-                inner.message.toLowerCase().contains('network is unreachable') ||
+                inner.message.toLowerCase().contains(
+                  'network is unreachable',
+                ) ||
                 inner.message.toLowerCase().contains('connection refused') ||
                 inner.osError?.errorCode == 7 || // ENOENT / host not found
                 inner.osError?.errorCode == 101); // ENETUNREACH
         return NetworkException(
-          isHostLookup ? NetworkErrorKind.hostUnreachable : NetworkErrorKind.unknown,
+          isHostLookup
+              ? NetworkErrorKind.hostUnreachable
+              : NetworkErrorKind.unknown,
           message: 'لا يوجد اتصال بالإنترنت',
         );
       case DioExceptionType.connectionTimeout:
-        return const NetworkException(NetworkErrorKind.connectionTimeout, message: 'انتهت مهلة الاتصال');
+        return const NetworkException(
+          NetworkErrorKind.connectionTimeout,
+          message: 'انتهت مهلة الاتصال',
+        );
       case DioExceptionType.receiveTimeout:
-        return const NetworkException(NetworkErrorKind.receiveTimeout, message: 'انتهت مهلة استجابة الخادم');
+        return const NetworkException(
+          NetworkErrorKind.receiveTimeout,
+          message: 'انتهت مهلة استجابة الخادم',
+        );
       case DioExceptionType.sendTimeout:
-        return const NetworkException(NetworkErrorKind.sendTimeout, message: 'انتهت مهلة إرسال البيانات');
+        return const NetworkException(
+          NetworkErrorKind.sendTimeout,
+          message: 'انتهت مهلة إرسال البيانات',
+        );
       default:
         return null;
     }
@@ -72,7 +92,7 @@ class ErrorInterceptor extends Interceptor {
             data['error'] as String? ??
             data['title'] as String?;
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 
@@ -93,7 +113,7 @@ class ErrorInterceptor extends Interceptor {
               .toList();
         }
       }
-    } catch (_) {}
+    } on Object catch (_) {}
     return null;
   }
 }

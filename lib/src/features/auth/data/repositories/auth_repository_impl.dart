@@ -1,17 +1,15 @@
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
+import 'package:m_kemet/src/core/navigation/navigator.dart';
+import 'package:m_kemet/src/core/network/api_call_helper.dart';
 import 'package:m_kemet/src/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:m_kemet/src/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/term_entity.dart';
-import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/features/auth/data/models/auth_response_model.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
@@ -28,96 +26,62 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, AuthEntity>> registerCandidate({
     required String name,
-    /* Email optional */
-    String? email,
     required String phone,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-  }) async {
-    try {
-      final result = await remoteDataSource.registerCandidate(
-        name: name,
-        email: email,
-        phone: phone,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
-        currentCountryId: currentCountryId,
-        birthDate: birthDate,
-        genderId: genderId,
-      );
+    String? email,
+  }) => safeApiCall(() async {
+    final result = await remoteDataSource.registerCandidate(
+      name: name,
+      email: email,
+      phone: phone,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+      currentCountryId: currentCountryId,
+      birthDate: birthDate,
+      genderId: genderId,
+    );
 
-      if (result.accessToken != null && result.accessToken!.isNotEmpty) {
-        await localDataSource.saveAuthSession(
-          token: result.accessToken!,
-          refreshToken: result.refreshToken,
-          user: result.user as UserModel?,
-        );
-      }
-
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Server error',
-            null,
-          ),
-        ),
+    if (result.accessToken != null && result.accessToken!.isNotEmpty) {
+      await localDataSource.saveAuthSession(
+        token: result.accessToken!,
+        refreshToken: result.refreshToken,
+        user: result.user,
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
-  }
+
+    return result;
+  });
 
   @override
   Future<Either<Failure, AuthEntity>> registerCompany({
     required String name,
     required String phone,
-    /* Email optional */
-    String? email,
     required String password,
     required String passwordConfirmation,
-  }) async {
-    try {
-      final result = await remoteDataSource.registerCompany(
-        name: name,
-        phone: phone,
-        email: email,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
-      );
+    String? email,
+  }) => safeApiCall(() async {
+    final result = await remoteDataSource.registerCompany(
+      name: name,
+      phone: phone,
+      email: email,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    );
 
-      if (result.accessToken != null && result.accessToken!.isNotEmpty) {
-        await localDataSource.saveAuthSession(
-          token: result.accessToken!,
-          refreshToken: result.refreshToken,
-          user: result.user as UserModel?,
-        );
-      }
-
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Server error',
-            null,
-          ),
-        ),
+    if (result.accessToken != null && result.accessToken!.isNotEmpty) {
+      await localDataSource.saveAuthSession(
+        token: result.accessToken!,
+        refreshToken: result.refreshToken,
+        user: result.user,
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
-  }
+
+    return result;
+  });
 
   String _getMismatchErrorMessage(UserType expectedUserType) {
     final isLookingForJobSeeker = expectedUserType == UserType.jobSeeker;
@@ -135,46 +99,61 @@ class AuthRepositoryImpl implements AuthRepository {
         : 'هذا الحساب مسجل كباحث عن عمل، يرجى تسجيل الدخول من بوابة الباحثين عن عمل.';
   }
 
-  @override
-  Future<Either<Failure, AuthEntity>> login({
-    /* required String email, */
-    required String phone,
-    required String password,
-    UserType? expectedUserType,
+  /// Completes login/OTP verification by saving the token before any fallback
+  /// `getProfile()` call, then verifying [expectedUserType] (clearing the
+  /// session on mismatch).
+  Future<Either<Failure, AuthEntity>> _completeAuthWithRoleCheck({
+    required Future<AuthEntity> Function() authCall,
+    required UserType? expectedUserType,
+    required String fallbackMessage,
   }) async {
-    try {
-      final result = await remoteDataSource.login(
-        /* email: email, */
-        phone: phone,
-        password: password,
-      );
+    final rawResult = await safeApiCall(
+      authCall,
+      fallbackMessage: fallbackMessage,
+    );
 
-      UserModel? user = result.user as UserModel?;
+    return rawResult.fold(Left.new, (result) async {
+      var user = result.user;
+      final hasToken =
+          result.accessToken != null && result.accessToken!.isNotEmpty;
 
-      if (user == null && result.accessToken != null && result.accessToken!.isNotEmpty) {
-        try {
-          user = await remoteDataSource.getProfile();
-        } catch (_) {}
+      // Save token first so any fallback getProfile() call is authenticated.
+      if (hasToken) {
+        await localDataSource.saveAuthSession(
+          token: result.accessToken!,
+          refreshToken: result.refreshToken,
+          user: user,
+        );
       }
 
-      if (expectedUserType != null && user != null && user.userType != expectedUserType) {
+      if (user == null && hasToken) {
+        try {
+          user = await remoteDataSource.getProfile();
+          await localDataSource.saveAuthSession(
+            token: result.accessToken!,
+            refreshToken: result.refreshToken,
+            user: user,
+          );
+        } on Object catch (_) {}
+      }
+
+      if (expectedUserType != null &&
+          user != null &&
+          user.userType != expectedUserType) {
+        await localDataSource.clearAuthSession();
         return Left(
           ServerFailure(
-            ServerException(403, _getMismatchErrorMessage(expectedUserType), null),
+            ServerException(
+              403,
+              _getMismatchErrorMessage(expectedUserType),
+              null,
+            ),
           ),
         );
       }
 
-      if (result.accessToken != null && result.accessToken!.isNotEmpty) {
-        await localDataSource.saveAuthSession(
-          token: result.accessToken!,
-          refreshToken: result.refreshToken,
-          user: user ?? (result.user as UserModel?),
-        );
-      }
-
       return Right(
-        AuthResponseModel(
+        AuthEntity(
           accessToken: result.accessToken,
           refreshToken: result.refreshToken,
           tokenType: result.tokenType,
@@ -182,160 +161,53 @@ class AuthRepositoryImpl implements AuthRepository {
           message: result.message,
         ),
       );
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Login failed',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
+    });
   }
+
+  @override
+  Future<Either<Failure, AuthEntity>> login({
+    required String phone,
+    required String password,
+    UserType? expectedUserType,
+  }) => _completeAuthWithRoleCheck(
+    authCall: () => remoteDataSource.login(phone: phone, password: password),
+    expectedUserType: expectedUserType,
+    fallbackMessage: 'Login failed',
+  );
 
   @override
   Future<Either<Failure, AuthEntity>> verifyOtp({
     required String email,
     required String code,
     UserType? expectedUserType,
-  }) async {
-    try {
-      final result = await remoteDataSource.verifyOtp(
-        email: email,
-        code: code,
-      );
-
-      UserModel? user = result.user as UserModel?;
-
-      if (user == null && result.accessToken != null && result.accessToken!.isNotEmpty) {
-        try {
-          user = await remoteDataSource.getProfile();
-        } catch (_) {}
-      }
-
-      if (expectedUserType != null && user != null && user.userType != expectedUserType) {
-        return Left(
-          ServerFailure(
-            ServerException(403, _getMismatchErrorMessage(expectedUserType), null),
-          ),
-        );
-      }
-
-      if (result.accessToken != null && result.accessToken!.isNotEmpty) {
-        await localDataSource.saveAuthSession(
-          token: result.accessToken!,
-          refreshToken: result.refreshToken,
-          user: user ?? (result.user as UserModel?),
-        );
-      }
-
-      return Right(
-        AuthResponseModel(
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          tokenType: result.tokenType,
-          user: user ?? result.user,
-          message: result.message,
-        ),
-      );
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Verification failed',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  }) => _completeAuthWithRoleCheck(
+    authCall: () => remoteDataSource.verifyOtp(email: email, code: code),
+    expectedUserType: expectedUserType,
+    fallbackMessage: 'Verification failed',
+  );
 
   @override
-  Future<Either<Failure, String>> resendOtp({
-    required String email,
-  }) async {
-    try {
-      final result = await remoteDataSource.resendOtp(email: email);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to resend code',
-            null,
-          ),
-        ),
+  Future<Either<Failure, String>> resendOtp({required String email}) =>
+      safeApiCall(
+        () => remoteDataSource.resendOtp(email: email),
+        fallbackMessage: 'Failed to resend code',
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
 
   @override
-  Future<Either<Failure, String>> forgotPassword({
-    required String email,
-  }) async {
-    try {
-      final result = await remoteDataSource.forgotPassword(email: email);
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to request reset',
-            null,
-          ),
-        ),
+  Future<Either<Failure, String>> forgotPassword({required String email}) =>
+      safeApiCall(
+        () => remoteDataSource.forgotPassword(email: email),
+        fallbackMessage: 'Failed to request reset',
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
 
   @override
   Future<Either<Failure, String>> verifyResetOtp({
     required String email,
     required String code,
-  }) async {
-    try {
-      final result = await remoteDataSource.verifyResetOtp(
-        email: email,
-        code: code,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Invalid code',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  }) => safeApiCall(
+    () => remoteDataSource.verifyResetOtp(email: email, code: code),
+    fallbackMessage: 'Invalid code',
+  );
 
   @override
   Future<Either<Failure, String>> resetPassword({
@@ -343,53 +215,21 @@ class AuthRepositoryImpl implements AuthRepository {
     required String code,
     required String password,
     required String passwordConfirmation,
-  }) async {
-    try {
-      final result = await remoteDataSource.resetPassword(
-        email: email,
-        code: code,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Password reset failed',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  }) => safeApiCall(
+    () => remoteDataSource.resetPassword(
+      email: email,
+      code: code,
+      password: password,
+      passwordConfirmation: passwordConfirmation,
+    ),
+    fallbackMessage: 'Password reset failed',
+  );
 
   @override
-  Future<Either<Failure, UserEntity>> getProfile() async {
-    try {
-      final result = await remoteDataSource.getProfile();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to get profile',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, UserEntity>> getProfile() => safeApiCall(
+    remoteDataSource.getProfile,
+    fallbackMessage: 'Failed to get profile',
+  );
 
   @override
   Future<Either<Failure, void>> logout() async {
@@ -400,116 +240,33 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ServerException catch (e) {
       await localDataSource.clearAuthSession();
       return Left(ServerFailure(e));
-    } catch (e) {
+    } on Object catch (_) {
       await localDataSource.clearAuthSession();
       return const Right(null);
     }
   }
 
   @override
-  Future<Either<Failure, void>> logoutAll() async {
-    try {
-      await remoteDataSource.logoutAll();
-      await localDataSource.clearAuthSession();
-      return const Right(null);
-    } on ServerException catch (e) {
-      await localDataSource.clearAuthSession();
-      return Left(ServerFailure(e));
-    } catch (e) {
-      await localDataSource.clearAuthSession();
-      return const Right(null);
-    }
-  }
+  Future<Either<Failure, void>> deleteAccount() => safeApiCall(() async {
+    await remoteDataSource.deleteAccount();
+    await localDataSource.clearAuthSession();
+  }, fallbackMessage: 'Delete account failed');
 
   @override
-  Future<Either<Failure, void>> deleteAccount() async {
-    try {
-      await remoteDataSource.deleteAccount();
-      await localDataSource.clearAuthSession();
-      return const Right(null);
-    } on ServerException catch (e) {
-      await localDataSource.clearAuthSession();
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      await localDataSource.clearAuthSession();
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Delete account failed',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      await localDataSource.clearAuthSession();
-      return const Right(null);
-    }
-  }
+  Future<Either<Failure, List<GenderEntity>>> fetchGenders() => safeApiCall(
+    remoteDataSource.fetchGenders,
+    fallbackMessage: 'Failed to fetch genders',
+  );
 
   @override
-  Future<Either<Failure, List<GenderEntity>>> fetchGenders() async {
-    try {
-      final result = await remoteDataSource.fetchGenders();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to fetch genders',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, List<CountryEntity>>> fetchCountries() => safeApiCall(
+    remoteDataSource.fetchCountries,
+    fallbackMessage: 'Failed to fetch countries',
+  );
 
   @override
-  Future<Either<Failure, List<CountryEntity>>> fetchCountries() async {
-    try {
-      final result = await remoteDataSource.fetchCountries();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to fetch countries',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<TermEntity>>> fetchTerms() async {
-    try {
-      final result = await remoteDataSource.fetchTerms();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e));
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'Failed to fetch terms',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, List<TermEntity>>> fetchTerms() => safeApiCall(
+    remoteDataSource.fetchTerms,
+    fallbackMessage: 'Failed to fetch terms',
+  );
 }

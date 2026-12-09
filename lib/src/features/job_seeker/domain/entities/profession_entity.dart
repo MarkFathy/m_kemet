@@ -1,16 +1,12 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProfessionEntity extends Equatable {
-  final int id;
-  final String name;
-  final String? category;
+part 'profession_entity.freezed.dart';
 
-  const ProfessionEntity({
-    required this.id,
-    required this.name,
-    this.category,
-  });
-
-  @override
-  List<Object?> get props => [id, name, category];
+@freezed
+abstract class ProfessionEntity with _$ProfessionEntity {
+  const factory ProfessionEntity({
+    required int id,
+    required String name,
+    String? category,
+  }) = _ProfessionEntity;
 }

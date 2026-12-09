@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
@@ -7,15 +8,26 @@ import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
 import 'package:m_kemet/src/features/auth/data/models/auth_response_model.dart';
 
-/// Adds Authorization Bearer token to every request and automatically refreshes
-/// the access token when receiving a 401 Unauthorized using a queued interceptor.
+/// Adds an Authorization Bearer token to requests and refreshes it once on a
+/// 401 Unauthorized using a queued (concurrency-safe) strategy.
+///
+/// Refresh + retry both go through [bareDio], a single interceptor-free client
+/// shared for the app lifetime, so no client is allocated per request.
 class AuthInterceptor extends QueuedInterceptor {
+  AuthInterceptor(this._bareDio);
+
+  final Dio _bareDio;
+
+  /// Marks a request that was already retried after a token refresh, so a
+  /// second 401 cannot trigger an infinite refresh loop.
+  static const String _retriedKey = '_auth_retried';
+
   @override
   void onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final token = await SecureStorage.read('access_token');
+    final token = SessionManager.cachedAccessToken;
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
     }
@@ -37,100 +49,104 @@ class AuthInterceptor extends QueuedInterceptor {
     final path = err.requestOptions.path;
 
     // Do NOT refresh token for auth/public endpoints
-    final isAuthEndpoint = path.contains(ApiEndpoints.login) ||
+    final isAuthEndpoint =
+        path.contains(ApiEndpoints.login) ||
         path.contains(ApiEndpoints.registerCandidate) ||
         path.contains(ApiEndpoints.registerCompany) ||
         path.contains(ApiEndpoints.forgotPassword) ||
         path.contains(ApiEndpoints.verifyOtp) ||
+        path.contains(ApiEndpoints.resendOtp) ||
+        path.contains(ApiEndpoints.verifyResetOtp) ||
         path.contains(ApiEndpoints.resetPassword) ||
-        path.contains(ApiEndpoints.fcmToken);
+        path == ApiEndpoints.fcmToken;
 
     if (isAuthEndpoint) {
       return handler.next(err);
     }
 
-    // If the failed request was the refresh-token endpoint itself, the refresh token has expired.
+    // If the failed request was the refresh-token endpoint itself, the refresh
+    // token has expired.
     if (path.contains(ApiEndpoints.refreshToken)) {
       await _handleForceLogout();
       return handler.next(err);
     }
 
+    // Already retried once → give up to avoid a refresh loop.
+    if (err.requestOptions.extra[_retriedKey] == true) {
+      return handler.next(err);
+    }
+
+    String? tokenToRetryWith;
+
     try {
       final currentAccessToken = await SecureStorage.read('access_token');
-      final requestAuthHeader =
-          err.requestOptions.headers['Authorization']?.toString();
+      final requestAuthHeader = err.requestOptions.headers['Authorization']
+          ?.toString();
       final requestToken = requestAuthHeader?.replaceFirst('Bearer ', '');
 
-      // Check if another queued request already refreshed the token
+      // Another queued request may already have refreshed the token.
       if (currentAccessToken != null &&
           currentAccessToken.isNotEmpty &&
           requestToken != null &&
           currentAccessToken != requestToken) {
-        // Token was already refreshed! Retry the request with the new access token
-        err.requestOptions.headers['Authorization'] =
-            'Bearer $currentAccessToken';
-        final response = await _retryRequest(err.requestOptions);
-        return handler.resolve(response);
-      }
+        tokenToRetryWith = currentAccessToken;
+      } else {
+        final refreshToken = await SecureStorage.read('refresh_token');
+        if (refreshToken == null || refreshToken.isEmpty) {
+          await _handleForceLogout();
+          return handler.next(err);
+        }
 
-      // Read stored refresh token
-      final refreshToken = await SecureStorage.read('refresh_token');
-      if (refreshToken == null || refreshToken.isEmpty) {
-        await _handleForceLogout();
-        return handler.next(err);
-      }
+        final refreshResponse = await _bareDio.post<dynamic>(
+          ApiEndpoints.refreshToken,
+          data: {'refresh_token': refreshToken},
+        );
 
-      // Make refresh token call using an isolated Dio instance without interceptors
-      final baseUrl = err.requestOptions.baseUrl.isNotEmpty
-          ? err.requestOptions.baseUrl
-          : 'https://m-kemet.aqarmousa.com';
+        if (refreshResponse.statusCode == 200 ||
+            refreshResponse.statusCode == 201) {
+          final data = refreshResponse.data;
+          if (data is Map<String, dynamic>) {
+            final authModel = AuthResponseModel.fromJson(data);
+            final newAccessToken = authModel.accessToken;
+            final newRefreshToken = authModel.refreshToken;
 
-      final refreshDio = Dio(
-        BaseOptions(
-          baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 30),
-          receiveTimeout: const Duration(seconds: 30),
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-        ),
-      );
-
-      final refreshResponse = await refreshDio.post<dynamic>(
-        ApiEndpoints.refreshToken,
-        data: {'refresh_token': refreshToken},
-      );
-
-      if (refreshResponse.statusCode == 200 ||
-          refreshResponse.statusCode == 201) {
-        final data = refreshResponse.data;
-        if (data is Map<String, dynamic>) {
-          final authModel = AuthResponseModel.fromJson(data);
-          final newAccessToken = authModel.accessToken;
-          final newRefreshToken = authModel.refreshToken;
-
-          if (newAccessToken != null && newAccessToken.isNotEmpty) {
-            await SecureStorage.write('access_token', newAccessToken);
-            if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
-              await SecureStorage.write('refresh_token', newRefreshToken);
+            if (newAccessToken != null && newAccessToken.isNotEmpty) {
+              await SecureStorage.write('access_token', newAccessToken);
+              SessionManager.updateCachedAccessToken(newAccessToken);
+              if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+                await SecureStorage.write('refresh_token', newRefreshToken);
+              }
+              tokenToRetryWith = newAccessToken;
             }
-
-            // Retry the original request with the new token
-            err.requestOptions.headers['Authorization'] =
-                'Bearer $newAccessToken';
-            final retryResponse = await _retryRequest(err.requestOptions);
-            return handler.resolve(retryResponse);
           }
         }
-      }
 
-      // If refresh response didn't return a valid token, log out
-      await _handleForceLogout();
+        if (tokenToRetryWith == null) {
+          await _handleForceLogout();
+          return handler.next(err);
+        }
+      }
+    } on DioException catch (refreshErr) {
+      // Only force logout if the server explicitly rejected the refresh token.
+      final status = refreshErr.response?.statusCode;
+      if (status == 401 || status == 403) {
+        await _handleForceLogout();
+      }
       return handler.next(err);
-    } catch (_) {
-      // If refresh failed (network/server/token expired), log out and reject
-      await _handleForceLogout();
+    } on Object catch (_) {
+      return handler.next(err);
+    }
+
+    // Retry the original request. Errors here must not log the user out after a
+    // successful token refresh.
+    try {
+      err.requestOptions.headers['Authorization'] = 'Bearer $tokenToRetryWith';
+      err.requestOptions.extra[_retriedKey] = true;
+      final retryResponse = await _retryRequest(err.requestOptions);
+      return handler.resolve(retryResponse);
+    } on DioException catch (retryErr) {
+      return handler.next(retryErr);
+    } on Object catch (_) {
       return handler.next(err);
     }
   }
@@ -141,21 +157,12 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 
   Future<Response<dynamic>> _retryRequest(RequestOptions requestOptions) {
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: requestOptions.baseUrl,
-        connectTimeout: requestOptions.connectTimeout,
-        receiveTimeout: requestOptions.receiveTimeout,
-        sendTimeout: requestOptions.sendTimeout,
-      ),
-    );
-
     dynamic data = requestOptions.data;
     if (data is FormData) {
       data = data.clone();
     }
 
-    return dio.request<dynamic>(
+    return _bareDio.request<dynamic>(
       requestOptions.path,
       data: data,
       queryParameters: requestOptions.queryParameters,
@@ -164,6 +171,7 @@ class AuthInterceptor extends QueuedInterceptor {
         headers: requestOptions.headers,
         contentType: requestOptions.contentType,
         responseType: requestOptions.responseType,
+        extra: requestOptions.extra,
       ),
     );
   }

@@ -1,9 +1,10 @@
 import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ImageView extends StatelessWidget {
   const ImageView({
-    required this.child, super.key,
+    required this.child,
+    super.key,
     this.minScale = 0.0,
     this.maxScale = 1.0,
   });
@@ -14,28 +15,28 @@ class ImageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      primary: false,
-      body: SafeArea(
-        child: Stack(
-          alignment: Alignment.topLeft,
-          children: [
-            Container(
-              constraints: BoxConstraints.expand(
-                height: MediaQuery.of(context).size.height,
-              ),
-              child: InteractiveViewer(
-                minScale: minScale,
-                maxScale: maxScale,
-                scaleFactor: 1.0,
-                child: child,
-              ),
+    primary: false,
+    body: SafeArea(
+      child: Stack(
+        alignment: Alignment.topLeft,
+        children: [
+          Container(
+            constraints: BoxConstraints.expand(
+              height: MediaQuery.of(context).size.height,
             ),
-            Padding(
-              padding: EdgeInsets.all(AppPadding.pH12),
-              child: const CloseButton(color: Colors.grey),
+            child: InteractiveViewer(
+              minScale: minScale,
+              maxScale: maxScale,
+              scaleFactor: 1.0,
+              child: child,
             ),
-          ],
-        ),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(AppPadding.pH12),
+            child: CloseButton(color: Colors.grey),
+          ),
+        ],
       ),
-    );
+    ),
+  );
 }

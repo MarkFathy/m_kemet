@@ -1,5 +1,5 @@
 import 'package:m_kemet/src/core/navigation/helper/Interfaces/helper_imports.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SizeAnimationOptions extends AnimationOption {
   final double begin;

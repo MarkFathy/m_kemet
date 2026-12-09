@@ -1,12 +1,13 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:m_kemet/src/core/app_cubit/app_cubit.dart';
+import 'package:m_kemet/src/core/app_cubit/app_bloc.dart';
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
-import 'package:m_kemet/src/core/network/connectivity_cubit.dart';
 import 'package:m_kemet/src/core/network/dio_client.dart';
-import 'package:m_kemet/src/core/services/app_lock_service.dart';
+import 'package:m_kemet/src/core/network/stability_interceptor.dart';
+import 'package:m_kemet/src/core/services/internet_connection_service.dart';
+import 'package:m_kemet/src/core/services/media_compression_service.dart';
 import 'package:m_kemet/src/core/services/notification_service.dart';
-import 'package:m_kemet/src/core/services/user_status_service.dart';
+import 'package:m_kemet/src/core/services/session_manager.dart';
 import 'package:m_kemet/src/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:m_kemet/src/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:m_kemet/src/features/auth/data/repositories/auth_repository_impl.dart';
@@ -25,14 +26,14 @@ import 'package:m_kemet/src/features/auth/domain/usecases/resend_otp_usecase.dar
 import 'package:m_kemet/src/features/auth/domain/usecases/reset_password_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/verify_otp_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/verify_reset_otp_usecase.dart';
-import 'package:m_kemet/src/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/data/datasources/bookmarks_local_data_source.dart';
 import 'package:m_kemet/src/features/bookmarks/data/datasources/bookmarks_remote_data_source.dart';
 import 'package:m_kemet/src/features/bookmarks/data/repositories/bookmarks_repository_impl.dart';
 import 'package:m_kemet/src/features/bookmarks/domain/repositories/bookmarks_repository.dart';
 import 'package:m_kemet/src/features/bookmarks/domain/usecases/get_bookmarks_usecase.dart';
 import 'package:m_kemet/src/features/bookmarks/domain/usecases/toggle_bookmark_usecase.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/cubit/bookmarks_cubit.dart';
+import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/candidate_search/data/datasources/candidate_search_remote_data_source.dart';
 import 'package:m_kemet/src/features/candidate_search/data/repositories/candidate_search_repository_impl.dart';
 import 'package:m_kemet/src/features/candidate_search/domain/repositories/candidate_search_repository.dart';
@@ -41,20 +42,17 @@ import 'package:m_kemet/src/features/candidate_search/domain/usecases/get_initia
 import 'package:m_kemet/src/features/candidate_search/domain/usecases/get_popular_professions_usecase.dart';
 import 'package:m_kemet/src/features/candidate_search/domain/usecases/get_top_countries_usecase.dart';
 import 'package:m_kemet/src/features/candidate_search/domain/usecases/search_candidates_usecase.dart';
-import 'package:m_kemet/src/features/candidate_search/presentation/cubit/candidate_search_cubit.dart';
+import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_bloc.dart';
 import 'package:m_kemet/src/features/company/data/datasources/candidate_local_data_source.dart';
 import 'package:m_kemet/src/features/company/data/datasources/candidate_remote_data_source.dart';
 import 'package:m_kemet/src/features/company/data/repositories/candidate_repository_impl.dart';
-import 'package:m_kemet/src/features/company/domain/repositories/candidate_repository.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/src/features/company/domain/repositories/candidate_repository.dart';
 import 'package:m_kemet/src/features/company/domain/usecases/get_candidate_detail_usecase.dart';
-import 'package:m_kemet/src/features/company/domain/usecases/get_candidates_usecase.dart';
-import 'package:m_kemet/src/features/company/domain/usecases/get_saved_candidates_usecase.dart';
 import 'package:m_kemet/src/features/company/domain/usecases/get_company_contact_requests_usecase.dart';
 import 'package:m_kemet/src/features/company/domain/usecases/send_contact_request_usecase.dart';
-import 'package:m_kemet/src/features/company/domain/usecases/toggle_save_candidate_usecase.dart';
-import 'package:m_kemet/src/features/company/presentation/cubit/candidate_detail_cubit.dart';
-import 'package:m_kemet/src/features/company/presentation/cubit/company_requests_cubit.dart';
+import 'package:m_kemet/src/features/company/presentation/bloc/candidate_detail_bloc.dart';
+import 'package:m_kemet/src/features/company/presentation/bloc/company_requests_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/data/datasources/job_seeker_remote_data_source.dart';
 import 'package:m_kemet/src/features/job_seeker/data/repositories/job_seeker_repository_impl.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/repositories/job_seeker_repository.dart';
@@ -64,33 +62,35 @@ import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_my_contact_r
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/update_candidate_profile_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/upload_candidate_document_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/upload_candidate_video_usecase.dart';
-import 'package:m_kemet/src/features/job_seeker/presentation/cubit/job_seeker_profile_cubit.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
+import 'package:m_kemet/src/features/notifications/data/datasources/notifications_remote_data_source.dart';
+import 'package:m_kemet/src/features/notifications/data/repositories/notifications_repository_impl.dart';
+import 'package:m_kemet/src/features/notifications/domain/repositories/notifications_repository.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/delete_all_notifications_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/delete_notification_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/get_notification_status_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/get_notifications_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/mark_all_notifications_as_read_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/mark_notification_as_read_usecase.dart';
+import 'package:m_kemet/src/features/notifications/domain/usecases/set_notification_status_usecase.dart';
+import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:m_kemet/src/features/onboarding/data/datasources/onboarding_local_data_source.dart';
-import 'package:m_kemet/src/features/onboarding/data/datasources/onboarding_remote_data_source.dart';
 import 'package:m_kemet/src/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:m_kemet/src/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:m_kemet/src/features/onboarding/domain/usecases/complete_onboarding_usecase.dart';
 import 'package:m_kemet/src/features/onboarding/domain/usecases/get_onboarding_data_usecase.dart';
-import 'package:m_kemet/src/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:m_kemet/src/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:m_kemet/src/features/user_type_selection/data/datasources/user_type_local_data_source.dart';
 import 'package:m_kemet/src/features/user_type_selection/data/repositories/user_type_repository_impl.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/repositories/user_type_repository.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/usecases/save_user_type_usecase.dart';
-import 'package:m_kemet/src/features/user_type_selection/presentation/cubit/user_type_cubit.dart';
-import 'package:m_kemet/src/features/notifications/data/datasources/notifications_remote_data_source.dart';
-import 'package:m_kemet/src/features/notifications/data/repositories/notifications_repository_impl.dart';
-import 'package:m_kemet/src/features/notifications/domain/repositories/notifications_repository.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/get_notifications_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/mark_notification_as_read_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/mark_all_notifications_as_read_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/delete_notification_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/delete_all_notifications_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/get_notification_status_usecase.dart';
-import 'package:m_kemet/src/features/notifications/domain/usecases/set_notification_status_usecase.dart';
-import 'package:m_kemet/src/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:m_kemet/src/features/user_type_selection/presentation/bloc/user_type_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
+
+IInternetConnectionService _internetConnectionService() =>
+    sl<InternetConnectionService>();
 
 Future<void> init() async => setupServiceLocator();
 
@@ -98,34 +98,39 @@ Future<void> setupServiceLocator() async {
   // ─── External Storage ────────────────────────────────────────────────────
   final sharedPrefs = await SharedPreferences.getInstance();
   await CacheStorage.init(sharedPrefs);
+  await SessionManager.primeAccessTokenCache();
   sl.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
   sl.registerLazySingleton(() => const FlutterSecureStorage());
 
   // ─── Network ─────────────────────────────────────────────────────────────
   // DioClient is a singleton that holds the configured Dio instance with:
-  //   • AuthInterceptor   — attaches Bearer token from SecureStorage
-  //   • ErrorInterceptor  — maps HTTP errors → typed ServerException
-  //   • PrettyDioLogger   — request/response logging (debug builds only)
-  sl.registerLazySingleton(DioClient.new);
-  sl.registerFactory(ConnectivityCubit.new);
-
-  // ─── App Cubit ───────────────────────────────────────────────────────────
+  //   • StabilityInterceptor — reachability & latency signals
+  //   • AuthInterceptor      — attaches Bearer token from SecureStorage
+  //   • ErrorInterceptor     — maps HTTP errors → typed ServerException
+  //   • PrettyDioLogger      — request/response logging (debug builds only)
   sl
-    ..registerLazySingleton(AppCubit.new)
+    ..registerLazySingleton<InternetConnectionService>(
+      InternetConnectionService.new,
+    )
+    ..registerLazySingleton<IInternetConnectionService>(
+      _internetConnectionService,
+    )
+    ..registerLazySingleton<StabilityInterceptor>(
+      () => StabilityInterceptor(sl<IInternetConnectionService>()),
+    )
+    ..registerLazySingleton<DioClient>(
+      () => DioClient(stabilityInterceptor: sl<StabilityInterceptor>()),
+    );
 
+  // ─── App Bloc ───────────────────────────────────────────────────────────
+  sl
+    ..registerLazySingleton(AppBloc.new)
     // ─── Services ──────────────────────────────────────────────────────────
     ..registerLazySingleton(NotificationService.new)
-    ..registerLazySingleton(UserStatusService.new)
-    ..registerLazySingleton(AppLockService.new)
-
+    ..registerLazySingleton(() => const MediaCompressionService())
     // ─── Onboarding Feature ────────────────────────────────────────────────
     ..registerLazySingleton<OnboardingLocalDataSource>(
       () => OnboardingLocalDataSourceImpl(sl()),
-    )
-    ..registerLazySingleton<OnboardingRemoteDataSource>(
-      // TODO: Swap to real impl when backend is ready:
-      // () => OnboardingRemoteDataSourceImpl(sl<DioClient>()),
-      OnboardingRemoteDataSourceImpl.new,
     )
     ..registerLazySingleton<OnboardingRepository>(
       () => OnboardingRepositoryImpl(sl()),
@@ -133,12 +138,11 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetOnboardingDataUseCase(sl()))
     ..registerLazySingleton(() => CompleteOnboardingUseCase(sl()))
     ..registerFactory(
-      () => OnboardingCubit(
+      () => OnboardingBloc(
         getOnboardingDataUseCase: sl(),
         completeOnboardingUseCase: sl(),
       ),
     )
-
     // ─── User Type Selection Feature ───────────────────────────────────────
     ..registerLazySingleton<UserTypeLocalDataSource>(
       () => UserTypeLocalDataSourceImpl(sl()),
@@ -147,24 +151,14 @@ Future<void> setupServiceLocator() async {
       () => UserTypeRepositoryImpl(sl()),
     )
     ..registerLazySingleton(() => SaveUserTypeUseCase(sl()))
-    ..registerFactory(
-      () => UserTypeCubit(
-        saveUserTypeUseCase: sl(),
-      ),
-    )
-
+    ..registerFactory(() => UserTypeBloc(saveUserTypeUseCase: sl()))
     // ─── Auth Feature ──────────────────────────────────────────────────────
-    ..registerLazySingleton<AuthLocalDataSource>(
-      AuthLocalDataSourceImpl.new,
-    )
+    ..registerLazySingleton<AuthLocalDataSource>(AuthLocalDataSourceImpl.new)
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(sl()),
     )
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(
-        remoteDataSource: sl(),
-        localDataSource: sl(),
-      ),
+      () => AuthRepositoryImpl(remoteDataSource: sl(), localDataSource: sl()),
     )
     ..registerLazySingleton(() => RegisterCandidateUseCase(sl()))
     ..registerLazySingleton(() => RegisterCompanyUseCase(sl()))
@@ -181,7 +175,7 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetCountriesUseCase(sl()))
     ..registerLazySingleton(() => GetTermsUseCase(sl()))
     ..registerFactory(
-      () => AuthCubit(
+      () => AuthBloc(
         registerCandidateUseCase: sl(),
         registerCompanyUseCase: sl(),
         loginUseCase: sl(),
@@ -198,13 +192,15 @@ Future<void> setupServiceLocator() async {
         getTermsUseCase: sl(),
       ),
     )
-
     // ─── Job Seeker Profile Feature ────────────────────────────────────────
     ..registerLazySingleton<JobSeekerRemoteDataSource>(
       () => JobSeekerRemoteDataSourceImpl(sl()),
     )
     ..registerLazySingleton<JobSeekerRepository>(
-      () => JobSeekerRepositoryImpl(remoteDataSource: sl()),
+      () => JobSeekerRepositoryImpl(
+        remoteDataSource: sl(),
+        mediaCompressionService: sl(),
+      ),
     )
     ..registerLazySingleton(() => GetJobSeekerLookupsUseCase(sl()))
     ..registerLazySingleton(() => GetCandidateProfileUseCase(sl()))
@@ -213,7 +209,7 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => UploadCandidateVideoUseCase(sl()))
     ..registerLazySingleton(() => GetMyContactRequestsUseCase(sl()))
     ..registerFactory(
-      () => JobSeekerProfileCubit(
+      () => JobSeekerProfileBloc(
         getJobSeekerLookupsUseCase: sl(),
         getCandidateProfileUseCase: sl(),
         updateCandidateProfileUseCase: sl(),
@@ -221,7 +217,6 @@ Future<void> setupServiceLocator() async {
         uploadCandidateVideoUseCase: sl(),
       ),
     )
-
     // ─── Candidate Search & Filter Feature ────────────────────────────────
     ..registerLazySingleton<CandidateSearchRemoteDataSource>(
       () => CandidateSearchRemoteDataSourceImpl(sl()),
@@ -235,7 +230,7 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetTopCountriesUseCase(sl()))
     ..registerLazySingleton(() => GetPopularProfessionsUseCase(sl()))
     ..registerFactory(
-      () => CandidateSearchCubit(
+      () => CandidateSearchBloc(
         getInitialCandidatesUseCase: sl(),
         searchCandidatesUseCase: sl(),
         filterCandidatesUseCase: sl(),
@@ -243,7 +238,6 @@ Future<void> setupServiceLocator() async {
         getPopularProfessionsUseCase: sl(),
       ),
     )
-
     // ─── Employer Candidate Detail & Contact Feature ───────────────────────
     ..registerLazySingleton<CandidateLocalDataSource>(
       CandidateLocalDataSourceImpl.new,
@@ -257,27 +251,23 @@ Future<void> setupServiceLocator() async {
         localDataSource: sl(),
       ),
     )
-    ..registerLazySingleton(() => GetCandidatesUseCase(sl()))
-    ..registerLazySingleton(() => GetSavedCandidatesUseCase(sl()))
-    ..registerLazySingleton(() => ToggleSaveCandidateUseCase(sl()))
     ..registerLazySingleton(() => GetCandidateDetailUseCase(sl()))
     ..registerLazySingleton(() => SendContactRequestUseCase(sl()))
     ..registerLazySingleton(() => GetCompanyContactRequestsUseCase(sl()))
-    ..registerLazySingleton(
-      () => CompanyRequestsCubit(getRequestsUseCase: sl()),
-    )
-    ..registerFactoryParam<CandidateDetailCubit, CandidateEntity, void>(
-      (candidate, _) => CandidateDetailCubit(
+    ..registerLazySingleton(() => CompanyRequestsBloc(getRequestsUseCase: sl()))
+    ..registerFactoryParam<CandidateDetailBloc, CandidateEntity, void>(
+      (candidate, _) => CandidateDetailBloc(
         getCandidateDetailUseCase: sl(),
         sendContactRequestUseCase: sl(),
         getCompanyContactRequestsUseCase: sl(),
         localDataSource: sl(),
-        companyRequestsCubit: sl(),
+        companyRequestsBloc: sl(),
         initialCandidate: candidate,
-        initialIsBookmarked: sl<BookmarksCubit>().state.bookmarkedIds.contains(candidate.id),
+        initialIsBookmarked: sl<BookmarksBloc>().state.bookmarkedIds.contains(
+          candidate.id,
+        ),
       ),
     )
-
     // ─── Bookmarks Feature ──────────────────────────────────────────────────
     ..registerLazySingleton<BookmarksLocalDataSource>(
       BookmarksLocalDataSourceImpl.new,
@@ -294,12 +284,9 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetBookmarksUseCase(sl()))
     ..registerLazySingleton(() => ToggleBookmarkUseCase(sl()))
     ..registerLazySingleton(
-      () => BookmarksCubit(
-        getBookmarksUseCase: sl(),
-        toggleBookmarkUseCase: sl(),
-      ),
+      () =>
+          BookmarksBloc(getBookmarksUseCase: sl(), toggleBookmarkUseCase: sl()),
     )
-
     // ─── Notifications Feature ──────────────────────────────────────────────
     ..registerLazySingleton<NotificationsRemoteDataSource>(
       () => NotificationsRemoteDataSourceImpl(sl()),
@@ -315,7 +302,7 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetNotificationStatusUseCase(sl()))
     ..registerLazySingleton(() => SetNotificationStatusUseCase(sl()))
     ..registerLazySingleton(
-      () => NotificationsCubit(
+      () => NotificationsBloc(
         getNotificationsUseCase: sl(),
         markNotificationAsReadUseCase: sl(),
         markAllNotificationsAsReadUseCase: sl(),

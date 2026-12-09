@@ -1,20 +1,21 @@
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
 import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 
 abstract class AuthLocalDataSource {
   Future<void> saveAuthSession({
     required String token,
     String? refreshToken,
-    UserModel? user,
+    UserEntity? user,
   });
 
   Future<String?> getAccessToken();
 
   Future<String?> getRefreshToken();
 
-  Future<UserModel?> getCachedUser();
+  Future<UserEntity?> getCachedUser();
 
   Future<void> clearAuthSession();
 }
@@ -28,7 +29,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   Future<void> saveAuthSession({
     required String token,
     String? refreshToken,
-    UserModel? user,
+    UserEntity? user,
   }) async {
     await SessionManager.saveSession(
       token: token,
@@ -51,18 +52,17 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   }
 
   @override
-  Future<String?> getAccessToken() async {
-    return SessionManager.getToken();
-  }
+  Future<String?> getAccessToken() async => SessionManager.getToken();
 
   @override
-  Future<String?> getRefreshToken() async {
-    return SecureStorage.read(_kRefreshToken);
-  }
+  Future<String?> getRefreshToken() async => SecureStorage.read(_kRefreshToken);
 
   @override
-  Future<UserModel?> getCachedUser() async {
-    final data = CacheStorage.read(_kCachedUser, isDecoded: true) as Map<String, dynamic>?;
+  Future<UserEntity?> getCachedUser() async {
+    final data = CacheStorage.read(
+      _kCachedUser,
+      isDecoded: true,
+    ) as Map<String, dynamic>?;
     if (data != null) {
       return UserModel.fromJson(data);
     }

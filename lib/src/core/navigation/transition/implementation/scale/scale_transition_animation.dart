@@ -1,9 +1,9 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:m_kemet/src/core/navigation/constants/imports_constants.dart';
 import 'package:m_kemet/src/core/navigation/transition/factory/transition_creator.dart';
 import 'package:m_kemet/src/core/navigation/transition/implementation/scale/Animator/scale_animator.dart';
 import 'package:m_kemet/src/core/navigation/transition/implementation/scale/Options/scale_animation_option.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ScaleTransitionAnimation implements TransitionCreator {
   final ScaleAnimationOptions options;
@@ -16,11 +16,12 @@ class ScaleTransitionAnimation implements TransitionCreator {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => ScaleTransition(
-      scale: ScaleAnimator(options).animator(animation),
-      child: child,
-    ).buildSecondaryTransition(
-      animation: animation,
-      applySecondaryTransition: options.secondaryTransition,
-    );
+  ) =>
+      ScaleTransition(
+        scale: ScaleAnimator(options).animator(animation),
+        child: child,
+      ).buildSecondaryTransition(
+        animation: animation,
+        applySecondaryTransition: options.secondaryTransition,
+      );
 }

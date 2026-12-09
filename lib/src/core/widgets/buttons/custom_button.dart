@@ -1,8 +1,8 @@
 import 'package:m_kemet/src/config/res/app_sizes.dart';
+import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -28,38 +28,47 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final finalRadius = borderRadius ?? BorderRadius.circular(AppCircular.r16);
-    final buttonColor = backgroundColor ?? context.colors.primary;
+    final finalRadius = borderRadius ?? BorderRadius.circular(AppCircular.r8);
+    final isDisabled = onPressed == null && !isLoading;
+    final buttonColor = isDisabled
+        ? AppColors.borderGrey
+        : (backgroundColor ?? context.colors.primary);
 
-    return SizedBox(
-      width: width ?? double.infinity,
-      height: height ?? AppSize.sH55,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: width ?? double.infinity,
+        maxWidth: width ?? double.infinity,
+        minHeight: height ?? AppSize.sH48,
+      ),
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           backgroundColor: buttonColor,
-          disabledBackgroundColor: buttonColor.withValues(alpha: 0.5),
-          shadowColor: buttonColor,
-          elevation: 3,
+          disabledBackgroundColor: AppColors.borderGrey,
+          shadowColor: Colors.transparent,
+          elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: finalRadius),
         ),
         child: Container(
           alignment: Alignment.center,
           child: isLoading
               ? AppProgressIndicator.small(
-                  size: 24.r,
+                  size: 24,
                   strokeWidth: 2.5,
-                  color: context.colors.onPrimary,
+                  color: AppColors.whiteColor,
                 )
               : Text(
                   text,
+                  textAlign: TextAlign.center,
                   style:
                       textStyle ??
-                      context.textTheme.titleLarge?.copyWith(
-                        color: context.colors.onPrimary,
+                      context.textTheme.titleMedium?.copyWith(
+                        color: isDisabled
+                            ? AppColors.greyColor
+                            : AppColors.whiteColor,
                         fontWeight: FontWeight.w700,
-                        fontSize: 19.sp,
+                        fontSize: 16,
                       ),
                 ),
         ),

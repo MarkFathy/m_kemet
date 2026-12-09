@@ -1,18 +1,14 @@
 import 'package:dartz/dartz.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/repositories/auth_repository.dart';
 
-class ResendOtpParams extends Equatable {
-  final String email;
+part 'resend_otp_usecase.freezed.dart';
 
-  const ResendOtpParams({
-    required this.email,
-  });
-
-  @override
-  List<Object?> get props => [email];
+@freezed
+abstract class ResendOtpParams with _$ResendOtpParams {
+  const factory ResendOtpParams({required String email}) = _ResendOtpParams;
 }
 
 class ResendOtpUseCase implements BaseUseCase<String, ResendOtpParams> {
@@ -21,9 +17,6 @@ class ResendOtpUseCase implements BaseUseCase<String, ResendOtpParams> {
   ResendOtpUseCase(this.repository);
 
   @override
-  Future<Either<Failure, String>> call(ResendOtpParams params) {
-    return repository.resendOtp(
-      email: params.email,
-    );
-  }
+  Future<Either<Failure, String>> call(ResendOtpParams params) =>
+      repository.resendOtp(email: params.email);
 }

@@ -9,7 +9,6 @@ class CompleteOnboardingUseCase extends BaseUseCaseNoParams<void> {
   CompleteOnboardingUseCase(this.repository);
 
   @override
-  Future<Either<Failure, void>> call() async {
-    return await repository.setOnboardingCompleted();
-  }
+  Future<Either<Failure, void>> call() async =>
+      repository.setOnboardingCompleted();
 }

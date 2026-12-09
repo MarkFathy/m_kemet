@@ -1,13 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/widgets/image_widgets/full_screen_image_viewer.dart';
+import 'package:material_ui/material_ui.dart';
 
 class JobSeekerHeroCard extends StatelessWidget {
   final String name;
@@ -25,62 +26,71 @@ class JobSeekerHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasLocalAvatar =
+        localAvatarFile != null && localAvatarFile!.existsSync();
+    final remoteAvatar = avatar?.trim();
+    final hasRemoteAvatar = remoteAvatar != null && remoteAvatar.isNotEmpty;
+
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.borderGrey),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 12.r,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Row(
         children: [
-          ClipOval(
-            child: Container(
-              width: 68.r,
-              height: 68.r,
-              color: AppColors.softBlueBg,
-              child: localAvatarFile != null && localAvatarFile!.existsSync()
-                  ? Image.file(
-                      localAvatarFile!,
-                      width: 68.r,
-                      height: 68.r,
-                      fit: BoxFit.cover,
-                    )
-                  : (avatar != null && avatar!.trim().isNotEmpty)
-                      ? CachedNetworkImage(
-                          imageUrl: avatar!.trim(),
-                          width: 68.r,
-                          height: 68.r,
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Center(
-                            child: Icon(
-                              Icons.person_rounded,
-                              size: 36.sp,
-                              color: AppColors.darkNavy,
-                            ),
-                          ),
-                          errorWidget: (context, url, error) => Center(
-                            child: Icon(
-                              Icons.person_rounded,
-                              size: 36.sp,
-                              color: AppColors.darkNavy,
-                            ),
-                          ),
-                        )
-                      : Center(
+          GestureDetector(
+            onTap: hasLocalAvatar || hasRemoteAvatar
+                ? () => unawaited(
+                    FullScreenImageViewer.show(
+                      context,
+                      file: hasLocalAvatar ? localAvatarFile : null,
+                      imageUrl: hasRemoteAvatar ? remoteAvatar : null,
+                    ),
+                  )
+                : null,
+            child: ClipOval(
+              child: Container(
+                width: 68,
+                height: 68,
+                color: AppColors.softBlueBg,
+                child: hasLocalAvatar
+                    ? Image.file(
+                        localAvatarFile!,
+                        width: 68,
+                        height: 68,
+                        fit: BoxFit.cover,
+                      )
+                    : hasRemoteAvatar
+                    ? CachedNetworkImage(
+                        imageUrl: remoteAvatar,
+                        width: 68,
+                        height: 68,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => const Center(
                           child: Icon(
                             Icons.person_rounded,
-                            size: 36.sp,
+                            size: 36,
                             color: AppColors.darkNavy,
                           ),
                         ),
+                        errorWidget: (context, url, error) => const Center(
+                          child: Icon(
+                            Icons.person_rounded,
+                            size: 36,
+                            color: AppColors.darkNavy,
+                          ),
+                        ),
+                      )
+                    : const Center(
+                        child: Icon(
+                          Icons.person_rounded,
+                          size: 36,
+                          color: AppColors.darkNavy,
+                        ),
+                      ),
+              ),
             ),
           ),
           14.szW,
@@ -90,24 +100,24 @@ class JobSeekerHeroCard extends StatelessWidget {
               children: [
                 Text(
                   name.isNotEmpty ? name : '—',
-                  style: getTextStyle().darkNavy.w700.s16,
+                  style: getTextStyle().darkNavy.w700.s20,
                   overflow: TextOverflow.ellipsis,
                 ),
                 6.szH,
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.softBlueBg,
-                    borderRadius: BorderRadius.circular(6.r),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    professionTitle?.isNotEmpty == true
+                    professionTitle?.isNotEmpty ?? false
                         ? professionTitle!
                         : S.of(context).candidateDefaultRole,
-                    style: getTextStyle().darkNavy.w700.s11,
+                    style: getTextStyle().darkNavy.w600.s12,
                   ),
                 ),
               ],

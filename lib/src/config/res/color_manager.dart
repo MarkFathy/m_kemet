@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Primary Palette
@@ -13,6 +13,8 @@ class AppColors {
   static const Color transparentColor = Colors.transparent;
 
   // Design Tokens & Surfaces
+  // pageBg is the scaffold behind content; whiteColor is reserved for fields,
+  // sheets and one grouped surface. skyBlue is a single accent, never a wash.
   static const Color pageBg = Color(0xFFF8FAFC);
   static const Color softBlueBg = Color(0xFFEFF6FF);
   static const Color borderGrey = Color(0xFFE2E8F0);

@@ -19,7 +19,7 @@ class UserTypeLocalDataSourceImpl implements UserTypeLocalDataSource {
 
   @override
   Future<UserType?> getUserType() async {
-    final String? value = sharedPreferences.getString(_userTypeKey);
+    final value = sharedPreferences.getString(_userTypeKey);
     if (value == null) return null;
     return UserType.values.firstWhere(
       (e) => e.name == value,

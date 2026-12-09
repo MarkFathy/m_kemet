@@ -1,21 +1,15 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
-class PaginatedCandidatesEntity extends Equatable {
-  final List<CandidateEntity> candidates;
-  final int currentPage;
-  final int? lastPage;
-  final int? total;
-  final bool hasMore;
+part 'paginated_candidates_entity.freezed.dart';
 
-  const PaginatedCandidatesEntity({
-    required this.candidates,
-    required this.currentPage,
-    this.lastPage,
-    this.total,
-    required this.hasMore,
-  });
-
-  @override
-  List<Object?> get props => [candidates, currentPage, lastPage, total, hasMore];
+@freezed
+abstract class PaginatedCandidatesEntity with _$PaginatedCandidatesEntity {
+  const factory PaginatedCandidatesEntity({
+    required List<CandidateEntity> candidates,
+    required int currentPage,
+    required bool hasMore,
+    int? lastPage,
+    int? total,
+  }) = _PaginatedCandidatesEntity;
 }

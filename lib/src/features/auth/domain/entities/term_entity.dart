@@ -1,22 +1,15 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class TermEntity extends Equatable {
-  final int id;
-  final String slug;
-  final String title;
-  final String desc;
-  final bool isActive;
-  final int sortOrder;
+part 'term_entity.freezed.dart';
 
-  const TermEntity({
-    required this.id,
-    required this.slug,
-    required this.title,
-    required this.desc,
-    this.isActive = true,
-    this.sortOrder = 0,
-  });
-
-  @override
-  List<Object?> get props => [id, slug, title, desc, isActive, sortOrder];
+@freezed
+abstract class TermEntity with _$TermEntity {
+  const factory TermEntity({
+    required int id,
+    required String slug,
+    required String title,
+    required String desc,
+    @Default(true) bool isActive,
+    @Default(0) int sortOrder,
+  }) = _TermEntity;
 }

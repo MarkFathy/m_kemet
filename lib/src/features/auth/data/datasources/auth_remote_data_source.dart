@@ -7,39 +7,41 @@ import 'package:m_kemet/src/features/auth/data/models/country_model.dart';
 import 'package:m_kemet/src/features/auth/data/models/gender_model.dart';
 import 'package:m_kemet/src/features/auth/data/models/term_model.dart';
 import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/term_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 
 abstract class AuthRemoteDataSource {
-  Future<AuthResponseModel> registerCandidate({
+  Future<AuthEntity> registerCandidate({
     required String name,
-    /* Email optional */
-    String? email,
     required String phone,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-  });
-
-  Future<AuthResponseModel> registerCompany({
-    required String name,
-    required String phone,
     /* Email optional */
     String? email,
-    required String password,
-    required String passwordConfirmation,
   });
 
-  Future<AuthResponseModel> login({
+  Future<AuthEntity> registerCompany({
+    required String name,
+    required String phone,
+    required String password,
+    required String passwordConfirmation,
+    /* Email optional */
+    String? email,
+  });
+
+  Future<AuthEntity> login({
     /* required String email, */
     required String phone,
     required String password,
   });
 
-  Future<AuthResponseModel> verifyOtp({
-    required String email,
-    required String code,
-  });
+  Future<AuthEntity> verifyOtp({required String email, required String code});
 
   Future<String> resendOtp({required String email});
 
@@ -54,21 +56,19 @@ abstract class AuthRemoteDataSource {
     required String passwordConfirmation,
   });
 
-  Future<UserModel> getProfile();
+  Future<UserEntity> getProfile();
 
   Future<void> logout();
 
-  Future<void> logoutAll();
-
   Future<void> deleteAccount();
 
-  Future<AuthResponseModel> refreshToken({required String refreshToken});
+  Future<AuthEntity> refreshToken({required String refreshToken});
 
-  Future<List<GenderModel>> fetchGenders();
+  Future<List<GenderEntity>> fetchGenders();
 
-  Future<List<CountryModel>> fetchCountries();
+  Future<List<CountryEntity>> fetchCountries();
 
-  Future<List<TermModel>> fetchTerms();
+  Future<List<TermEntity>> fetchTerms();
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -77,18 +77,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   AuthRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<AuthResponseModel> registerCandidate({
+  Future<AuthEntity> registerCandidate({
     required String name,
-    /* Email optional */
-    String? email,
     required String phone,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
+    /* Email optional */
+    String? email,
   }) async {
-    final Map<String, dynamic> data = {
+    final data = <String, dynamic>{
       'name': name,
       'phone': phone,
       'password': password,
@@ -101,7 +101,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data['email'] = email;
     }
 
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.registerCandidate,
       data: data,
     );
@@ -113,15 +113,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> registerCompany({
+  Future<AuthEntity> registerCompany({
     required String name,
     required String phone,
-    /* Email optional */
-    String? email,
     required String password,
     required String passwordConfirmation,
+    /* Email optional */
+    String? email,
   }) async {
-    final Map<String, dynamic> data = {
+    final data = <String, dynamic>{
       'company_name': name,
       'name': name,
       'phone': phone,
@@ -132,7 +132,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data['email'] = email;
     }
 
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.registerCompany,
       data: data,
     );
@@ -144,12 +144,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> login({
+  Future<AuthEntity> login({
     /* required String email, */
     required String phone,
     required String password,
   }) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.login,
       data: {
         'phone': phone,
@@ -165,11 +165,11 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> verifyOtp({
+  Future<AuthEntity> verifyOtp({
     required String email,
     required String code,
   }) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.verifyOtp,
       data: {'email': email, 'code': code},
     );
@@ -182,26 +182,28 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<String> resendOtp({required String email}) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.resendOtp,
       data: {'email': email},
     );
 
-    if (response.data is Map<String, dynamic>) {
-      return response.data['message']?.toString() ?? 'OTP resent successfully';
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      return body['message']?.toString() ?? 'OTP resent successfully';
     }
     return 'OTP resent successfully';
   }
 
   @override
   Future<String> forgotPassword({required String email}) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.forgotPassword,
       data: {'email': email},
     );
 
-    if (response.data is Map<String, dynamic>) {
-      return response.data['message']?.toString() ?? 'Reset code sent to email';
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      return body['message']?.toString() ?? 'Reset code sent to email';
     }
     return 'Reset code sent to email';
   }
@@ -211,14 +213,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String code,
   }) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.verifyResetOtp,
       data: {'email': email, 'code': code},
     );
 
-    if (response.data is Map<String, dynamic>) {
-      return response.data['message']?.toString() ??
-          'Code verified successfully';
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      return body['message']?.toString() ?? 'Code verified successfully';
     }
     return 'Code verified successfully';
   }
@@ -230,7 +232,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String password,
     required String passwordConfirmation,
   }) async {
-    final response = await _dioClient.dio.post(
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.resetPassword,
       data: {
         'email': email,
@@ -240,16 +242,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       },
     );
 
-    if (response.data is Map<String, dynamic>) {
-      return response.data['message']?.toString() ??
-          'Password reset successfully';
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      return body['message']?.toString() ?? 'Password reset successfully';
     }
     return 'Password reset successfully';
   }
 
   @override
-  Future<UserModel> getProfile() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.profile);
+  Future<UserEntity> getProfile() async {
+    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.profile);
 
     if (response.data is Map<String, dynamic>) {
       final map = response.data as Map<String, dynamic>;
@@ -273,21 +275,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> logout() async {
-    await _dioClient.dio.post(ApiEndpoints.logout);
-  }
-
-  @override
-  Future<void> logoutAll() async {
-    await _dioClient.dio.post(ApiEndpoints.logoutAll);
+    await _dioClient.dio.post<dynamic>(ApiEndpoints.logout);
   }
 
   @override
   Future<void> deleteAccount() async {
     try {
-      await _dioClient.dio.post(ApiEndpoints.deleteAccount);
+      await _dioClient.dio.post<dynamic>(ApiEndpoints.deleteAccount);
     } on DioException catch (e) {
       if (e.response?.statusCode == 405) {
-        await _dioClient.dio.delete(ApiEndpoints.deleteAccount);
+        await _dioClient.dio.delete<dynamic>(ApiEndpoints.deleteAccount);
       } else {
         rethrow;
       }
@@ -295,8 +292,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<AuthResponseModel> refreshToken({required String refreshToken}) async {
-    final response = await _dioClient.dio.post(
+  Future<AuthEntity> refreshToken({required String refreshToken}) async {
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.refreshToken,
       data: {'refresh_token': refreshToken},
     );
@@ -308,8 +305,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<List<GenderModel>> fetchGenders() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.genders);
+  Future<List<GenderEntity>> fetchGenders() async {
+    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.genders);
 
     if (response.data is Map<String, dynamic>) {
       final data = response.data as Map<String, dynamic>;
@@ -323,8 +320,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<List<CountryModel>> fetchCountries() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.countries);
+  Future<List<CountryEntity>> fetchCountries() async {
+    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.countries);
 
     if (response.data is Map<String, dynamic>) {
       final data = response.data as Map<String, dynamic>;
@@ -338,8 +335,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<List<TermModel>> fetchTerms() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.terms);
+  Future<List<TermEntity>> fetchTerms() async {
+    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.terms);
 
     if (response.data is Map<String, dynamic>) {
       final data = response.data as Map<String, dynamic>;

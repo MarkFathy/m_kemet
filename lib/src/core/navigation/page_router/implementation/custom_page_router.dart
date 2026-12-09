@@ -4,10 +4,7 @@ class CustomPageRouterCreator implements PageRouterCreator {
   final TransitionType? parentTransition;
   final AnimationOption? parentOptions;
 
-  CustomPageRouterCreator({
-    this.parentTransition,
-    this.parentOptions,
-  });
+  CustomPageRouterCreator({this.parentTransition, this.parentOptions});
   @override
   Route<T> create<T>(
     Widget page, {
@@ -17,7 +14,8 @@ class CustomPageRouterCreator implements PageRouterCreator {
   }) {
     final transitionType =
         transition ?? parentTransition ?? RouterConstants.defaultTransition;
-    final options = animationOptions ??
+    final options =
+        animationOptions ??
         (transitionType == parentTransition ? parentOptions : null);
     // animationOptions ?? parentOptions;
 
@@ -28,15 +26,11 @@ class CustomPageRouterCreator implements PageRouterCreator {
           options?.duration ?? RouterConstants.transitionDuration,
       reverseTransitionDuration:
           options?.reverseDuration ?? RouterConstants.reverseTransitionDuration,
-      transitionsBuilder: (context, animation,
-          secondaryAnimation, child) => TransitionTypeBuilder.create(
-          type: transitionType,
-          options: options,
-        ).animate(
-          animation,
-          secondaryAnimation,
-          child,
-        ),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          TransitionTypeBuilder.create(
+            type: transitionType,
+            options: options,
+          ).animate(animation, secondaryAnimation, child),
     );
   }
 }

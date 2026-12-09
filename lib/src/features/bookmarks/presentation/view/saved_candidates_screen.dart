@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
@@ -12,113 +12,166 @@ import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
+import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
 import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/cubit/bookmarks_cubit.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/cubit/bookmarks_state.dart';
+import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
+import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
+import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_state.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_card.dart';
+import 'package:material_ui/material_ui.dart';
 
-class SavedCandidatesScreen extends StatelessWidget {
+class SavedCandidatesScreen extends StatefulWidget {
   const SavedCandidatesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Use the global singleton so state is shared with CandidateDetailScreen & CompanyMainScreen
-    final bookmarksCubit = sl<BookmarksCubit>()..fetchBookmarks();
-    return BlocProvider<BookmarksCubit>.value(
-      value: bookmarksCubit,
-      child: AppScaffold(
-        safeTop: true,
-        safeBottom: true,
-        backgroundColor: AppColors.pageBg,
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppPadding.pW12,
-            vertical: AppPadding.pH12,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const CustomBackButton(),
-                  12.szW,
-                  Text(
-                    S.of(context).savedCandidatesTitle,
-                    style: getTextStyle().darkNavy.w700.s20,
-                  ),
-                ],
-              ),
+  State<SavedCandidatesScreen> createState() => _SavedCandidatesScreenState();
+}
 
-              20.szH,
+class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
+    with InternetRestoreListener {
+  late final BookmarksBloc _bookmarksBloc;
 
-              BlocBuilder<BookmarksCubit, BookmarksState>(
-                builder: (context, state) {
-                  final savedList = state.bookmarkedCandidates;
-
-                  if (state.status == BookmarksStatus.loading) {
-                    return const CandidateListShimmer();
-                  }
-
-                  if (savedList.isEmpty) {
-                    return Container(
-                      width: double.infinity,
-                      margin: EdgeInsets.only(top: 20.h),
-                      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-                      decoration: BoxDecoration(
-                        color: AppColors.whiteColor,
-                        borderRadius: BorderRadius.circular(20.r),
-                        border: Border.all(color: AppColors.borderGrey),
-                      ),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.bookmark_border_rounded,
-                            size: 54.sp,
-                            color: AppColors.greyColor,
-                          ),
-                          16.szH,
-                          Text(
-                            S.of(context).noSavedCandidates,
-                            style: getTextStyle().darkNavy.w700.s16,
-                          ),
-                          8.szH,
-                          Text(
-                            S.of(context).savedCandidatesEmptySub,
-                            textAlign: TextAlign.center,
-                            style: getTextStyle().greyColor.w400.s13.copyWith(height: 1.5),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: savedList.length,
-                    separatorBuilder: (context, index) => 14.szH,
-                    itemBuilder: (context, index) {
-                      final candidate = savedList[index];
-                      return CandidateCard(
-                        candidate: candidate.copyWith(isSaved: true),
-                        onViewProfile: () {
-                          Go.toNamed(NamedRoutes.candidateDetail, arguments: candidate);
-                        },
-                        onToggleSave: () {
-                          context.read<BookmarksCubit>().toggleBookmark(candidate);
-                        },
-                      );
-                    },
-                  );
-                },
-              ),
-
-              20.szH,
-            ],
-          ),
-        ),
-      ),
+  @override
+  void initState() {
+    super.initState();
+    // Use the global singleton so state is shared with CandidateDetailScreen
+    // & CompanyMainScreen, and fetch once per screen open.
+    _bookmarksBloc = sl<BookmarksBloc>()..add(const BookmarksFetchRequested());
+    listenForInternetRestore(
+      () => _bookmarksBloc.add(const BookmarksFetchRequested()),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => BlocProvider<BookmarksBloc>.value(
+    value: _bookmarksBloc,
+    child: BlocListener<BookmarksBloc, BookmarksState>(
+      listenWhen: (previous, current) =>
+          previous.successMessage != current.successMessage ||
+          previous.errorMessage != current.errorMessage,
+      listener: (context, bookmarksState) {
+        if (bookmarksState.errorMessage != null) {
+          CustomSnackBar.showError(
+            context,
+            message: bookmarksState.errorMessage!,
+          );
+        } else if (bookmarksState.successMessage != null) {
+          CustomSnackBar.showSuccess(
+            context,
+            message: bookmarksState.successMessage!,
+          );
+        }
+      },
+      child: AppScaffold(
+        safeTop: true,
+        backgroundColor: AppColors.pageBg,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.only(top: AppPadding.pH12),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const CustomBackButton(),
+                        12.szW,
+                        Expanded(
+                          child: Text(
+                            S.of(context).savedCandidatesTitle,
+                            overflow: TextOverflow.ellipsis,
+                            style: getTextStyle().darkNavy.w700.s20,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    20.szH,
+                  ],
+                ),
+              ),
+            ),
+
+            BlocBuilder<BookmarksBloc, BookmarksState>(
+              buildWhen: (prev, curr) =>
+                  prev.status != curr.status ||
+                  !identical(
+                    prev.bookmarkedCandidates,
+                    curr.bookmarkedCandidates,
+                  ),
+              builder: (context, state) {
+                final savedList = state.bookmarkedCandidates;
+
+                if (state.status == BookmarksStatus.loading) {
+                  return const SliverToBoxAdapter(
+                    child: CandidateListShimmer(),
+                  );
+                }
+
+                if (state.status == BookmarksStatus.failure &&
+                    savedList.isEmpty) {
+                  return SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: NetworkErrorWidget(
+                      onRetry: () => context.read<BookmarksBloc>().add(
+                        const BookmarksFetchRequested(),
+                      ),
+                    ),
+                  );
+                }
+
+                if (savedList.isEmpty) {
+                  return SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: EmptyState(
+                        icon: Icons.bookmark_border_rounded,
+                        title: S.of(context).noSavedCandidates,
+                        subtitle: S.of(context).savedCandidatesEmptySub,
+                      ),
+                    ),
+                  );
+                }
+
+                return SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final candidate = savedList[index];
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == savedList.length - 1 ? 0 : 14,
+                      ),
+                      child: CandidateCard(
+                        candidate: candidate.copyWith(isSaved: true),
+                        onViewProfile: () {
+                          unawaited(
+                            Go.toNamed(
+                              NamedRoutes.candidateDetail,
+                              arguments: candidate,
+                            ),
+                          );
+                        },
+                        onToggleSave: () {
+                          context.read<BookmarksBloc>().add(
+                            BookmarksToggleRequested(candidate),
+                          );
+                        },
+                      ),
+                    );
+                  }, childCount: savedList.length),
+                );
+              },
+            ),
+
+            const SliverToBoxAdapter(child: SizedBox(height: 20)),
+          ],
+        ),
+      ),
+    ),
+  );
 }

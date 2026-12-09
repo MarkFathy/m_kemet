@@ -10,7 +10,5 @@ class GetProfileUseCase implements BaseUseCaseNoParams<UserEntity> {
   GetProfileUseCase(this.repository);
 
   @override
-  Future<Either<Failure, UserEntity>> call() {
-    return repository.getProfile();
-  }
+  Future<Either<Failure, UserEntity>> call() => repository.getProfile();
 }

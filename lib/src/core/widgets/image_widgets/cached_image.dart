@@ -1,10 +1,10 @@
 import 'dart:math';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CachedImage extends StatelessWidget {
   final String url;
@@ -22,7 +22,8 @@ class CachedImage extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   const CachedImage({
-    required this.url, super.key,
+    required this.url,
+    super.key,
     this.fit,
     this.width,
     this.height,
@@ -89,9 +90,7 @@ class CachedImage extends StatelessWidget {
             borderRadius: haveRadius
                 ? borderRadius ?? BorderRadius.circular(AppCircular.r2)
                 : null,
-            border: Border.all(
-              color: borderColor ?? Colors.transparent,
-            ),
+            border: Border.all(color: borderColor ?? Colors.transparent),
             shape: boxShape ?? BoxShape.rectangle,
             color: bgColor ?? AppColors.whiteColor.withValues(alpha: .5),
           ),
@@ -109,9 +108,7 @@ class CachedImage extends StatelessWidget {
             borderRadius: haveRadius
                 ? borderRadius ?? BorderRadius.circular(AppCircular.r2)
                 : null,
-            border: Border.all(
-              color: borderColor ?? Colors.transparent,
-            ),
+            border: Border.all(color: borderColor ?? Colors.transparent),
             shape: boxShape ?? BoxShape.rectangle,
           ),
           child: Stack(

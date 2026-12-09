@@ -1,0 +1,204 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:m_kemet/src/core/error/exceptions.dart';
+import 'package:m_kemet/src/features/auth/data/datasources/auth_local_data_source.dart';
+import 'package:m_kemet/src/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:m_kemet/src/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/term_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
+import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
+
+class _FakeAuthLocalDataSource implements AuthLocalDataSource {
+  String? savedToken;
+  int saveCount = 0;
+  int clearCount = 0;
+  final List<String> events = [];
+
+  @override
+  Future<void> saveAuthSession({
+    required String token,
+    String? refreshToken,
+    UserEntity? user,
+  }) async {
+    savedToken = token;
+    saveCount++;
+    events.add('save:$token');
+  }
+
+  @override
+  Future<String?> getAccessToken() async => savedToken;
+
+  @override
+  Future<String?> getRefreshToken() async => null;
+
+  @override
+  Future<UserEntity?> getCachedUser() async => null;
+
+  @override
+  Future<void> clearAuthSession() async {
+    savedToken = null;
+    clearCount++;
+    events.add('clear');
+  }
+}
+
+class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
+  final _FakeAuthLocalDataSource local;
+  bool failDelete = false;
+  UserEntity? profileUser;
+
+  _FakeAuthRemoteDataSource(this.local);
+
+  @override
+  Future<void> deleteAccount() async {
+    if (failDelete) {
+      throw const ServerException(500, 'Server error', null);
+    }
+  }
+
+  @override
+  Future<AuthEntity> login({
+    required String phone,
+    required String password,
+  }) async => const AuthEntity(accessToken: 'tok_123', refreshToken: 'ref_123');
+
+  @override
+  Future<UserEntity> getProfile() async {
+    local.events.add('getProfile:${local.savedToken}');
+    if (local.savedToken == null) {
+      throw const UnauthorizedException(401, 'Unauthenticated', null);
+    }
+    return profileUser!;
+  }
+
+  @override
+  Future<AuthEntity> registerCandidate({
+    required String name,
+    required String phone,
+    required String password,
+    required String passwordConfirmation,
+    required int currentCountryId,
+    required String birthDate,
+    required int genderId,
+    String? email,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<AuthEntity> registerCompany({
+    required String name,
+    required String phone,
+    required String password,
+    required String passwordConfirmation,
+    String? email,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<AuthEntity> verifyOtp({required String email, required String code}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> resendOtp({required String email}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> forgotPassword({required String email}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> verifyResetOtp({
+    required String email,
+    required String code,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<String> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String passwordConfirmation,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> logout() async {}
+
+  @override
+  Future<AuthEntity> refreshToken({required String refreshToken}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<List<GenderEntity>> fetchGenders() async => const [];
+
+  @override
+  Future<List<CountryEntity>> fetchCountries() async => const [];
+
+  @override
+  Future<List<TermEntity>> fetchTerms() async => const [];
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('AuthRepositoryImpl', () {
+    test(
+      'deleteAccount does NOT clear local session when server fails',
+      () async {
+        final local = _FakeAuthLocalDataSource()..savedToken = 'tok_active';
+        final remote = _FakeAuthRemoteDataSource(local)..failDelete = true;
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
+        );
+
+        final result = await repo.deleteAccount();
+
+        expect(result.isLeft(), isTrue);
+        expect(local.clearCount, 0);
+        expect(local.savedToken, 'tok_active');
+      },
+    );
+
+    test('deleteAccount clears local session when server succeeds', () async {
+      final local = _FakeAuthLocalDataSource()..savedToken = 'tok_active';
+      final remote = _FakeAuthRemoteDataSource(local)..failDelete = false;
+      final repo = AuthRepositoryImpl(
+        remoteDataSource: remote,
+        localDataSource: local,
+      );
+
+      final result = await repo.deleteAccount();
+
+      expect(result.isRight(), isTrue);
+      expect(local.clearCount, 1);
+      expect(local.savedToken, isNull);
+    });
+
+    test('login saves token before fallback getProfile and clears on role mismatch', () async {
+      final local = _FakeAuthLocalDataSource();
+      final remote = _FakeAuthRemoteDataSource(local)
+        ..profileUser = const UserEntity(
+          id: '1',
+          name: 'Acme',
+          email: 'acme@example.com',
+          userType: UserType.employer,
+        );
+      final repo = AuthRepositoryImpl(
+        remoteDataSource: remote,
+        localDataSource: local,
+      );
+
+      final result = await repo.login(
+        phone: '01000000000',
+        password: 'Password123#',
+        expectedUserType: UserType.jobSeeker,
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(local.events.first, 'save:tok_123');
+      expect(local.events, contains('getProfile:tok_123'));
+      expect(local.events.last, 'clear');
+      expect(local.savedToken, isNull);
+    });
+  });
+}

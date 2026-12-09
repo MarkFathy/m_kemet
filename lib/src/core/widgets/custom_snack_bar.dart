@@ -1,7 +1,6 @@
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum SnackBarType { success, error, warning, info }
 
@@ -20,25 +19,19 @@ class CustomSnackBar {
         duration: duration,
         elevation: 6,
         behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(16.w),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
-        ),
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         backgroundColor: theme.backgroundColor,
         content: Row(
           children: [
-            Icon(
-              theme.icon,
-              color: theme.iconColor,
-              size: 24.sp,
-            ),
+            Icon(theme.icon, color: theme.iconColor, size: 24),
             12.szW,
             Expanded(
               child: Text(
                 message,
                 style: context.textTheme.bodyMedium?.copyWith(
                   color: context.colors.onSurface,
-                  fontSize: 14.sp,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
                 maxLines: 3,
@@ -56,11 +49,7 @@ class CustomSnackBar {
     required String message,
     Duration duration = const Duration(seconds: 4),
   }) {
-    show(
-      context,
-      message: message,
-      duration: duration,
-    );
+    show(context, message: message, duration: duration);
   }
 
   static void showSuccess(
@@ -102,7 +91,10 @@ class CustomSnackBar {
     );
   }
 
-  static _SnackBarThemeData _getSnackBarTheme(BuildContext context, SnackBarType type) {
+  static _SnackBarThemeData _getSnackBarTheme(
+    BuildContext context,
+    SnackBarType type,
+  ) {
     switch (type) {
       case SnackBarType.success:
         return _SnackBarThemeData(

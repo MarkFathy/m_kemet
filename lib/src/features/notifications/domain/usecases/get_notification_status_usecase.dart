@@ -7,7 +7,5 @@ class GetNotificationStatusUseCase {
 
   GetNotificationStatusUseCase(this.repository);
 
-  Future<Either<Failure, bool>> call() {
-    return repository.getNotificationStatus();
-  }
+  Future<Either<Failure, bool>> call() => repository.getNotificationStatus();
 }

@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A standardized, reusable circular progress indicator used across the application.
 class AppProgressIndicator extends StatelessWidget {
@@ -34,14 +33,12 @@ class AppProgressIndicator extends StatelessWidget {
     Color? color,
     double? size,
     double strokeWidth = 2.0,
-  }) {
-    return AppProgressIndicator(
-      key: key,
-      size: size ?? 20.r,
-      strokeWidth: strokeWidth,
-      color: color,
-    );
-  }
+  }) => AppProgressIndicator(
+    key: key,
+    size: size ?? 20,
+    strokeWidth: strokeWidth,
+    color: color,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -53,11 +50,7 @@ class AppProgressIndicator extends StatelessWidget {
     );
 
     if (size != null) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: indicator,
-      );
+      return SizedBox(width: size, height: size, child: indicator);
     }
 
     return indicator;
@@ -74,9 +67,5 @@ class _CenteredAppProgressIndicator extends AppProgressIndicator {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: super.build(context),
-    );
-  }
+  Widget build(BuildContext context) => Center(child: super.build(context));
 }

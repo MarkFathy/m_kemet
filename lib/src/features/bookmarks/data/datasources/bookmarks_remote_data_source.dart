@@ -2,10 +2,11 @@ import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/network/dio_client.dart';
 import 'package:m_kemet/src/features/company/data/models/candidate_model.dart';
+import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
 abstract class BookmarksRemoteDataSource {
-  Future<List<CandidateModel>> getBookmarks();
-  Future<CandidateModel> toggleBookmark(String candidateId);
+  Future<List<CandidateEntity>> getBookmarks();
+  Future<CandidateEntity> toggleBookmark(String candidateId);
 }
 
 class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
@@ -14,10 +15,11 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
   BookmarksRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<List<CandidateModel>> getBookmarks() async {
-    final response = await _dioClient.dio.get(ApiEndpoints.bookmarks);
-    if (response.data is Map<String, dynamic>) {
-      final rawData = response.data['data'];
+  Future<List<CandidateEntity>> getBookmarks() async {
+    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.bookmarks);
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      final rawData = body['data'];
       if (rawData is List) {
         final models = rawData.map((item) {
           final map = Map<String, dynamic>.from(item as Map);
@@ -25,23 +27,21 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
           return CandidateModel.fromJson(map);
         }).toList();
 
-        return await Future.wait(
+        return Future.wait(
           models.map((model) async {
             if (model.experienceYears.isEmpty) {
               try {
                 final detail = await _fetchCandidateDetail(model.id);
                 if (detail.experienceYears.isNotEmpty) {
-                  return CandidateModel.fromEntity(
-                    model.copyWith(
-                      experienceYears: detail.experienceYears,
-                      bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
-                      isSaved: true,
-                    ),
+                  return model.copyWith(
+                    experienceYears: detail.experienceYears,
+                    bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
+                    isSaved: true,
                   );
                 }
-              } catch (_) {}
+              } on Object catch (_) {}
             }
-            return CandidateModel.fromEntity(model.copyWith(isSaved: true));
+            return model.copyWith(isSaved: true);
           }),
         );
       }
@@ -50,22 +50,24 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
   }
 
   @override
-  Future<CandidateModel> toggleBookmark(String candidateId) async {
-    final response = await _dioClient.dio.post(
+  Future<CandidateEntity> toggleBookmark(String candidateId) async {
+    final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.jobSeekerBookmark(candidateId),
     );
 
-    bool isBookmarked = false;
-    if (response.data is Map<String, dynamic>) {
-      final data = response.data['data'];
+    var isBookmarked = false;
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      final data = body['data'];
       if (data is Map<String, dynamic> && data['is_bookmarked'] is bool) {
         isBookmarked = data['is_bookmarked'] as bool;
-      } else if (response.data['message']?.toString().toLowerCase().contains('added') == true) {
+      } else if (body['message']?.toString().toLowerCase().contains('added') ??
+          false) {
         isBookmarked = true;
       }
     }
 
-    return CandidateModel(
+    return CandidateEntity(
       id: candidateId,
       name: '',
       profession: '',
@@ -73,10 +75,13 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
     );
   }
 
-  Future<CandidateModel> _fetchCandidateDetail(String candidateId) async {
-    final response = await _dioClient.dio.get('${ApiEndpoints.jobSeekers}/$candidateId');
-    if (response.data is Map<String, dynamic>) {
-      final data = response.data['data'];
+  Future<CandidateEntity> _fetchCandidateDetail(String candidateId) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      '${ApiEndpoints.jobSeekers}/$candidateId',
+    );
+    final body = response.data;
+    if (body is Map<String, dynamic>) {
+      final data = body['data'];
       if (data is Map<String, dynamic>) {
         final candidateJson = data['candidate'] is Map<String, dynamic>
             ? data['candidate'] as Map<String, dynamic>

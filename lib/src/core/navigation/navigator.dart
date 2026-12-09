@@ -1,19 +1,15 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:m_kemet/src/core/navigation/constants/imports_constants.dart';
 import 'package:m_kemet/src/core/navigation/helper/Interfaces/helper_imports.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/page_router/imports_page_router_builder.dart';
-import 'package:flutter/cupertino.dart';
 
 class NamedRouteArgs {
   final Object? arguments;
   final TransitionType? transition;
   final AnimationOption? options;
 
-  NamedRouteArgs({
-    this.arguments,
-    this.transition,
-    this.options,
-  });
+  NamedRouteArgs({this.arguments, this.transition, this.options});
 }
 
 class Go {
@@ -34,8 +30,8 @@ class Go {
     TransitionType? transition,
     AnimationOption? options,
   }) => _navigatorKey.currentState!.push<T>(
-      _pageRouter.build(page, transition: transition, options: options),
-    );
+    _pageRouter.build(page, transition: transition, options: options),
+  );
 
   //</editor-fold>
 
@@ -44,15 +40,15 @@ class Go {
     NamedRoutes namedRoute, {
     Object? arguments,
     TransitionType? transition,
-   AnimationOption? options,
+    AnimationOption? options,
   }) => _navigatorKey.currentState!.pushNamed<T>(
-      namedRoute.routeName,
-      arguments: NamedRouteArgs(
-        arguments: arguments,
-        transition: transition,
-        options: options,
-      ),
-    );
+    namedRoute.routeName,
+    arguments: NamedRouteArgs(
+      arguments: arguments,
+      transition: transition,
+      options: options,
+    ),
+  );
 
   //</editor-fold>
 
@@ -63,8 +59,8 @@ class Go {
     TransitionType? transition,
     AnimationOption? options,
   }) => _navigatorKey.currentState!.pushReplacement<T, TO>(
-      _pageRouter.build(page, transition: transition, options: options),
-    );
+    _pageRouter.build(page, transition: transition, options: options),
+  );
 
   //</editor-fold>
 
@@ -77,14 +73,14 @@ class Go {
     TransitionType? transition,
     AnimationOption? options,
   }) => _navigatorKey.currentState!.pushReplacementNamed<T, TO>(
-      namedRoute.routeName,
-      arguments: NamedRouteArgs(
-        arguments: arguments,
-        transition: transition,
-        options: options,
-      ),
-      result: result,
-    );
+    namedRoute.routeName,
+    arguments: NamedRouteArgs(
+      arguments: arguments,
+      transition: transition,
+      options: options,
+    ),
+    result: result,
+  );
 
   //</editor-fold>
 
@@ -95,9 +91,9 @@ class Go {
     TransitionType? transition,
     AnimationOption? options,
   }) => _navigatorKey.currentState!.pushAndRemoveUntil<T>(
-      _pageRouter.build(page, transition: transition, options: options),
-      (route) => false,
-    );
+    _pageRouter.build(page, transition: transition, options: options),
+    (route) => false,
+  );
 
   //</editor-fold>
 
@@ -109,14 +105,14 @@ class Go {
     TransitionType? transition,
     AnimationOption? options,
   }) => _navigatorKey.currentState!.pushNamedAndRemoveUntil<T>(
-      namedRoute.routeName,
-      (route) => false,
-      arguments: NamedRouteArgs(
-        arguments: arguments,
-        transition: transition,
-        options: options,
-      ),
-    );
+    namedRoute.routeName,
+    (route) => false,
+    arguments: NamedRouteArgs(
+      arguments: arguments,
+      transition: transition,
+      options: options,
+    ),
+  );
 
   //</editor-fold>
 

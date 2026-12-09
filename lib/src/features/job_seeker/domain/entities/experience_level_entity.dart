@@ -1,14 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ExperienceLevelEntity extends Equatable {
-  final int id;
-  final String name;
+part 'experience_level_entity.freezed.dart';
 
-  const ExperienceLevelEntity({
-    required this.id,
-    required this.name,
-  });
-
-  @override
-  List<Object?> get props => [id, name];
+@freezed
+abstract class ExperienceLevelEntity with _$ExperienceLevelEntity {
+  const factory ExperienceLevelEntity({required int id, required String name}) =
+      _ExperienceLevelEntity;
 }

@@ -1,6 +1,6 @@
 import 'package:m_kemet/src/core/navigation/transition/factory/transition_creator.dart';
 import 'package:m_kemet/src/core/navigation/transition/implementation/shake/Options/shake_animation_options.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ShakeTransitionAnimation implements TransitionCreator {
   final ShakeAnimationOptions options;
@@ -13,18 +13,15 @@ class ShakeTransitionAnimation implements TransitionCreator {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => TweenAnimationBuilder(
-      tween: Tween(begin: 1.0, end: 0.0),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeInOutBack,
-      builder: (_, value, child) => Transform.translate(
-          offset: getOffset(
-            value,
-            shakeFactor: -10,
-          ),
-          child: child,
-        ),
+    tween: Tween(begin: 1.0, end: 0.0),
+    duration: const Duration(milliseconds: 600),
+    curve: Curves.easeInOutBack,
+    builder: (_, value, child) => Transform.translate(
+      offset: getOffset(value, shakeFactor: -10),
       child: child,
-    );
+    ),
+    child: child,
+  );
 }
 
 enum ShakeDirection { horizontal, vertical }

@@ -15,7 +15,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     try {
       final result = localDataSource.getOnboardingPages();
       return Right(result);
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }
@@ -25,7 +25,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     try {
       await localDataSource.setOnboardingCompleted();
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }
@@ -35,7 +35,7 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
     try {
       final result = await localDataSource.isOnboardingCompleted();
       return Right(result);
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }

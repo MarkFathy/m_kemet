@@ -1,9 +1,12 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 
 abstract class NotificationsRepository {
-  Future<Either<Failure, List<NotificationEntity>>> getNotifications();
+  Future<Either<Failure, List<NotificationEntity>>> getNotifications({
+    CancelToken? cancelToken,
+  });
   Future<Either<Failure, void>> markAsRead(String notificationId);
   Future<Either<Failure, void>> markAllAsRead();
   Future<Either<Failure, void>> deleteNotification(String notificationId);

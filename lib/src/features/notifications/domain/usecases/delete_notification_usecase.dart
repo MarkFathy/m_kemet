@@ -7,7 +7,6 @@ class DeleteNotificationUseCase {
 
   DeleteNotificationUseCase(this.repository);
 
-  Future<Either<Failure, void>> call(String id) {
-    return repository.deleteNotification(id);
-  }
+  Future<Either<Failure, void>> call(String id) =>
+      repository.deleteNotification(id);
 }

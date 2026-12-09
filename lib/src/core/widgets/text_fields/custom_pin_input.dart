@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pinput/pinput.dart';
 
 /// A customizable and styled 6-digit (or N-digit) PIN / OTP input widget
@@ -31,73 +30,78 @@ class CustomPinInput extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final defaultPinTheme = PinTheme(
-      width: 48.w,
-      height: 56.h,
-      textStyle: TextStyle(fontSize: 22.sp, fontWeight: FontWeight.bold, color: AppColors.darkNavy),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5.w),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 6.r, offset: const Offset(0, 2)),
-        ],
-      ),
-    );
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final availableWidth = constraints.maxWidth.isFinite
+          ? constraints.maxWidth
+          : MediaQuery.sizeOf(context).width - 40;
+      final spacing = length > 1 ? (length - 1) * 8.0 : 0.0;
+      final pinWidth = ((availableWidth - spacing) / length).clamp(36.0, 52.0);
 
-    final focusedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration?.copyWith(
-        border: Border.all(color: AppColors.darkNavy, width: 2.w),
-        boxShadow: [
-          BoxShadow(color: AppColors.darkNavy.withValues(alpha: 0.15), blurRadius: 8.r, spreadRadius: 1.r),
-        ],
-      ),
-    );
-
-    final submittedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration?.copyWith(
-        color: Colors.white,
-        border: Border.all(color: AppColors.darkNavy, width: 1.5.w),
-      ),
-    );
-
-    final errorPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration?.copyWith(
-        border: Border.all(color: Colors.red, width: 2.w),
-        boxShadow: [BoxShadow(color: Colors.red.withValues(alpha: 0.15), blurRadius: 8.r)],
-      ),
-    );
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Pinput(
-        length: length,
-        controller: controller,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        readOnly: readOnly,
-        mainAxisAlignment: mainAxisAlignment,
-        defaultPinTheme: defaultPinTheme,
-        focusedPinTheme: focusedPinTheme,
-        submittedPinTheme: submittedPinTheme,
-        errorPinTheme: errorPinTheme,
-        validator: validator,
-        errorText: errorText,
-        cursor: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Container(
-              margin: EdgeInsets.only(bottom: 12.h),
-              width: 2.w,
-              height: 22.h,
-              color: AppColors.darkNavy,
-            ),
-          ],
+      final defaultPinTheme = PinTheme(
+        width: pinWidth,
+        height: 56,
+        textStyle: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.bold,
+          color: AppColors.darkNavy,
         ),
-        onChanged: onChanged,
-        onCompleted: onCompleted,
-      ),
-    );
-  }
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.borderGrey),
+        ),
+      );
+
+      final focusedPinTheme = defaultPinTheme.copyWith(
+        decoration: defaultPinTheme.decoration?.copyWith(
+          border: Border.all(color: AppColors.darkNavy, width: 1.5),
+        ),
+      );
+
+      final submittedPinTheme = defaultPinTheme.copyWith(
+        decoration: defaultPinTheme.decoration?.copyWith(
+          color: AppColors.whiteColor,
+          border: Border.all(color: AppColors.darkNavy),
+        ),
+      );
+
+      final errorPinTheme = defaultPinTheme.copyWith(
+        decoration: defaultPinTheme.decoration?.copyWith(
+          border: Border.all(color: AppColors.errorRed, width: 1.5),
+        ),
+      );
+
+      return Directionality(
+        textDirection: TextDirection.ltr,
+        child: Pinput(
+          length: length,
+          controller: controller,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          readOnly: readOnly,
+          mainAxisAlignment: mainAxisAlignment,
+          defaultPinTheme: defaultPinTheme,
+          focusedPinTheme: focusedPinTheme,
+          submittedPinTheme: submittedPinTheme,
+          errorPinTheme: errorPinTheme,
+          validator: validator,
+          errorText: errorText,
+          cursor: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                width: 2,
+                height: 22,
+                color: AppColors.darkNavy,
+              ),
+            ],
+          ),
+          onChanged: onChanged,
+          onCompleted: onCompleted,
+        ),
+      );
+    },
+  );
 }

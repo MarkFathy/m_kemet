@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AuthHeader extends StatelessWidget {
   final String title;
@@ -16,24 +16,19 @@ class AuthHeader extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (trailing != null) ...[
-          trailing!,
-          20.szH,
-        ],
-        Text(
-          title,
-          style: getTextStyle().darkNavy.w700.s28,
-        ),
-        8.szH,
-        Text(
-          subtitle,
-          style: getTextStyle().greyColor.w400.s14.copyWith(height: 1.5),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (trailing != null) ...[trailing!, 20.szH],
+      Text(
+        title,
+        style: getTextStyle().darkNavy.w700.s28.copyWith(height: 1.3),
+      ),
+      8.szH,
+      Text(
+        subtitle,
+        style: getTextStyle().greyColor.w400.s16.copyWith(height: 1.5),
+      ),
+    ],
+  );
 }

@@ -1,6 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:m_kemet/src/core/navigation/transition/factory/transition_creator.dart';
 import 'package:m_kemet/src/core/navigation/transition/implementation/cupertino/Options/cupertino_animation_option.dart';
-import 'package:flutter/cupertino.dart';
 
 class CupertinoTransitionAnimation implements TransitionCreator {
   final CupertinoAnimationOptions options;
@@ -13,16 +13,16 @@ class CupertinoTransitionAnimation implements TransitionCreator {
     Animation<double> secondaryAnimation,
     Widget child,
   ) => options.isFullscreenDialog
-        ? CupertinoFullscreenDialogTransition(
-            primaryRouteAnimation: animation,
-            secondaryRouteAnimation: secondaryAnimation,
-            linearTransition: options.isLinearTransition,
-            child: child,
-          )
-        : CupertinoPageTransition(
-            primaryRouteAnimation: animation,
-            secondaryRouteAnimation: secondaryAnimation,
-            linearTransition: options.isLinearTransition,
-            child: child,
-          );
+      ? CupertinoFullscreenDialogTransition(
+          primaryRouteAnimation: animation,
+          secondaryRouteAnimation: secondaryAnimation,
+          linearTransition: options.isLinearTransition,
+          child: child,
+        )
+      : CupertinoPageTransition(
+          primaryRouteAnimation: animation,
+          secondaryRouteAnimation: secondaryAnimation,
+          linearTransition: options.isLinearTransition,
+          child: child,
+        );
 }

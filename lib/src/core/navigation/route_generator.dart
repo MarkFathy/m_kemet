@@ -8,20 +8,20 @@ import 'package:m_kemet/src/features/auth/presentation/view/login_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/register_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/terms_and_conditions_screen.dart';
+import 'package:m_kemet/src/features/bookmarks/presentation/view/saved_candidates_screen.dart';
+import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/src/features/company/presentation/view/candidate_detail_screen.dart';
+import 'package:m_kemet/src/features/company/presentation/view/company_main_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/job_seeker_main_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/job_seeker_profile_setup_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/my_contact_requests_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/request_status_screen.dart';
+import 'package:m_kemet/src/features/notifications/presentation/view/notifications_screen.dart';
 import 'package:m_kemet/src/features/onboarding/presentation/view/onboarding_screen.dart';
 import 'package:m_kemet/src/features/splash/presentation/splash_screen.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
-import 'package:m_kemet/src/features/company/presentation/view/candidate_detail_screen.dart';
-import 'package:m_kemet/src/features/company/presentation/view/company_main_screen.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/view/saved_candidates_screen.dart';
-import 'package:m_kemet/src/features/notifications/presentation/view/notifications_screen.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 import 'package:m_kemet/src/features/user_type_selection/presentation/view/user_type_selection_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RouterGenerator {
   RouterGenerator._();
@@ -40,7 +40,10 @@ class RouterGenerator {
       options = args.options;
     }
 
-    final actualSettings = RouteSettings(name: settings.name, arguments: realArguments);
+    final actualSettings = RouteSettings(
+      name: settings.name,
+      arguments: realArguments,
+    );
 
     final namedRoute = NamedRoutes.values.cast<NamedRoutes?>().firstWhere(
       (e) => e?.routeName == actualSettings.name,
@@ -69,9 +72,7 @@ class RouterGenerator {
         options: options,
       ),
       NamedRoutes.login => _pageRouter.build(
-        LoginScreen(
-          userType: realArguments is UserType ? realArguments : null,
-        ),
+        LoginScreen(userType: realArguments is UserType ? realArguments : null),
         settings: actualSettings,
         transition: transition,
         options: options,
@@ -97,7 +98,9 @@ class RouterGenerator {
           args: realArguments is OtpScreenArgs ? realArguments : null,
           userType: realArguments is UserType
               ? realArguments
-              : (realArguments is OtpScreenArgs ? realArguments.userType : null),
+              : (realArguments is OtpScreenArgs
+                    ? realArguments.userType
+                    : null),
         ),
         settings: actualSettings,
         transition: transition,
@@ -139,14 +142,15 @@ class RouterGenerator {
         transition: transition,
         options: options,
       ),
-      NamedRoutes.candidateDetail => _pageRouter.build(
-        CandidateDetailScreen(
-          candidate: realArguments as CandidateEntity,
-        ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
-      ),
+      NamedRoutes.candidateDetail =>
+        realArguments is CandidateEntity
+            ? _pageRouter.build(
+                CandidateDetailScreen(candidate: realArguments),
+                settings: actualSettings,
+                transition: transition,
+                options: options,
+              )
+            : undefineRoute(),
       NamedRoutes.savedCandidates => _pageRouter.build(
         const SavedCandidatesScreen(),
         settings: actualSettings,
@@ -169,6 +173,7 @@ class RouterGenerator {
   }
 
   static Route<dynamic> undefineRoute() => MaterialPageRoute(
-    builder: (_) => const Scaffold(body: Center(child: Text('No route defined'))),
+    builder: (_) =>
+        const Scaffold(body: Center(child: Text('No route defined'))),
   );
 }

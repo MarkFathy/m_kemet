@@ -1,12 +1,12 @@
 import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/core/helpers/validators.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DefaultTextField extends StatefulWidget {
   final String? hint;
@@ -96,7 +96,8 @@ class DefaultTextField extends StatefulWidget {
   State<DefaultTextField> createState() => DefaultTextFieldState();
 }
 
-class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerProviderStateMixin {
+class DefaultTextFieldState extends State<DefaultTextField>
+    with SingleTickerProviderStateMixin {
   late bool _isSecure;
   late final AnimationController _shakeController;
   late FocusNode _focusNode;
@@ -107,7 +108,10 @@ class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerPro
   void initState() {
     super.initState();
     _isSecure = widget.isPassword ?? false;
-    _shakeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
     if (widget.focusNode != null) {
       _focusNode = widget.focusNode!;
     } else {
@@ -170,17 +174,18 @@ class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerPro
       return;
     }
 
-    final valid = Validators.validatePhone(widget.controller?.text ?? '') == null;
+    final valid =
+        Validators.validatePhone(widget.controller?.text ?? '') == null;
 
     widget.validityNotifier!.value = valid;
   }
 
   @override
   Widget build(BuildContext context) {
-    final radius = widget.borderRadius ?? BorderRadius.circular(14.r);
-    final effectiveBorderColor = widget.hasBorderColor == true
-        ? (widget.borderColor ?? const Color(0xFFE2E8F0))
-        : const Color(0xFFE2E8F0);
+    final radius = widget.borderRadius ?? BorderRadius.circular(AppCircular.r8);
+    final effectiveBorderColor = widget.hasBorderColor ?? false
+        ? (widget.borderColor ?? AppColors.borderGrey)
+        : AppColors.borderGrey;
 
     Widget fieldWidget = Padding(
       padding: widget.padding ?? EdgeInsets.zero,
@@ -190,14 +195,15 @@ class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerPro
           if (widget.label != null) ...[
             Text(
               widget.label!,
-              style: widget.labelStyle ??
-                  TextStyle(
-                    color: const Color(0xFF073B62),
-                    fontSize: 14.sp,
+              style:
+                  widget.labelStyle ??
+                  const TextStyle(
+                    color: AppColors.darkNavy,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
             ),
-            SizedBox(height: AppSize.sH8),
+            const SizedBox(height: AppSize.sH8),
           ],
 
           TextFormField(
@@ -208,69 +214,73 @@ class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerPro
             onChanged: widget.onChanged ?? _validateInput,
             onTap: widget.onTap,
             obscureText: widget.isPassword ?? false ? _isSecure : widget.secure,
-            keyboardType: widget.isPhone ?? false ? TextInputType.phone : widget.inputType,
-            inputFormatters: widget.inputFormatters ??
+            keyboardType: widget.isPhone ?? false
+                ? TextInputType.phone
+                : widget.inputType,
+            inputFormatters:
+                widget.inputFormatters ??
                 (widget.isPhone ?? false
                     ? [FilteringTextInputFormatter.digitsOnly]
                     : null),
             maxLength: widget.maxLength,
-            maxLines: widget.inputType == TextInputType.multiline ? widget.maxLines ?? 7 : 1,
+            maxLines: widget.inputType == TextInputType.multiline
+                ? widget.maxLines ?? 7
+                : 1,
             readOnly: widget.readOnly,
             textAlign: widget.textAlign!,
-            style: widget.style ??
-                TextStyle(
-                  color: const Color(0xFF073B62),
-                  fontSize: 15.sp,
+            textDirection: (widget.isPhone ?? false) ? TextDirection.ltr : null,
+            style:
+                widget.style ??
+                const TextStyle(
+                  color: AppColors.darkNavy,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
-            cursorColor: const Color(0xFF073B62),
-            contextMenuBuilder: (context, editableTextState) {
-              return Theme(
-                data: Theme.of(context).copyWith(
-                  colorScheme: Theme.of(context).colorScheme.copyWith(
-                    brightness: Brightness.light,
-                    surface: Colors.white,
-                    surfaceContainer: Colors.white,
-                    surfaceContainerHighest: const Color(0xFFF1F5F9),
-                    onSurface: const Color(0xFF073B62),
-                  ),
-                  textButtonTheme: TextButtonThemeData(
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF073B62),
-                      textStyle: const TextStyle(
-                        fontFamily: FontManager.fontFamilyCairo,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
+            cursorColor: AppColors.darkNavy,
+            contextMenuBuilder: (context, editableTextState) => Theme(
+              data: Theme.of(context).copyWith(
+                colorScheme: Theme.of(context).colorScheme.copyWith(
+                  brightness: Brightness.light,
+                  surface: AppColors.whiteColor,
+                  surfaceContainer: AppColors.whiteColor,
+                  surfaceContainerHighest: AppColors.chipBg,
+                  onSurface: AppColors.darkNavy,
+                ),
+                textButtonTheme: TextButtonThemeData(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.darkNavy,
+                    textStyle: const TextStyle(
+                      fontFamily: FontManager.fontFamilyCairo,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
                     ),
                   ),
                 ),
-                child: AdaptiveTextSelectionToolbar.editableText(
-                  editableTextState: editableTextState,
-                ),
-              );
-            },
+              ),
+              child: AdaptiveTextSelectionToolbar.editableText(
+                editableTextState: editableTextState,
+              ),
+            ),
             decoration: InputDecoration(
               isDense: true,
-              contentPadding: widget.contentPadding ??
-                  EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 16.h,
-                  ),
+              contentPadding:
+                  widget.contentPadding ??
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               counterText: '',
               filled: widget.filled,
-              fillColor: widget.fillColor ?? Colors.white,
+              fillColor: widget.fillColor ?? AppColors.whiteColor,
               hintText: widget.hint,
-              hintStyle: widget.hintStyle ??
-                  TextStyle(
-                    color: const Color(0xFF6B7280),
-                    fontSize: 14.sp,
+              hintStyle:
+                  widget.hintStyle ??
+                  const TextStyle(
+                    color: AppColors.greyColor,
+                    fontSize: 14,
                     fontWeight: FontWeight.w400,
                   ),
               errorMaxLines: 3,
-              errorStyle: TextStyle(
+              errorStyle: const TextStyle(
                 color: AppColors.errorRed,
-                fontSize: 12.sp,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
 
@@ -287,30 +297,41 @@ class DefaultTextFieldState extends State<DefaultTextField> with SingleTickerPro
                         });
                       },
                       icon: Icon(
-                        _isSecure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        color: const Color(0xFF6B7280),
+                        _isSecure
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppColors.greyColor,
                       ),
                     )
                   : widget.suffixIcon,
 
               enabledBorder: OutlineInputBorder(
                 borderRadius: radius,
-                borderSide: BorderSide(color: effectiveBorderColor, width: 1.w),
+                borderSide: BorderSide(color: effectiveBorderColor, width: 1),
               ),
 
               focusedBorder: OutlineInputBorder(
                 borderRadius: radius,
-                borderSide: BorderSide(color: const Color(0xFF073B62), width: 1.5.w),
+                borderSide: const BorderSide(
+                  color: AppColors.darkNavy,
+                  width: 1.5,
+                ),
               ),
 
               errorBorder: OutlineInputBorder(
                 borderRadius: radius,
-                borderSide: BorderSide(color: AppColors.errorRed, width: 1.w),
+                borderSide: const BorderSide(
+                  color: AppColors.errorRed,
+                  width: 1.5,
+                ),
               ),
 
               focusedErrorBorder: OutlineInputBorder(
                 borderRadius: radius,
-                borderSide: BorderSide(color: AppColors.errorRed, width: 1.5.w),
+                borderSide: const BorderSide(
+                  color: AppColors.errorRed,
+                  width: 1.5,
+                ),
               ),
             ),
           ),

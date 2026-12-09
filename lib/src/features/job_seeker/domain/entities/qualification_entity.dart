@@ -1,16 +1,12 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class QualificationEntity extends Equatable {
-  final int id;
-  final String name;
-  final String? code;
+part 'qualification_entity.freezed.dart';
 
-  const QualificationEntity({
-    required this.id,
-    required this.name,
-    this.code,
-  });
-
-  @override
-  List<Object?> get props => [id, name, code];
+@freezed
+abstract class QualificationEntity with _$QualificationEntity {
+  const factory QualificationEntity({
+    required int id,
+    required String name,
+    String? code,
+  }) = _QualificationEntity;
 }

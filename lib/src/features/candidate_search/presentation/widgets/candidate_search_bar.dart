@@ -1,73 +1,68 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
-import 'package:m_kemet/src/features/candidate_search/presentation/cubit/candidate_search_cubit.dart';
-import 'package:m_kemet/src/features/candidate_search/presentation/cubit/candidate_search_state.dart';
+import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_bloc.dart';
+import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_event.dart';
+import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_state.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_filter_bottom_sheet.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CandidateSearchBar extends StatelessWidget {
   final TextEditingController controller;
 
-  const CandidateSearchBar({
-    super.key,
-    required this.controller,
-  });
+  const CandidateSearchBar({super.key, required this.controller});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<CandidateSearchCubit, CandidateSearchState>(
-      buildWhen: (prev, curr) =>
-          prev.activeFilter.activeFilterCount != curr.activeFilter.activeFilterCount,
-      builder: (context, state) {
-        final filterCount = state.activeFilter.activeFilterCount;
-
-        return Row(
+  Widget build(BuildContext context) =>
+      BlocSelector<CandidateSearchBloc, CandidateSearchState, int>(
+        selector: (state) => state.activeFilter.activeFilterCount,
+        builder: (context, filterCount) => Row(
           children: [
             Expanded(
               child: DefaultTextField(
                 controller: controller,
                 hint: S.of(context).searchCandidateHint,
-                prefixIcon: Icon(
+                prefixIcon: const Icon(
                   Icons.search_rounded,
                   color: AppColors.greyColor,
-                  size: 20.sp,
+                  size: 20,
                 ),
                 onChanged: (val) {
-                  context.read<CandidateSearchCubit>().updateSearchQuery(val ?? '');
+                  context.read<CandidateSearchBloc>().add(
+                    CandidateSearchEvent.queryChanged(val ?? ''),
+                  );
                 },
               ),
             ),
             10.szW,
             InkWell(
               onTap: () => _openFilterBottomSheet(context),
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(8),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(14.w),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: AppColors.darkNavy,
-                      borderRadius: BorderRadius.circular(12.r),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.tune_rounded,
                       color: AppColors.whiteColor,
-                      size: 22.sp,
+                      size: 22,
                     ),
                   ),
                   if (filterCount > 0)
                     Positioned(
-                      top: -4.h,
-                      right: -4.w,
+                      top: -4,
+                      right: -4,
                       child: Container(
-                        padding: EdgeInsets.all(5.r),
+                        padding: const EdgeInsets.all(5),
                         decoration: const BoxDecoration(
                           color: AppColors.errorRed,
                           shape: BoxShape.circle,
@@ -82,14 +77,12 @@ class CandidateSearchBar extends StatelessWidget {
               ),
             ),
           ],
-        );
-      },
-    );
-  }
+        ),
+      );
 
   void _openFilterBottomSheet(BuildContext context) {
-    final cubit = context.read<CandidateSearchCubit>();
-    showModalBottomSheet(
+    final cubit = context.read<CandidateSearchBloc>();
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.transparentColor,
@@ -99,7 +92,7 @@ class CandidateSearchBar extends StatelessWidget {
         popularProfessions: cubit.state.popularProfessions,
         isLoadingLookups: cubit.state.lookupsLoading,
         onApplyFilter: (newFilter) {
-          cubit.applyFilter(newFilter);
+          cubit.add(CandidateSearchEvent.filterApplied(newFilter));
         },
       ),
     );

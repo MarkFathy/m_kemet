@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:async';
+
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
@@ -7,6 +7,7 @@ import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/widgets/image_widgets/video_thumbnail_preview.dart';
 import 'package:m_kemet/src/core/widgets/video_preview_modal.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CandidateVideoCard extends StatelessWidget {
   final String videoUrl;
@@ -26,24 +27,24 @@ class CandidateVideoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.borderGrey),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: EdgeInsets.all(10.w),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppColors.softBlueBg,
-                    borderRadius: BorderRadius.circular(10.r),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.videocam_off_outlined,
                     color: AppColors.greyColor,
-                    size: 22.sp,
+                    size: 22,
                   ),
                 ),
                 12.szW,
@@ -53,12 +54,12 @@ class CandidateVideoCard extends StatelessWidget {
                     children: [
                       Text(
                         S.of(context).candidateVideoTitle,
-                        style: getTextStyle().darkNavy.w700.s14,
+                        style: getTextStyle().darkNavy.w600.s16,
                       ),
                       3.szH,
                       Text(
                         S.of(context).noCandidateVideo,
-                        style: getTextStyle().greyColor.w500.s12,
+                        style: getTextStyle().greyColor.w400.s13,
                       ),
                     ],
                   ),
@@ -77,82 +78,87 @@ class CandidateVideoCard extends StatelessWidget {
       children: [
         Text(
           S.of(context).candidateVideoTitle,
-          style: getTextStyle().darkNavy.w700.s16,
+          style: getTextStyle().darkNavy.w600.s16,
         ),
         10.szH,
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: () {
-              VideoPreviewModal.show(
-                context,
-                videoUrl: videoUrl,
-                title: S.of(context).candidateVideoTitle,
+              unawaited(
+                VideoPreviewModal.show(
+                  context,
+                  videoUrl: videoUrl,
+                  title: S.of(context).candidateVideoTitle,
+                ),
               );
             },
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(12),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16.r),
-              child: SizedBox(
-                height: 150.h,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Video thumbnail: displays video first frame if no thumbnailUrl
-                    VideoThumbnailPreview(
-                      thumbnailUrl: thumbnailUrl,
-                      videoUrl: videoUrl,
-                      fit: BoxFit.cover,
-                    ),
-
-                    // Play Button & "Click to watch" banner
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(14.w),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkNavy.withValues(alpha: 0.9),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.35),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              color: AppColors.whiteColor,
-                              size: 34.sp,
-                            ),
-                          ),
-                          10.szH,
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.6),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.visibility_rounded, size: 14.sp, color: AppColors.whiteColor),
-                                6.szW,
-                                Text(
-                                  S.of(context).tapToWatchVideo,
-                                  style: getTextStyle().whiteColor.w600.s12,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Video thumbnail: displays video first frame if no thumbnailUrl
+                      VideoThumbnailPreview(
+                        thumbnailUrl: thumbnailUrl,
+                        videoUrl: videoUrl,
                       ),
-                    ),
-                  ],
+
+                      // Play Button & "Click to watch" banner
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkNavy.withValues(
+                                  alpha: 0.9,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.play_arrow_rounded,
+                                color: AppColors.whiteColor,
+                                size: 34,
+                              ),
+                            ),
+                            10.szH,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.visibility_rounded,
+                                    size: 14,
+                                    color: AppColors.whiteColor,
+                                  ),
+                                  6.szW,
+                                  Text(
+                                    S.of(context).tapToWatchVideo,
+                                    style: getTextStyle().whiteColor.w600.s12,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

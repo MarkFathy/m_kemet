@@ -1,19 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 
-class NotificationModel extends NotificationEntity {
-  const NotificationModel({
-    required super.id,
-    required super.title,
-    required super.body,
-    required super.createdAt,
-    required super.isRead,
-    super.actionRoute,
-    super.type,
-    super.timeAgo,
-  });
-
-  factory NotificationModel.fromJson(Map<String, dynamic> json) {
+abstract final class NotificationModel {
+  static NotificationEntity fromJson(Map<String, dynamic> json) {
     // 1. Parse id
     final id = (json['id'] ?? json['_id'] ?? '').toString();
 
@@ -23,33 +12,37 @@ class NotificationModel extends NotificationEntity {
         : <String, dynamic>{};
 
     // 3. Parse title
-    final title = (json['title'] ??
-            data['title'] ??
-            json['subject'] ??
-            data['subject'] ??
-            'إشعار جديد')
-        .toString();
+    final title =
+        (json['title'] ??
+                data['title'] ??
+                json['subject'] ??
+                data['subject'] ??
+                'إشعار جديد')
+            .toString();
 
     // 4. Parse body / message
-    final body = (json['body'] ??
-            json['message'] ??
-            data['message'] ??
-            data['body'] ??
-            json['content'] ??
-            data['content'] ??
-            '')
-        .toString();
+    final body =
+        (json['body'] ??
+                json['message'] ??
+                data['message'] ??
+                data['body'] ??
+                json['content'] ??
+                data['content'] ??
+                '')
+            .toString();
 
     // 5. Parse isRead
     final bool isRead;
     if (json['read_at'] != null || data['read_at'] != null) {
       isRead = true;
     } else if (json['is_read'] != null) {
-      isRead = json['is_read'] == true ||
+      isRead =
+          json['is_read'] == true ||
           json['is_read'] == 1 ||
           json['is_read'] == '1';
     } else if (data['is_read'] != null) {
-      isRead = data['is_read'] == true ||
+      isRead =
+          data['is_read'] == true ||
           data['is_read'] == 1 ||
           data['is_read'] == '1';
     } else {
@@ -58,25 +51,28 @@ class NotificationModel extends NotificationEntity {
 
     // 6. Parse createdAt
     final rawDate = json['created_at'] ?? data['created_at'];
-    DateTime createdAt = DateTime.now();
+    var createdAt = DateTime.now();
     if (rawDate != null) {
-      createdAt = DateTime.tryParse(rawDate.toString())?.toLocal() ?? DateTime.now();
+      createdAt =
+          DateTime.tryParse(rawDate.toString())?.toLocal() ?? DateTime.now();
     }
 
     // 7. Parse type
-    final type = (json['type'] ?? data['type'] ?? _inferType(title, body))?.toString();
+    final type = (json['type'] ?? data['type'] ?? _inferType(title, body))
+        ?.toString();
 
     // 8. Parse action route
-    final actionRoute = (json['action_route'] ??
-            data['action_route'] ??
-            json['route'] ??
-            data['route'])
-        ?.toString();
+    final actionRoute =
+        (json['action_route'] ??
+                data['action_route'] ??
+                json['route'] ??
+                data['route'])
+            ?.toString();
 
     // 9. Relative time
     final timeAgo = _formatTimeAgo(createdAt);
 
-    return NotificationModel(
+    return NotificationEntity(
       id: id,
       title: title,
       body: body,
@@ -88,30 +84,30 @@ class NotificationModel extends NotificationEntity {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'title': title,
-      'body': body,
-      'created_at': createdAt.toIso8601String(),
-      'is_read': isRead,
-      'action_route': actionRoute,
-      'type': type,
-    };
-  }
-
   static String _inferType(String title, String body) {
     final text = '$title $body'.toLowerCase();
-    if (text.contains('طلب') || text.contains('تواصل') || text.contains('request') || text.contains('interview')) {
+    if (text.contains('طلب') ||
+        text.contains('تواصل') ||
+        text.contains('request') ||
+        text.contains('interview')) {
       return 'request';
     }
-    if (text.contains('اعتماد') || text.contains('تفعيل') || text.contains('موافقة') || text.contains('approved')) {
+    if (text.contains('اعتماد') ||
+        text.contains('تفعيل') ||
+        text.contains('موافقة') ||
+        text.contains('approved')) {
       return 'approval';
     }
-    if (text.contains('حالة') || text.contains('رفض') || text.contains('status') || text.contains('rejected')) {
+    if (text.contains('حالة') ||
+        text.contains('رفض') ||
+        text.contains('status') ||
+        text.contains('rejected')) {
       return 'status';
     }
-    if (text.contains('أمان') || text.contains('دخول') || text.contains('كلمة المرور') || text.contains('security')) {
+    if (text.contains('أمان') ||
+        text.contains('دخول') ||
+        text.contains('كلمة المرور') ||
+        text.contains('security')) {
       return 'security';
     }
     return 'tip';
@@ -155,4 +151,16 @@ class NotificationModel extends NotificationEntity {
       return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
     }
   }
+}
+
+extension NotificationModelJson on NotificationEntity {
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'body': body,
+    'created_at': createdAt.toIso8601String(),
+    'is_read': isRead,
+    'action_route': actionRoute,
+    'type': type,
+  };
 }

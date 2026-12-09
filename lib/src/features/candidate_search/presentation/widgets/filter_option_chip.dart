@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:material_ui/material_ui.dart';
 
 class FilterOptionChip extends StatelessWidget {
   final String label;
@@ -22,17 +21,17 @@ class FilterOptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final chip = InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12.r),
+      borderRadius: BorderRadius.circular(8),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         alignment: isExpanded ? Alignment.center : null,
         padding: EdgeInsets.symmetric(
-          horizontal: isExpanded ? 6.w : 14.w,
-          vertical: isExpanded ? 10.h : 8.h,
+          horizontal: isExpanded ? 6 : 14,
+          vertical: isExpanded ? 10 : 8,
         ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.darkNavy : AppColors.chipBg,
-          borderRadius: BorderRadius.circular(12.r),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isSelected ? AppColors.darkNavy : AppColors.borderGrey,
           ),
@@ -42,9 +41,9 @@ class FilterOptionChip extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: getTextStyle().s13.copyWith(
-                color: isSelected ? AppColors.whiteColor : AppColors.darkNavy,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
+            color: isSelected ? AppColors.whiteColor : AppColors.darkNavy,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ),
     );

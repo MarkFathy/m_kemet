@@ -1,27 +1,15 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 
-class AuthEntity extends Equatable {
-  final String? accessToken;
-  final String? refreshToken;
-  final String? tokenType;
-  final UserEntity? user;
-  final String? message;
+part 'auth_entity.freezed.dart';
 
-  const AuthEntity({
-    this.accessToken,
-    this.refreshToken,
-    this.tokenType,
-    this.user,
-    this.message,
-  });
-
-  @override
-  List<Object?> get props => [
-        accessToken,
-        refreshToken,
-        tokenType,
-        user,
-        message,
-      ];
+@freezed
+abstract class AuthEntity with _$AuthEntity {
+  const factory AuthEntity({
+    String? accessToken,
+    String? refreshToken,
+    String? tokenType,
+    UserEntity? user,
+    String? message,
+  }) = _AuthEntity;
 }

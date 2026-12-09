@@ -15,7 +15,7 @@ class UserTypeRepositoryImpl implements UserTypeRepository {
     try {
       await localDataSource.saveUserType(userType);
       return const Right(null);
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }
@@ -25,7 +25,7 @@ class UserTypeRepositoryImpl implements UserTypeRepository {
     try {
       final result = await localDataSource.getUserType();
       return Right(result);
-    } catch (e) {
+    } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));
     }
   }

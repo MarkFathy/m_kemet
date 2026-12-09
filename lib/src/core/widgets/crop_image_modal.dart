@@ -1,12 +1,14 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:crop_your_image/crop_your_image.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/responsive/responsive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CropImageModal extends StatefulWidget {
   final File imageFile;
@@ -25,18 +27,16 @@ class CropImageModal extends StatefulWidget {
     required File imageFile,
     String? title,
     double? initialAspectRatio,
-  }) {
-    return showDialog<File?>(
-      context: context,
-      barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.9),
-      builder: (ctx) => CropImageModal(
-        imageFile: imageFile,
-        title: title,
-        initialAspectRatio: initialAspectRatio,
-      ),
-    );
-  }
+  }) => showDialog<File?>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.9),
+    builder: (ctx) => CropImageModal(
+      imageFile: imageFile,
+      title: title,
+      initialAspectRatio: initialAspectRatio,
+    ),
+  );
 
   @override
   State<CropImageModal> createState() => _CropImageModalState();
@@ -52,7 +52,7 @@ class _CropImageModalState extends State<CropImageModal> {
   void initState() {
     super.initState();
     _aspectRatio = widget.initialAspectRatio;
-    _loadImageBytes();
+    unawaited(_loadImageBytes());
   }
 
   Future<void> _loadImageBytes() async {
@@ -73,7 +73,7 @@ class _CropImageModalState extends State<CropImageModal> {
       if (mounted) {
         Navigator.pop(context, croppedFile);
       }
-    } catch (_) {
+    } on Object catch (_) {
       if (mounted) {
         Navigator.pop(context, widget.imageFile);
       }
@@ -82,129 +82,165 @@ class _CropImageModalState extends State<CropImageModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      insetPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-      backgroundColor: const Color(0xFF0F172A),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ── Header ──────────────────────────────────────────────
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-            child: Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.pop(context, null),
-                  icon: Icon(Icons.close_rounded, color: Colors.white, size: 22.sp),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    widget.title ?? S.of(context).cropPhoto,
-                    style: getTextStyle().whiteColor.w700.s16,
-                  ),
-                ),
-                // Skip Button (Use without crop)
-                TextButton(
-                  onPressed: () => Navigator.pop(context, widget.imageFile),
-                  child: Text(
-                    S.of(context).skipAction,
-                    style: getTextStyle().greyColor.w600.s14,
-                  ),
-                ),
-              ],
-            ),
-          ),
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final cropHeight = (screenHeight * 0.52).clamp(180.0, 480.0);
 
-          // ── Cropper Area ─────────────────────────────────────────
-          Container(
-            height: 0.52.sh,
-            width: double.infinity,
-            color: Colors.black,
-            child: _imageBytes == null
-                ? const Center(child: CircularProgressIndicator(color: AppColors.skyBlue))
-                : Crop(
-                    image: _imageBytes!,
-                    controller: _cropController,
-                    aspectRatio: _aspectRatio,
-                    onCropped: (result) {
-                      setState(() => _isCropping = false);
-                      if (result is CropSuccess) {
-                        _onCropSuccess(result.croppedImage);
-                      } else {
-                        // Fallback to original
-                        Navigator.pop(context, widget.imageFile);
-                      }
-                    },
-                    baseColor: Colors.black,
-                    maskColor: Colors.black.withValues(alpha: 0.7),
-                    progressIndicator: const Center(
-                      child: CircularProgressIndicator(color: AppColors.skyBlue),
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      backgroundColor: const Color(0xFF0F172A),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: Responsive.modalMaxWidth,
+          maxHeight: screenHeight * 0.88,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // ── Header ──────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
                     ),
                   ),
-          ),
-
-          // ── Aspect Ratio Bar ─────────────────────────────────────
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildRatioChip(label: S.of(context).freeAspect, ratio: null),
-                  SizedBox(width: 8.w),
-                  _buildRatioChip(label: '1:1', ratio: 1.0),
-                  SizedBox(width: 8.w),
-                  _buildRatioChip(label: '4:3', ratio: 4 / 3),
-                  SizedBox(width: 8.w),
-                  _buildRatioChip(label: '16:9', ratio: 16 / 9),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.title ?? S.of(context).cropPhoto,
+                      style: getTextStyle().whiteColor.w700.s16,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  // Skip Button (Use without crop)
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, widget.imageFile),
+                    child: Text(
+                      S.of(context).skipAction,
+                      style: getTextStyle().greyColor.w600.s14,
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
 
-          // ── Bottom Action Button ─────────────────────────────────
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isCropping
-                    ? null
-                    : () {
-                        setState(() => _isCropping = true);
-                        _cropController.crop();
-                      },
-                icon: _isCropping
-                    ? SizedBox(
-                        width: 18.w,
-                        height: 18.w,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
+            // ── Cropper Area ─────────────────────────────────────────
+            Flexible(
+              child: Container(
+                height: cropHeight,
+                width: double.infinity,
+                color: Colors.black,
+                child: _imageBytes == null
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.skyBlue,
                         ),
                       )
-                    : Icon(Icons.check_rounded, color: Colors.white, size: 20.sp),
-                label: Text(
-                  _isCropping ? 'جاري القص...' : S.of(context).confirmCrop,
-                  style: getTextStyle().whiteColor.w700.s15,
+                    : Crop(
+                        image: _imageBytes!,
+                        controller: _cropController,
+                        aspectRatio: _aspectRatio,
+                        onCropped: (result) {
+                          setState(() => _isCropping = false);
+                          if (result is CropSuccess) {
+                            _onCropSuccess(result.croppedImage);
+                          } else {
+                            // Fallback to original
+                            Navigator.pop(context, widget.imageFile);
+                          }
+                        },
+                        baseColor: Colors.black,
+                        maskColor: Colors.black.withValues(alpha: 0.7),
+                        progressIndicator: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.skyBlue,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+
+            // ── Aspect Ratio Bar ─────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildRatioChip(
+                      label: S.of(context).freeAspect,
+                      ratio: null,
+                    ),
+                    const SizedBox(width: 8),
+                    _buildRatioChip(label: '1:1', ratio: 1.0),
+                    const SizedBox(width: 8),
+                    _buildRatioChip(label: '4:3', ratio: 4 / 3),
+                    const SizedBox(width: 8),
+                    _buildRatioChip(label: '16:9', ratio: 16 / 9),
+                  ],
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkNavy,
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    side: const BorderSide(color: AppColors.skyBlue, width: 1),
+              ),
+            ),
+
+            // ── Bottom Action Button ─────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: _isCropping
+                      ? null
+                      : () {
+                          setState(() => _isCropping = true);
+                          _cropController.crop();
+                        },
+                  icon: _isCropping
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                  label: Text(
+                    _isCropping ? 'جاري القص...' : S.of(context).confirmCrop,
+                    style: getTextStyle().whiteColor.w700.s15,
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkNavy,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: const BorderSide(
+                        color: AppColors.skyBlue,
+                        width: 1,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -218,12 +254,12 @@ class _CropImageModalState extends State<CropImageModal> {
           _cropController.aspectRatio = ratio;
         });
       },
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.darkNavy : const Color(0xFF1E293B),
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSelected ? AppColors.skyBlue : const Color(0xFF334155),
             width: 1.2,
@@ -232,8 +268,8 @@ class _CropImageModalState extends State<CropImageModal> {
         child: Text(
           label,
           style: getTextStyle().w600.s13.copyWith(
-                color: isSelected ? Colors.white : AppColors.lightGrey,
-              ),
+            color: isSelected ? Colors.white : AppColors.lightGrey,
+          ),
         ),
       ),
     );

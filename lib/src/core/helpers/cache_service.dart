@@ -44,7 +44,7 @@ class CacheStorage {
         return _tryDecode(key);
       }
       return _sharedPrefrences.get(key);
-    } catch (_) {
+    } on Object catch (_) {
       return null;
     }
   }
@@ -52,13 +52,13 @@ class CacheStorage {
   static Future<void> delete(String key) async {
     try {
       await _sharedPrefrences.remove(key);
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 
   static Future<void> deleteAll() async {
     try {
       await _sharedPrefrences.clear();
-    } catch (_) {}
+    } on Object catch (_) {}
   }
 }
 

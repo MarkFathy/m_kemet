@@ -1,24 +1,20 @@
 import 'package:dartz/dartz.dart';
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 
-class VerifyOtpParams extends Equatable {
-  final String email;
-  final String code;
-  final UserType? expectedUserType;
+part 'verify_otp_usecase.freezed.dart';
 
-  const VerifyOtpParams({
-    required this.email,
-    required this.code,
-    this.expectedUserType,
-  });
-
-  @override
-  List<Object?> get props => [email, code, expectedUserType];
+@freezed
+abstract class VerifyOtpParams with _$VerifyOtpParams {
+  const factory VerifyOtpParams({
+    required String email,
+    required String code,
+    UserType? expectedUserType,
+  }) = _VerifyOtpParams;
 }
 
 class VerifyOtpUseCase implements BaseUseCase<AuthEntity, VerifyOtpParams> {
@@ -27,11 +23,10 @@ class VerifyOtpUseCase implements BaseUseCase<AuthEntity, VerifyOtpParams> {
   VerifyOtpUseCase(this.repository);
 
   @override
-  Future<Either<Failure, AuthEntity>> call(VerifyOtpParams params) {
-    return repository.verifyOtp(
-      email: params.email,
-      code: params.code,
-      expectedUserType: params.expectedUserType,
-    );
-  }
+  Future<Either<Failure, AuthEntity>> call(VerifyOtpParams params) =>
+      repository.verifyOtp(
+        email: params.email,
+        code: params.code,
+        expectedUserType: params.expectedUserType,
+      );
 }

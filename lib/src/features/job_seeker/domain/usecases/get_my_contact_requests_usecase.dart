@@ -8,7 +8,6 @@ class GetMyContactRequestsUseCase {
 
   GetMyContactRequestsUseCase(this.repository);
 
-  Future<Either<Failure, List<ContactRequestModel>>> call() async {
-    return await repository.getMyContactRequests();
-  }
+  Future<Either<Failure, List<ContactRequestModel>>> call() async =>
+      repository.getMyContactRequests();
 }

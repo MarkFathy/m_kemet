@@ -7,7 +7,5 @@ class MarkNotificationAsReadUseCase {
 
   MarkNotificationAsReadUseCase(this.repository);
 
-  Future<Either<Failure, void>> call(String id) {
-    return repository.markAsRead(id);
-  }
+  Future<Either<Failure, void>> call(String id) => repository.markAsRead(id);
 }

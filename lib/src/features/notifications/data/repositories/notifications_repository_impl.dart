@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
+import 'package:m_kemet/src/core/network/api_call_helper.dart';
 import 'package:m_kemet/src/features/notifications/data/datasources/notifications_remote_data_source.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 import 'package:m_kemet/src/features/notifications/domain/repositories/notifications_repository.dart';
@@ -12,144 +12,51 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   NotificationsRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<NotificationEntity>>> getNotifications() async {
-    try {
-      final list = await remoteDataSource.getNotifications();
-      return Right(list);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل جلب الإشعارات',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, List<NotificationEntity>>> getNotifications({
+    CancelToken? cancelToken,
+  }) => safeApiCall(
+    () => remoteDataSource.getNotifications(cancelToken: cancelToken),
+    fallbackMessage: 'فشل جلب الإشعارات',
+  );
 
   @override
-  Future<Either<Failure, void>> markAsRead(String notificationId) async {
-    try {
-      await remoteDataSource.markAsRead(notificationId);
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل تحديد الإشعار كمقروء',
-            null,
-          ),
-        ),
+  Future<Either<Failure, void>> markAsRead(String notificationId) =>
+      safeApiCall(
+        () => remoteDataSource.markAsRead(notificationId),
+        fallbackMessage: 'فشل تحديد الإشعار كمقروء',
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
 
   @override
-  Future<Either<Failure, void>> markAllAsRead() async {
-    try {
-      await remoteDataSource.markAllAsRead();
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل تحديد جميع الإشعارات كمقروءة',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, void>> markAllAsRead() => safeApiCall(
+    remoteDataSource.markAllAsRead,
+    fallbackMessage: 'فشل تحديد جميع الإشعارات كمقروءة',
+  );
 
   @override
-  Future<Either<Failure, void>> deleteNotification(String notificationId) async {
-    try {
-      await remoteDataSource.deleteNotification(notificationId);
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل حذف الإشعار',
-            null,
-          ),
-        ),
+  Future<Either<Failure, void>> deleteNotification(String notificationId) =>
+      safeApiCall(
+        () => remoteDataSource.deleteNotification(notificationId),
+        fallbackMessage: 'فشل حذف الإشعار',
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
 
   @override
-  Future<Either<Failure, void>> deleteAllNotifications() async {
-    try {
-      await remoteDataSource.deleteAllNotifications();
-      return const Right(null);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل حذف جميع الإشعارات',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, void>> deleteAllNotifications() => safeApiCall(
+    remoteDataSource.deleteAllNotifications,
+    fallbackMessage: 'فشل حذف جميع الإشعارات',
+  );
 
   @override
-  Future<Either<Failure, bool>> getNotificationStatus() async {
-    try {
-      final status = await remoteDataSource.getNotificationStatus();
-      return Right(status);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل جلب حالة الإشعارات',
-            null,
-          ),
-        ),
-      );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
+  Future<Either<Failure, bool>> getNotificationStatus() => safeApiCall(
+    remoteDataSource.getNotificationStatus,
+    fallbackMessage: 'فشل جلب حالة الإشعارات',
+  );
 
   @override
-  Future<Either<Failure, bool>> setNotificationStatus(bool enable) async {
-    try {
-      final status = enable
-          ? await remoteDataSource.turnOnNotifications()
-          : await remoteDataSource.turnOffNotifications();
-      return Right(status);
-    } on DioException catch (e) {
-      return Left(
-        ServerFailure(
-          ServerException(
-            e.response?.statusCode ?? 500,
-            e.response?.data?['message']?.toString() ?? e.message ?? 'فشل تغيير حالة الإشعارات',
-            null,
-          ),
-        ),
+  Future<Either<Failure, bool>> setNotificationStatus(bool enable) =>
+      safeApiCall(
+        () => enable
+            ? remoteDataSource.turnOnNotifications()
+            : remoteDataSource.turnOffNotifications(),
+        fallbackMessage: 'فشل تغيير حالة الإشعارات',
       );
-    } catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
-    }
-  }
 }

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:async';
+
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
@@ -8,24 +8,24 @@ import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
+import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationDetailBottomSheet extends StatelessWidget {
   final NotificationEntity notification;
 
-  const NotificationDetailBottomSheet({
-    super.key,
-    required this.notification,
-  });
+  const NotificationDetailBottomSheet({super.key, required this.notification});
 
-  static Future<void> show(BuildContext context, NotificationEntity notification) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => NotificationDetailBottomSheet(notification: notification),
-    );
-  }
+  static Future<void> show(
+    BuildContext context,
+    NotificationEntity notification,
+  ) => showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => NotificationDetailBottomSheet(notification: notification),
+  );
 
   IconData _getIcon() {
     switch (notification.type) {
@@ -74,17 +74,18 @@ class NotificationDetailBottomSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppPadding.pW16,
-        vertical: AppPadding.pH16,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      child: SafeArea(
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: AppPadding.pW16,
+      vertical: AppPadding.pH16,
+    ),
+    decoration: const BoxDecoration(
+      color: AppColors.whiteColor,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,11 +93,11 @@ class NotificationDetailBottomSheet extends StatelessWidget {
             // Handle Bar
             Center(
               child: Container(
-                width: 44.w,
-                height: 4.h,
+                width: 44,
+                height: 4,
                 decoration: BoxDecoration(
                   color: AppColors.lightGrey,
-                  borderRadius: BorderRadius.circular(2.r),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
@@ -108,35 +109,31 @@ class NotificationDetailBottomSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: EdgeInsets.all(12.r),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: _getIconBgColor(),
-                    borderRadius: BorderRadius.circular(16.r),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(
-                    _getIcon(),
-                    color: _getIconColor(),
-                    size: 26.sp,
-                  ),
+                  child: Icon(_getIcon(), color: _getIconColor(), size: 22),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: notification.isRead
                         ? AppColors.chipBg
                         : AppColors.softBlueBg,
-                    borderRadius: BorderRadius.circular(20.r),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!notification.isRead) ...[
                         Container(
-                          width: 6.w,
-                          height: 6.h,
+                          width: 6,
+                          height: 6,
                           decoration: const BoxDecoration(
                             color: AppColors.steelBlue,
                             shape: BoxShape.circle,
@@ -148,9 +145,7 @@ class NotificationDetailBottomSheet extends StatelessWidget {
                         notification.isRead
                             ? S.of(context).notificationStatusRead
                             : S.of(context).notificationStatusNew,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w600,
+                        style: getTextStyle().w600.s12.copyWith(
                           color: notification.isRead
                               ? AppColors.greyColor
                               : AppColors.darkNavy,
@@ -165,10 +160,7 @@ class NotificationDetailBottomSheet extends StatelessWidget {
             14.szH,
 
             // Title
-            Text(
-              notification.title,
-              style: getTextStyle().darkNavy.w700.s18,
-            ),
+            Text(notification.title, style: getTextStyle().darkNavy.w700.s18),
 
             8.szH,
 
@@ -176,15 +168,18 @@ class NotificationDetailBottomSheet extends StatelessWidget {
             if (notification.timeAgo != null)
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.access_time_rounded,
-                    size: 14.sp,
+                    size: 14,
                     color: AppColors.greyColor,
                   ),
                   6.szW,
-                  Text(
-                    notification.timeAgo!,
-                    style: getTextStyle().greyColor.w400.s12,
+                  Flexible(
+                    child: Text(
+                      notification.timeAgo!,
+                      overflow: TextOverflow.ellipsis,
+                      style: getTextStyle().greyColor.w400.s12,
+                    ),
                   ),
                 ],
               ),
@@ -194,17 +189,15 @@ class NotificationDetailBottomSheet extends StatelessWidget {
             // Body Card
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(14.w),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.pageBg,
-                borderRadius: BorderRadius.circular(14.r),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppColors.borderGrey),
               ),
               child: Text(
                 notification.body,
-                style: getTextStyle().darkNavy.w400.s14.copyWith(
-                      height: 1.6,
-                    ),
+                style: getTextStyle().darkNavy.w400.s14.copyWith(height: 1.6),
               ),
             ),
 
@@ -215,41 +208,28 @@ class NotificationDetailBottomSheet extends StatelessWidget {
               children: [
                 if (notification.actionRoute != null) ...[
                   Expanded(
-                    child: SizedBox(
-                      height: 46.h,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          if (notification.actionRoute == 'contact_requests') {
-                            Go.toNamed(NamedRoutes.myContactRequests);
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.darkNavy,
-                          foregroundColor: AppColors.whiteColor,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Text(
-                          S.of(context).notificationGoToDetails,
-                          style: getTextStyle().whiteColor.w600.s14,
-                        ),
-                      ),
+                    child: CustomButton(
+                      text: S.of(context).notificationGoToDetails,
+                      height: 46,
+                      onPressed: () {
+                        Navigator.pop(context);
+                        if (notification.actionRoute == 'contact_requests') {
+                          unawaited(Go.toNamed(NamedRoutes.myContactRequests));
+                        }
+                      },
                     ),
                   ),
                   12.szW,
                 ],
                 Expanded(
-                  child: SizedBox(
-                    height: 46.h,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 46),
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.borderGrey),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                       child: Text(
@@ -266,6 +246,6 @@ class NotificationDetailBottomSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

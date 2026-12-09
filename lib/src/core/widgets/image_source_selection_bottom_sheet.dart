@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ImageSourceSelectionBottomSheet extends StatelessWidget {
   final ValueChanged<ImageSource> onSourceSelected;
@@ -33,37 +32,38 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
     String? galleryLabel,
     IconData? cameraIcon,
     IconData? galleryIcon,
-  }) =>
-      showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
-        builder: (_) => ImageSourceSelectionBottomSheet(
-          onSourceSelected: onSourceSelected,
-          title: title,
-          cameraLabel: cameraLabel,
-          galleryLabel: galleryLabel,
-          cameraIcon: cameraIcon,
-          galleryIcon: galleryIcon,
-        ),
-      );
+  }) => showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.white,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (_) => ImageSourceSelectionBottomSheet(
+      onSourceSelected: onSourceSelected,
+      title: title,
+      cameraLabel: cameraLabel,
+      galleryLabel: galleryLabel,
+      cameraIcon: cameraIcon,
+      galleryIcon: galleryIcon,
+    ),
+  );
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(20.w),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // ── Drag Handle Pill ─────────────────────────────────────
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 40,
+            height: 4,
             decoration: BoxDecoration(
               color: const Color(0xFFCBD5E1),
-              borderRadius: BorderRadius.circular(2.r),
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
           16.szH,
@@ -71,6 +71,7 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
           // ── Title ────────────────────────────────────────────────
           Text(
             title ?? S.of(context).chooseImageSourceTitle,
+            textAlign: TextAlign.center,
             style: getTextStyle().darkNavy.w700.s18,
           ),
           20.szH,
@@ -85,30 +86,33 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
                     Navigator.pop(context);
                     onSourceSelected(ImageSource.camera);
                   },
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 18.h),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(14.r),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: const Color(0xFFE2E8F0),
-                        width: 1.5.w,
+                        width: 1.5,
                       ),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 52.r,
-                          height: 52.r,
+                          width: 52,
+                          height: 52,
                           decoration: const BoxDecoration(
                             color: Color(0xFFD0E8FF),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             cameraIcon ?? Icons.camera_alt_rounded,
-                            size: 26.sp,
+                            size: 26,
                             color: AppColors.darkNavy,
                           ),
                         ),
@@ -132,30 +136,33 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
                     Navigator.pop(context);
                     onSourceSelected(ImageSource.gallery);
                   },
-                  borderRadius: BorderRadius.circular(14.r),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 18.h),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 18,
+                      horizontal: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(14.r),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: const Color(0xFFE2E8F0),
-                        width: 1.5.w,
+                        width: 1.5,
                       ),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 52.r,
-                          height: 52.r,
+                          width: 52,
+                          height: 52,
                           decoration: const BoxDecoration(
                             color: Color(0xFFE0E7FF),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             galleryIcon ?? Icons.photo_library_rounded,
-                            size: 26.sp,
+                            size: 26,
                             color: AppColors.steelBlue,
                           ),
                         ),
@@ -175,6 +182,6 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
           20.szH,
         ],
       ),
-    );
-  }
+    ),
+  );
 }

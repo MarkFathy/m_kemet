@@ -1,18 +1,13 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CountryEntity extends Equatable {
-  final int id;
-  final String name;
-  final String? code;
-  final String? flag;
+part 'country_entity.freezed.dart';
 
-  const CountryEntity({
-    required this.id,
-    required this.name,
-    this.code,
-    this.flag,
-  });
-
-  @override
-  List<Object?> get props => [id, name, code, flag];
+@freezed
+abstract class CountryEntity with _$CountryEntity {
+  const factory CountryEntity({
+    required int id,
+    required String name,
+    String? code,
+    String? flag,
+  }) = _CountryEntity;
 }

@@ -34,22 +34,34 @@ class CandidateProfileUpdateRequest {
   });
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = {};
+    final data = <String, dynamic>{};
     if (name != null && name!.isNotEmpty) data['name'] = name;
-    if (birthDate != null && birthDate!.isNotEmpty) data['birth_date'] = birthDate;
+    if (birthDate != null && birthDate!.isNotEmpty) {
+      data['birth_date'] = birthDate;
+    }
     if (genderId != null) data['gender_id'] = genderId;
     if (currentCountryId != null) data['current_country_id'] = currentCountryId;
     if (qualificationId != null) data['qualification_id'] = qualificationId;
-    if (qualification != null && qualification!.isNotEmpty) data['qualification'] = qualification;
-    if (subSpecialization != null && subSpecialization!.isNotEmpty) data['sub_specialization'] = subSpecialization;
+    if (qualification != null && qualification!.isNotEmpty) {
+      data['qualification'] = qualification;
+    }
+    if (subSpecialization != null && subSpecialization!.isNotEmpty) {
+      data['sub_specialization'] = subSpecialization;
+    }
     if (experienceYears != null) data['experience_years'] = experienceYears;
-    if (experienceLevelId != null) data['experience_level_id'] = experienceLevelId;
+    if (experienceLevelId != null) {
+      data['experience_level_id'] = experienceLevelId;
+    }
     if (expectedSalary != null) data['expected_salary'] = expectedSalary;
-    if (languages != null && languages!.isNotEmpty) data['languages'] = languages;
+    if (languages != null && languages!.isNotEmpty) {
+      data['languages'] = languages;
+    }
     if (skills != null && skills!.isNotEmpty) data['skills'] = skills;
     if (summary != null && summary!.isNotEmpty) data['summary'] = summary;
     if (professionId != null) data['profession_id'] = professionId;
-    if (targetCountryIds != null && targetCountryIds!.isNotEmpty) data['target_country_ids'] = targetCountryIds;
+    if (targetCountryIds != null && targetCountryIds!.isNotEmpty) {
+      data['target_country_ids'] = targetCountryIds;
+    }
     return data;
   }
 }

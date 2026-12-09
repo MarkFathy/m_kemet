@@ -1,15 +1,19 @@
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
+
 class DocumentFilterHelper {
   DocumentFilterHelper._();
 
   static Future<String> processCamScannerImage(String inputPath) async {
     try {
       return await compute(_processCamScannerImageInternal, inputPath);
-    } catch (_) {
-      return _processCamScannerImageInternal(inputPath);
+    } on Object catch (_) {
+      // Never run the per-pixel pipeline on the UI isolate; keep the original
+      // image instead of freezing the app.
+      return inputPath;
     }
   }
 
@@ -24,7 +28,7 @@ class DocumentFilterHelper {
 
       // 1. Downscale if very large for fast processing
       const maxDim = 1800;
-      img.Image src = decoded;
+      var src = decoded;
       if (src.width > maxDim || src.height > maxDim) {
         src = src.width > src.height
             ? img.copyResize(src, width: maxDim)
@@ -41,8 +45,8 @@ class DocumentFilterHelper {
 
       // Compute grayscale luminance on small grid
       final smallLums = Float32List(smallW * smallH);
-      for (int y = 0; y < smallH; y++) {
-        for (int x = 0; x < smallW; x++) {
+      for (var y = 0; y < smallH; y++) {
+        for (var x = 0; x < smallW; x++) {
           final p = small.getPixel(x, y);
           smallLums[y * smallW + x] = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
         }
@@ -50,12 +54,12 @@ class DocumentFilterHelper {
 
       // 3. Dilation (5x5 max filter) on small grid to remove dark text
       final dilated = Float32List(smallW * smallH);
-      for (int y = 0; y < smallH; y++) {
-        for (int x = 0; x < smallW; x++) {
-          double maxVal = 0.0;
-          for (int dy = -2; dy <= 2; dy++) {
+      for (var y = 0; y < smallH; y++) {
+        for (var x = 0; x < smallW; x++) {
+          var maxVal = 0.0;
+          for (var dy = -2; dy <= 2; dy++) {
             final ny = (y + dy).clamp(0, smallH - 1);
-            for (int dx = -2; dx <= 2; dx++) {
+            for (var dx = -2; dx <= 2; dx++) {
               final nx = (x + dx).clamp(0, smallW - 1);
               final v = smallLums[ny * smallW + nx];
               if (v > maxVal) maxVal = v;
@@ -67,14 +71,14 @@ class DocumentFilterHelper {
 
       // 4. Box blur (5x5) on small grid to get smooth background illumination
       final bgSmall = Float32List(smallW * smallH);
-      for (int y = 0; y < smallH; y++) {
-        for (int x = 0; x < smallW; x++) {
-          double sum = 0.0;
-          int count = 0;
-          for (int dy = -2; dy <= 2; dy++) {
+      for (var y = 0; y < smallH; y++) {
+        for (var x = 0; x < smallW; x++) {
+          var sum = 0.0;
+          var count = 0;
+          for (var dy = -2; dy <= 2; dy++) {
             final ny = y + dy;
             if (ny < 0 || ny >= smallH) continue;
-            for (int dx = -2; dx <= 2; dx++) {
+            for (var dx = -2; dx <= 2; dx++) {
               final nx = x + dx;
               if (nx < 0 || nx >= smallW) continue;
               sum += dilated[ny * smallW + nx];
@@ -108,10 +112,10 @@ class DocumentFilterHelper {
 
       // 5. Sample histogram to find p_low (1st percentile) and p_high (88th percentile)
       final hist = Int32List(256);
-      int sampledCount = 0;
-      for (int y = 0; y < height; y += 2) {
+      var sampledCount = 0;
+      for (var y = 0; y < height; y += 2) {
         final fy = y / (height - 1);
-        for (int x = 0; x < width; x += 2) {
+        for (var x = 0; x < width; x += 2) {
           final fx = x / (width - 1);
           final p = src.getPixel(x, y);
           final Y = 0.299 * p.r + 0.587 * p.g + 0.114 * p.b;
@@ -125,12 +129,12 @@ class DocumentFilterHelper {
       final targetLow = (sampledCount * 0.01).round();
       final targetHigh = (sampledCount * 0.88).round();
 
-      int cum = 0;
-      double pLow = 10.0;
-      double pHigh = 220.0;
-      bool foundLow = false;
+      var cum = 0;
+      var pLow = 10.0;
+      var pHigh = 220.0;
+      var foundLow = false;
 
-      for (int i = 0; i < 256; i++) {
+      for (var i = 0; i < 256; i++) {
         cum += hist[i];
         if (!foundLow && cum >= targetLow) {
           pLow = i.toDouble();
@@ -146,9 +150,9 @@ class DocumentFilterHelper {
 
       // 6. Apply illumination division & contrast stretch with full color preservation
       final out = img.Image(width: width, height: height);
-      for (int y = 0; y < height; y++) {
+      for (var y = 0; y < height; y++) {
         final fy = y / (height - 1);
-        for (int x = 0; x < width; x++) {
+        for (var x = 0; x < width; x++) {
           final fx = x / (width - 1);
           final p = src.getPixel(x, y);
           final r = p.r.toDouble();
@@ -171,10 +175,13 @@ class DocumentFilterHelper {
       }
 
       final encoded = img.encodeJpg(out, quality: 92);
-      final outPath = inputPath.replaceAll(RegExp(r'\.[^.]+$'), '_enhanced.jpg');
+      final outPath = inputPath.replaceAll(
+        RegExp(r'\.[^.]+$'),
+        '_enhanced.jpg',
+      );
       File(outPath).writeAsBytesSync(encoded);
       return outPath;
-    } catch (_) {
+    } on Object catch (_) {
       return inputPath;
     }
   }

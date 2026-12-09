@@ -2,27 +2,25 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:m_kemet/firebase_options.dart';
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/network/dio_client.dart';
 import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Top-level background message handler for FCM
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   debugPrint(
     '[NotificationService] Background message received: ${message.messageId}',
   );
@@ -37,31 +35,35 @@ class NotificationService {
   static const String notificationSettingKey = 'user_notifications_enabled';
 
   /// Notifier triggered whenever a push notification is received to allow real-time UI updates
-  static final ValueNotifier<int> notificationTriggerNotifier = ValueNotifier<int>(0);
+  static final ValueNotifier<int> notificationTriggerNotifier =
+      ValueNotifier<int>(0);
 
   bool isSplashActive = false;
   NamedRoutes? _pendingNotificationRoute;
 
-  /// Initialize Awesome Notifications & Firebase Cloud Messaging
-  Future<void> initialize() async {
+  Future<void>? _initializing;
+
+  /// Initialize Awesome Notifications & Firebase Cloud Messaging.
+  ///
+  /// Idempotent so concurrent callers (post-frame bootstrap, auth token sync)
+  /// share a single initialization.
+  Future<void> initialize() => _initializing ??= _initialize();
+
+  Future<void> _initialize() async {
     // 1. Initialize Awesome Notifications Channels
-    await AwesomeNotifications().initialize(
-      null,
-      [
-        NotificationChannel(
-          channelKey: channelKey,
-          channelName: 'General Notifications',
-          channelDescription: 'Notification channel for app updates and alerts',
-          defaultColor: const Color(0xFFF9A825),
-          ledColor: Colors.white,
-          importance: NotificationImportance.High,
-          channelShowBadge: true,
-          playSound: true,
-          enableVibration: true,
-        ),
-      ],
-      debug: kDebugMode,
-    );
+    await AwesomeNotifications().initialize(null, [
+      NotificationChannel(
+        channelKey: channelKey,
+        channelName: 'General Notifications',
+        channelDescription: 'Notification channel for app updates and alerts',
+        defaultColor: const Color(0xFFF9A825),
+        ledColor: Colors.white,
+        importance: NotificationImportance.High,
+        channelShowBadge: true,
+        playSound: true,
+        enableVibration: true,
+      ),
+    ], debug: kDebugMode);
 
     // 2. Request Local Notification Permissions
     await requestPermission();
@@ -81,12 +83,7 @@ class NotificationService {
       final messaging = FirebaseMessaging.instance;
 
       // Request notification permissions for iOS / Android 13+
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
+      final settings = await messaging.requestPermission();
       debugPrint(
         '[NotificationService] FCM AuthorizationStatus: ${settings.authorizationStatus}',
       );
@@ -104,30 +101,32 @@ class NotificationService {
       );
 
       // Foreground message listener: display using AwesomeNotifications
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      FirebaseMessaging.onMessage.listen((message) {
         debugPrint(
           '[NotificationService] Foreground message received: ${message.data}',
         );
         final notification = message.notification;
         if (notification != null) {
-          showLocalNotification(
-            title: notification.title ?? '',
-            body: notification.body ?? '',
-            payload: message.data.map(
-              (key, value) => MapEntry(key, value.toString()),
+          unawaited(
+            showLocalNotification(
+              title: notification.title ?? '',
+              body: notification.body ?? '',
+              payload: message.data.map(
+                (key, value) => MapEntry(key, value.toString()),
+              ),
             ),
           );
         }
         try {
-          if (sl.isRegistered<NotificationsCubit>()) {
-            sl<NotificationsCubit>().loadNotifications();
+          if (sl.isRegistered<NotificationsBloc>()) {
+            unawaited(sl<NotificationsBloc>().loadNotifications());
           }
-        } catch (_) {}
+        } on Object catch (_) {}
         notificationTriggerNotifier.value++;
       });
 
       // Handle message when app opened from background state
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      FirebaseMessaging.onMessageOpenedApp.listen((message) {
         debugPrint(
           '[NotificationService] App opened from background via message: ${message.data}',
         );
@@ -143,23 +142,21 @@ class NotificationService {
         _handleNotificationClick(initialMessage.data);
       }
 
-      // Listen for token refresh
-      messaging.onTokenRefresh.listen((newToken) {
-        debugPrint('[NotificationService] FCM Token refreshed: $newToken');
+      // Listen for FCM registration / token updates
+      messaging.onRegistered.listen((newToken) {
+        _cachedFcmToken = newToken;
+        debugPrint('[NotificationService] FCM Token registered: $newToken');
         unawaited(syncFcmToken(newToken));
       });
 
-      // Fetch initial device token
-      final token = await getDeviceToken();
-      debugPrint('[NotificationService] Current FCM Token: $token');
-      if (token != null && token.isNotEmpty) {
-        unawaited(syncFcmToken(token));
-      }
-    } catch (e) {
+      // Register with FCM so onRegistered fires with the current token
+      await messaging.register();
+    } on Object catch (e) {
       debugPrint('[NotificationService] FCM init error: $e');
     }
   }
 
+  String? _cachedFcmToken;
   String? _cachedDeviceId;
 
   /// Retrieve or generate a persistent unique Device ID that NEVER changes across restarts.
@@ -176,7 +173,7 @@ class NotificationService {
         _cachedDeviceId = cachedPref;
         return _cachedDeviceId!;
       }
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // 3. Persistent SecureStorage fallback
     try {
@@ -186,7 +183,7 @@ class NotificationService {
         await CacheStorage.write('device_unique_id', cachedSecure);
         return _cachedDeviceId!;
       }
-    } catch (_) {}
+    } on Object catch (_) {}
 
     // 4. Resolve hardware ID from platform
     String? hardwareId;
@@ -194,10 +191,13 @@ class NotificationService {
       final deviceInfo = DeviceInfoPlugin();
       if (kIsWeb) {
         final webInfo = await deviceInfo.webBrowserInfo;
-        hardwareId = 'web_${webInfo.vendor}_${webInfo.userAgent.hashCode.abs()}';
+        hardwareId =
+            'web_${webInfo.vendor}_${webInfo.userAgent.hashCode.abs()}';
       } else if (defaultTargetPlatform == TargetPlatform.android) {
         final androidInfo = await deviceInfo.androidInfo;
-        hardwareId = androidInfo.id.isNotEmpty ? 'android_${androidInfo.id}' : null;
+        hardwareId = androidInfo.id.isNotEmpty
+            ? 'android_${androidInfo.id}'
+            : null;
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosInfo = await deviceInfo.iosInfo;
         hardwareId = iosInfo.identifierForVendor != null
@@ -205,9 +205,9 @@ class NotificationService {
             : null;
       } else if (defaultTargetPlatform == TargetPlatform.windows) {
         final winInfo = await deviceInfo.windowsInfo;
-        hardwareId = 'win_${winInfo.deviceId.replaceAll(RegExp(r'[{}]'), '')}';
+        hardwareId = 'win_${winInfo.deviceId.replaceAll(RegExp('[{}]'), '')}';
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[NotificationService] Error reading hardware info: $e');
     }
 
@@ -222,11 +222,13 @@ class NotificationService {
     try {
       await CacheStorage.write('device_unique_id', resolvedId);
       await SecureStorage.write('device_unique_id', resolvedId);
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[NotificationService] Warning saving device ID: $e');
     }
 
-    debugPrint('[NotificationService] Persistent Device ID initialized: $resolvedId');
+    debugPrint(
+      '[NotificationService] Persistent Device ID initialized: $resolvedId',
+    );
     return resolvedId;
   }
 
@@ -237,18 +239,15 @@ class NotificationService {
       debugPrint(
         '[NotificationService] Sending FCM token to guest endpoint: ${ApiEndpoints.fcmToken} (deviceId: $resolvedDeviceId)',
       );
-      final response = await sl<DioClient>().dio.post(
+      final response = await sl<DioClient>().dio.post<dynamic>(
         ApiEndpoints.fcmToken,
-        data: {
-          'token': token,
-          'device_id': resolvedDeviceId,
-        },
+        data: {'token': token, 'device_id': resolvedDeviceId},
       );
       debugPrint(
         '[NotificationService] Guest FCM token stored successfully: ${response.statusCode} - ${response.data}',
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[NotificationService] Error sending guest FCM token: $e');
       return false;
     }
@@ -261,18 +260,15 @@ class NotificationService {
       debugPrint(
         '[NotificationService] Sending FCM token to user endpoint: ${ApiEndpoints.fcmTokenUser} (deviceId: $resolvedDeviceId)',
       );
-      final response = await sl<DioClient>().dio.post(
+      final response = await sl<DioClient>().dio.post<dynamic>(
         ApiEndpoints.fcmTokenUser,
-        data: {
-          'token': token,
-          'device_id': resolvedDeviceId,
-        },
+        data: {'token': token, 'device_id': resolvedDeviceId},
       );
       debugPrint(
         '[NotificationService] User FCM token stored successfully: ${response.statusCode} - ${response.data}',
       );
       return response.statusCode == 200 || response.statusCode == 201;
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[NotificationService] Error sending user FCM token: $e');
       return false;
     }
@@ -284,7 +280,9 @@ class NotificationService {
     try {
       final fcmToken = token ?? await getDeviceToken();
       if (fcmToken == null || fcmToken.trim().isEmpty) {
-        debugPrint('[NotificationService] FCM token is null or empty, skipping sync.');
+        debugPrint(
+          '[NotificationService] FCM token is null or empty, skipping sync.',
+        );
         return false;
       }
 
@@ -302,7 +300,7 @@ class NotificationService {
       } else {
         return await sendGuestFcmToken(fcmToken, deviceId: deviceId);
       }
-    } catch (e) {
+    } on Object catch (e) {
       debugPrint('[NotificationService] Error in syncFcmToken: $e');
       return false;
     }
@@ -310,9 +308,22 @@ class NotificationService {
 
   /// Get the current FCM Device Token
   Future<String?> getDeviceToken() async {
+    if (_cachedFcmToken != null && _cachedFcmToken!.isNotEmpty) {
+      return _cachedFcmToken;
+    }
     try {
-      return await FirebaseMessaging.instance.getToken();
-    } catch (e) {
+      await initialize();
+      final messaging = FirebaseMessaging.instance;
+      final tokenFuture = messaging.onRegistered.first
+          .then<String?>((token) => token)
+          .timeout(const Duration(seconds: 10), onTimeout: () => null);
+      await messaging.register();
+      final token = await tokenFuture;
+      if (token != null && token.isNotEmpty) {
+        _cachedFcmToken = token;
+      }
+      return token;
+    } on Object catch (e) {
       debugPrint('[NotificationService] Error getting FCM token: $e');
       return null;
     }
@@ -322,8 +333,7 @@ class NotificationService {
   Future<bool> requestPermission() async {
     final isAllowed = await AwesomeNotifications().isNotificationAllowed();
     if (!isAllowed) {
-      return await AwesomeNotifications()
-          .requestPermissionToSendNotifications();
+      return AwesomeNotifications().requestPermissionToSendNotifications();
     }
     return isAllowed;
   }
@@ -396,6 +406,17 @@ class NotificationService {
     if (navState != null) {
       _pendingNotificationRoute = null;
       unawaited(Go.toNamed(route));
+      return;
     }
+
+    // Cold start: the navigator may not exist yet. Retry after the next frame
+    // instead of dropping the pending route.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final pending = _pendingNotificationRoute;
+      if (pending == null || isSplashActive) return;
+      if (Go.navigatorKey.currentState == null) return;
+      _pendingNotificationRoute = null;
+      unawaited(Go.toNamed(pending));
+    });
   }
 }

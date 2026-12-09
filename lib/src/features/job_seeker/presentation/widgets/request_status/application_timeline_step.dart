@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ApplicationTimelineStep extends StatelessWidget {
   final String stepNum;
@@ -23,28 +22,29 @@ class ApplicationTimelineStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color circleBg = isCompleted
+    final circleBg = isCompleted
         ? AppColors.successGreen
         : isActive
-            ? AppColors.warningAmber
-            : AppColors.borderGrey;
+        ? AppColors.warningAmber
+        : AppColors.borderGrey;
 
     final Widget innerWidget = isCompleted
-        ? Icon(Icons.check_rounded, color: AppColors.whiteColor, size: 14.sp)
+        ? const Icon(Icons.check_rounded, color: AppColors.whiteColor, size: 14)
         : Text(
             stepNum,
-            style: TextStyle(color: AppColors.whiteColor, fontWeight: FontWeight.bold, fontSize: 12.sp),
+            style: const TextStyle(
+              color: AppColors.whiteColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
           );
 
     return Row(
       children: [
         Container(
-          width: 26.w,
-          height: 26.w,
-          decoration: BoxDecoration(
-            color: circleBg,
-            shape: BoxShape.circle,
-          ),
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(color: circleBg, shape: BoxShape.circle),
           child: Center(child: innerWidget),
         ),
         12.szW,
@@ -57,14 +57,11 @@ class ApplicationTimelineStep extends StatelessWidget {
                 style: isActive
                     ? getTextStyle().darkNavy.w700.s14
                     : isCompleted
-                        ? getTextStyle().darkNavy.w600.s14
-                        : getTextStyle().greyColor.w500.s14,
+                    ? getTextStyle().darkNavy.w600.s14
+                    : getTextStyle().greyColor.w500.s14,
               ),
               2.szH,
-              Text(
-                subtitle,
-                style: getTextStyle().greyColor.w400.s12,
-              ),
+              Text(subtitle, style: getTextStyle().greyColor.w400.s12),
             ],
           ),
         ),
@@ -76,21 +73,16 @@ class ApplicationTimelineStep extends StatelessWidget {
 class ApplicationTimelineDivider extends StatelessWidget {
   final bool isCompleted;
 
-  const ApplicationTimelineDivider({
-    super.key,
-    required this.isCompleted,
-  });
+  const ApplicationTimelineDivider({super.key, required this.isCompleted});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(left: 12.w, right: 12.w, top: 4.h, bottom: 4.h),
-      alignment: Alignment.centerRight,
-      height: 20.h,
-      child: VerticalDivider(
-        thickness: 2.w,
-        color: isCompleted ? AppColors.successGreen : AppColors.borderGrey,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    alignment: AlignmentDirectional.centerStart,
+    height: 20,
+    child: VerticalDivider(
+      thickness: 2,
+      color: isCompleted ? AppColors.successGreen : AppColors.borderGrey,
+    ),
+  );
 }

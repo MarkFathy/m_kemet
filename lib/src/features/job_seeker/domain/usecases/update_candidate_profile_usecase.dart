@@ -11,7 +11,5 @@ class UpdateCandidateProfileUseCase {
 
   Future<Either<Failure, CandidateProfileDetailEntity>> call(
     CandidateProfileUpdateRequest request,
-  ) {
-    return repository.updateCandidateProfile(request);
-  }
+  ) => repository.updateCandidateProfile(request);
 }

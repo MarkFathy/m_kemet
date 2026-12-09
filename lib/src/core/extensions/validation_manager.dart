@@ -1,6 +1,6 @@
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension FormFieldExtension on Widget {
   FormField<T> toFormField<T>({
@@ -11,18 +11,18 @@ extension FormFieldExtension on Widget {
     String? Function(T?)? validator,
     AutovalidateMode autovalidateMode = AutovalidateMode.disabled,
   }) => FormField<T>(
-      key: key,
-      initialValue: initialValue,
-      validator: validator,
-      autovalidateMode: autovalidateMode,
-      builder: (validateState) => DecoratedBox(
-          decoration: validateState.hasError
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppCircular.r16),
-                  border: Border.all(color: AppColors.skyBlue),
-                )
-              : const BoxDecoration(),
-          child: this,
-        ),
-    );
+    key: key,
+    initialValue: initialValue,
+    validator: validator,
+    autovalidateMode: autovalidateMode,
+    builder: (validateState) => DecoratedBox(
+      decoration: validateState.hasError
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(AppCircular.r16),
+              border: Border.all(color: AppColors.skyBlue),
+            )
+          : const BoxDecoration(),
+      child: this,
+    ),
+  );
 }

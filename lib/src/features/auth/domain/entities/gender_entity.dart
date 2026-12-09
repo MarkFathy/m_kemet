@@ -1,11 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class GenderEntity extends Equatable {
-  final int id;
-  final String name;
+part 'gender_entity.freezed.dart';
 
-  const GenderEntity({required this.id, required this.name});
-
-  @override
-  List<Object?> get props => [id, name];
+@freezed
+abstract class GenderEntity with _$GenderEntity {
+  const factory GenderEntity({required int id, required String name}) =
+      _GenderEntity;
 }

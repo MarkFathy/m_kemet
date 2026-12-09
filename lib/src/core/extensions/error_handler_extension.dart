@@ -1,6 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
-import 'package:dartz/dartz.dart';
 
 extension ErrorHandler<T extends Object> on Future<T> {
   Future<Either<Failure, T>> handleCallbackWithFailure() async {

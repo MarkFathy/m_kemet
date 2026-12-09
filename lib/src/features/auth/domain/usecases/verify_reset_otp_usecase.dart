@@ -10,10 +10,6 @@ class VerifyResetOtpUseCase implements BaseUseCase<String, VerifyOtpParams> {
   VerifyResetOtpUseCase(this.repository);
 
   @override
-  Future<Either<Failure, String>> call(VerifyOtpParams params) {
-    return repository.verifyResetOtp(
-      email: params.email,
-      code: params.code,
-    );
-  }
+  Future<Either<Failure, String>> call(VerifyOtpParams params) =>
+      repository.verifyResetOtp(email: params.email, code: params.code);
 }

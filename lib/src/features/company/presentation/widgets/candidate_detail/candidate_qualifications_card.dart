@@ -1,51 +1,44 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CandidateQualificationsCard extends StatelessWidget {
   final CandidateEntity candidate;
 
-  const CandidateQualificationsCard({
-    super.key,
-    required this.candidate,
-  });
+  const CandidateQualificationsCard({super.key, required this.candidate});
 
-  Widget _buildDetailRow(String title, String value, {bool isLast = false}) {
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 10.h),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 130.w),
-                child: Text(
-                  title,
-                  style: getTextStyle().greyColor.w500.s14,
+  Widget _buildDetailRow(String title, String value, {bool isLast = false}) =>
+      Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Flexible(
+                  flex: 2,
+                  child: Text(title, style: getTextStyle().greyColor.w400.s13),
                 ),
-              ),
-              12.szW,
-              Expanded(
-                child: Text(
-                  value,
-                  textAlign: TextAlign.end,
-                  style: getTextStyle().darkNavy.w700.s14,
+                12.szW,
+                Expanded(
+                  flex: 3,
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: getTextStyle().darkNavy.w600.s13,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (!isLast) Divider(height: 1.h, color: AppColors.dividerGrey),
-      ],
-    );
-  }
+          if (!isLast) const Divider(height: 1, color: AppColors.dividerGrey),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +58,8 @@ class CandidateQualificationsCard extends StatelessWidget {
           candidate.passportStatusLabel.isNotEmpty
               ? candidate.passportStatusLabel
               : (candidate.isValidPassport
-                  ? S.of(context).validPassport
-                  : S.of(context).invalidPassport),
+                    ? S.of(context).validPassport
+                    : S.of(context).invalidPassport),
         ),
       if (candidate.gender.isNotEmpty)
         MapEntry(
@@ -74,11 +67,14 @@ class CandidateQualificationsCard extends StatelessWidget {
           (candidate.gender == 'ذكر' || candidate.gender == 'male')
               ? S.of(context).male
               : ((candidate.gender == 'أنثى' || candidate.gender == 'female')
-                  ? S.of(context).female
-                  : candidate.gender),
+                    ? S.of(context).female
+                    : candidate.gender),
         ),
       if (candidate.age > 0)
-        MapEntry(S.of(context).ageLabel, '${candidate.age} ${S.of(context).yearsOld}'),
+        MapEntry(
+          S.of(context).ageLabel,
+          '${candidate.age} ${S.of(context).yearsOld}',
+        ),
       if (candidate.expectedSalary.isNotEmpty)
         MapEntry(S.of(context).expectedSalaryLabel, candidate.expectedSalary),
     ];
@@ -90,15 +86,15 @@ class CandidateQualificationsCard extends StatelessWidget {
         if (candidate.bio.isNotEmpty) ...[
           Text(
             S.of(context).candidateBioTitle,
-            style: getTextStyle().darkNavy.w700.s16,
+            style: getTextStyle().darkNavy.w600.s16,
           ),
           10.szH,
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: const EdgeInsets.all(16),
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.borderGrey),
             ),
             child: Text(
@@ -113,14 +109,14 @@ class CandidateQualificationsCard extends StatelessWidget {
         if (rows.isNotEmpty) ...[
           Text(
             S.of(context).candidateDetailsTitle,
-            style: getTextStyle().darkNavy.w700.s16,
+            style: getTextStyle().darkNavy.w600.s16,
           ),
           10.szH,
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.borderGrey),
             ),
             child: Column(

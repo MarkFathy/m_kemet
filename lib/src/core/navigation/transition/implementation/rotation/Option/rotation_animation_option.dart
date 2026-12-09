@@ -1,6 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:m_kemet/src/core/navigation/helper/Interfaces/helper_imports.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RotationAnimationOptions extends AnimationOption {
   final double begin;

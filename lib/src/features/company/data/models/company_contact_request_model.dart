@@ -15,13 +15,13 @@ class CompanyContactRequestModel {
 
   const CompanyContactRequestModel({
     required this.id,
-    this.code,
     required this.name,
     required this.profession,
-    this.requestDate,
-    this.createdAt,
     required this.status,
     required this.statusLabel,
+    this.code,
+    this.requestDate,
+    this.createdAt,
     this.notes,
     this.candidate,
   });
@@ -29,7 +29,9 @@ class CompanyContactRequestModel {
   factory CompanyContactRequestModel.fromJson(Map<String, dynamic> json) {
     CandidateEntity? candidateEntity;
     if (json['candidate'] is Map<String, dynamic>) {
-      candidateEntity = CandidateModel.fromJson(json['candidate'] as Map<String, dynamic>);
+      candidateEntity = CandidateModel.fromJson(
+        json['candidate'] as Map<String, dynamic>,
+      );
     }
 
     return CompanyContactRequestModel(
@@ -38,7 +40,8 @@ class CompanyContactRequestModel {
           : int.tryParse('${json['id']}') ?? 0,
       code: json['code']?.toString(),
       name: json['name']?.toString() ?? candidateEntity?.name ?? '',
-      profession: json['profession']?.toString() ?? candidateEntity?.profession ?? '',
+      profession:
+          json['profession']?.toString() ?? candidateEntity?.profession ?? '',
       requestDate: json['request_date']?.toString(),
       createdAt: json['created_at']?.toString(),
       status: json['status']?.toString() ?? 'pending',
@@ -48,17 +51,15 @@ class CompanyContactRequestModel {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'code': code,
-      'name': name,
-      'profession': profession,
-      'request_date': requestDate,
-      'created_at': createdAt,
-      'status': status,
-      'status_label': statusLabel,
-      'notes': notes,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'code': code,
+    'name': name,
+    'profession': profession,
+    'request_date': requestDate,
+    'created_at': createdAt,
+    'status': status,
+    'status_label': statusLabel,
+    'notes': notes,
+  };
 }

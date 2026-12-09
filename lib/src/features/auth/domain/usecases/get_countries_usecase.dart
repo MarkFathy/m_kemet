@@ -8,7 +8,6 @@ class GetCountriesUseCase {
 
   GetCountriesUseCase(this.repository);
 
-  Future<Either<Failure, List<CountryEntity>>> call() {
-    return repository.fetchCountries();
-  }
+  Future<Either<Failure, List<CountryEntity>>> call() =>
+      repository.fetchCountries();
 }

@@ -1,7 +1,8 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 class VideoThumbnailPreview extends StatefulWidget {
@@ -10,9 +11,9 @@ class VideoThumbnailPreview extends StatefulWidget {
   final BoxFit fit;
 
   const VideoThumbnailPreview({
+    required this.videoUrl,
     super.key,
     this.thumbnailUrl,
-    required this.videoUrl,
     this.fit = BoxFit.cover,
   });
 
@@ -36,7 +37,7 @@ class _VideoThumbnailPreviewState extends State<VideoThumbnailPreview> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.videoUrl != widget.videoUrl ||
         oldWidget.thumbnailUrl != widget.thumbnailUrl) {
-      _controller?.dispose();
+      unawaited(_controller?.dispose());
       _controller = null;
       _isInitialized = false;
       _hasError = false;
@@ -61,28 +62,34 @@ class _VideoThumbnailPreviewState extends State<VideoThumbnailPreview> {
         return;
       }
 
-      _controller = VideoPlayerController.networkUrl(uri)
-        ..initialize().then((_) {
-          if (!mounted) return;
-          _controller?.setVolume(0.0);
-          _controller?.pause();
-          setState(() {
-            _isInitialized = true;
-          });
-        }).catchError((_) {
-          if (!mounted) return;
-          setState(() {
-            _hasError = true;
-          });
-        });
-    } catch (_) {
+      final controller = VideoPlayerController.networkUrl(uri);
+      _controller = controller;
+      unawaited(
+        controller
+            .initialize()
+            .then((_) {
+              if (!mounted) return;
+              unawaited(_controller?.setVolume(0.0));
+              unawaited(_controller?.pause());
+              setState(() {
+                _isInitialized = true;
+              });
+            })
+            .catchError((_) {
+              if (!mounted) return;
+              setState(() {
+                _hasError = true;
+              });
+            }),
+      );
+    } on Object catch (_) {
       _hasError = true;
     }
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    unawaited(_controller?.dispose());
     super.dispose();
   }
 
@@ -118,9 +125,7 @@ class _VideoThumbnailPreviewState extends State<VideoThumbnailPreview> {
               child: VideoPlayer(_controller!),
             ),
           ),
-          Container(
-            color: Colors.black.withValues(alpha: 0.35),
-          ),
+          Container(color: Colors.black.withValues(alpha: 0.35)),
         ],
       );
     }
@@ -131,37 +136,32 @@ class _VideoThumbnailPreviewState extends State<VideoThumbnailPreview> {
     }
 
     // Case 4: Loading first frame placeholder
-    return Container(
+    return ColoredBox(
       color: AppColors.midnightNavy,
       child: Center(
         child: Icon(
           Icons.play_circle_outline_rounded,
-          size: 44.sp,
+          size: 44,
           color: AppColors.whiteColor.withValues(alpha: 0.25),
         ),
       ),
     );
   }
 
-  Widget _buildFallback() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.midnightNavy,
-            AppColors.darkNavy,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+  Widget _buildFallback() => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        colors: [AppColors.midnightNavy, AppColors.darkNavy],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       ),
-      child: Center(
-        child: Icon(
-          Icons.video_library_rounded,
-          size: 54.sp,
-          color: AppColors.whiteColor.withValues(alpha: 0.12),
-        ),
+    ),
+    child: Center(
+      child: Icon(
+        Icons.video_library_rounded,
+        size: 54,
+        color: AppColors.whiteColor.withValues(alpha: 0.12),
       ),
-    );
-  }
+    ),
+  );
 }

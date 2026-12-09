@@ -1,6 +1,9 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
+  /// Single source of truth for the backend origin.
+  static const String baseUrl = 'https://m-kemet.aqarmousa.com';
+
   // Auth endpoints
   static const String registerCandidate = '/api/register/candidate';
   static const String registerCompany = '/api/register/company';
@@ -13,7 +16,6 @@ class ApiEndpoints {
   static const String resetPassword = '/api/reset-password';
   static const String profile = '/api/profile';
   static const String logout = '/api/logout';
-  static const String logoutAll = '/api/logout-all';
   static const String deleteAccount = '/api/delete-account';
 
   // Lookup endpoints
@@ -57,5 +59,6 @@ class ApiEndpoints {
   static const String notificationsReadAll = '/api/notifications/read-all';
   static String notificationRead(dynamic id) => '/api/notifications/$id/read';
   static const String notificationsDeleteAll = '/api/notifications/delete-all';
-  static String notificationDelete(dynamic id) => '/api/notifications/$id/delete';
+  static String notificationDelete(dynamic id) =>
+      '/api/notifications/$id/delete';
 }

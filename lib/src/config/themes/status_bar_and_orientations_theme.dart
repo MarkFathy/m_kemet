@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppStatusBarAndOrientationsTheme {
   static const SystemUiOverlayStyle systemUiOverlayStyle = SystemUiOverlayStyle(
@@ -17,12 +17,11 @@ class AppStatusBarAndOrientationsTheme {
     await SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
     ]);
 
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(systemUiOverlayStyle);
   }
 }
-
-
-

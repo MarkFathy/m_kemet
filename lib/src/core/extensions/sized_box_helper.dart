@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
-// ponytail: minimal 1-liner extension for SizedBox sizing
 extension SizedBoxHelper on num {
-  SizedBox get szH => SizedBox(height: toDouble().h);
-  SizedBox get szW => SizedBox(width: toDouble().w);
+  SizedBox get szH => SizedBox(height: toDouble());
+  SizedBox get szW => SizedBox(width: toDouble());
 }

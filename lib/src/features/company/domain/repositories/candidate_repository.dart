@@ -6,10 +6,19 @@ import 'package:m_kemet/src/features/company/domain/entities/candidate_filter_en
 
 abstract class CandidateRepository {
   Future<Either<Failure, List<CandidateEntity>>> getCandidates();
-  Future<Either<Failure, List<CandidateEntity>>> filterCandidates(CandidateFilterEntity filter);
+  Future<Either<Failure, List<CandidateEntity>>> filterCandidates(
+    CandidateFilterEntity filter,
+  );
   Future<Either<Failure, List<CandidateEntity>>> getSavedCandidates();
-  Future<Either<Failure, CandidateEntity>> toggleSaveCandidate(String candidateId);
-  Future<Either<Failure, CandidateEntity>> getCandidateDetail(String candidateId);
-  Future<Either<Failure, Map<String, dynamic>>> sendContactRequest(String candidateId);
-  Future<Either<Failure, List<CompanyContactRequestModel>>> getCompanyContactRequests();
+  Future<Either<Failure, CandidateEntity>> toggleSaveCandidate(
+    String candidateId,
+  );
+  Future<Either<Failure, CandidateEntity>> getCandidateDetail(
+    String candidateId,
+  );
+  Future<Either<Failure, Map<String, dynamic>>> sendContactRequest(
+    String candidateId,
+  );
+  Future<Either<Failure, List<CompanyContactRequestModel>>>
+  getCompanyContactRequests();
 }

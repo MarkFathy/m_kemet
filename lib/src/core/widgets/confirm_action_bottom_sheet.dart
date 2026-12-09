@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A standardized bottom sheet for destructive or important confirmation actions.
 ///
@@ -39,8 +38,9 @@ void showConfirmActionBottomSheet(
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: AppColors.whiteColor,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (_) => _ConfirmActionBottomSheet(
       icon: icon,
@@ -80,19 +80,20 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Drag Handle
           Container(
-            width: 44.w,
-            height: 4.h,
+            width: 44,
+            height: 4,
             decoration: BoxDecoration(
               color: AppColors.lightGrey,
-              borderRadius: BorderRadius.circular(2.r),
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
 
@@ -100,14 +101,21 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
 
           // Icon Badge
           Container(
-            padding: EdgeInsets.all(14.w),
-            decoration: BoxDecoration(color: iconBgColor, shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 32.sp),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: iconBgColor,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: iconColor, size: 32),
           ),
 
           14.szH,
 
-          Text(title, style: getTextStyle().darkNavy.w700.s18),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: getTextStyle().darkNavy.w700.s18,
+          ),
 
           8.szH,
 
@@ -127,12 +135,15 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: AppColors.borderGrey),
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text(cancelLabel, style: getTextStyle().darkNavy.w700.s14),
+                  child: Text(
+                    cancelLabel,
+                    style: getTextStyle().darkNavy.w700.s14,
+                  ),
                 ),
               ),
               12.szW,
@@ -144,12 +155,16 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: confirmColor,
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: Text(confirmLabel, style: getTextStyle().whiteColor.w700.s14),
+                  child: Text(
+                    confirmLabel,
+                    style: getTextStyle().whiteColor.w700.s14,
+                  ),
                 ),
               ),
             ],
@@ -158,6 +173,6 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
           10.szH,
         ],
       ),
-    );
-  }
+    ),
+  );
 }

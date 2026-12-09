@@ -1,38 +1,18 @@
-import 'package:equatable/equatable.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class CandidateDocumentEntity extends Equatable {
-  final int id;
-  final String documentType;
-  final String? filePath;
-  final String? originalName;
-  final String? mimeType;
-  final int? fileSize;
-  final String? fileUrl;
-  final bool isApproved;
-  final String? rejectionReason;
+part 'candidate_document_entity.freezed.dart';
 
-  const CandidateDocumentEntity({
-    required this.id,
-    required this.documentType,
-    this.filePath,
-    this.originalName,
-    this.mimeType,
-    this.fileSize,
-    this.fileUrl,
-    this.isApproved = true,
-    this.rejectionReason,
-  });
-
-  @override
-  List<Object?> get props => [
-        id,
-        documentType,
-        filePath,
-        originalName,
-        mimeType,
-        fileSize,
-        fileUrl,
-        isApproved,
-        rejectionReason,
-      ];
+@freezed
+abstract class CandidateDocumentEntity with _$CandidateDocumentEntity {
+  const factory CandidateDocumentEntity({
+    required int id,
+    required String documentType,
+    String? filePath,
+    String? originalName,
+    String? mimeType,
+    int? fileSize,
+    String? fileUrl,
+    @Default(true) bool isApproved,
+    String? rejectionReason,
+  }) = _CandidateDocumentEntity;
 }
