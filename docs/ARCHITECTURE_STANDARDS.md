@@ -62,7 +62,7 @@ never emit.
 - One interceptor-free bare client is reused for token refresh/retry; retries
   are tagged via `extra['_auth_retried']` to prevent refresh loops.
 - Repositories translate errors into typed `ServerException`s (via
-  `ErrorInterceptor`) and return `Either<Failure, T>` (dartz — kept by design).
+  `ErrorInterceptor`) and return `Either<Failure, T>` (fpdart — kept by design).
 
 ## Rebuild discipline
 

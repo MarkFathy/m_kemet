@@ -98,7 +98,11 @@ Future<void> setupServiceLocator() async {
   // ─── External Storage ────────────────────────────────────────────────────
   final sharedPrefs = await SharedPreferences.getInstance();
   await CacheStorage.init(sharedPrefs);
-  await SessionManager.primeAccessTokenCache();
+  try {
+    await SessionManager.primeAccessTokenCache();
+  } on Object catch (_) {
+    // A corrupt secure-storage entry must not block startup.
+  }
   sl.registerLazySingleton<SharedPreferences>(() => sharedPrefs);
   sl.registerLazySingleton(() => const FlutterSecureStorage());
 
@@ -246,10 +250,7 @@ Future<void> setupServiceLocator() async {
       () => CandidateRemoteDataSourceImpl(sl()),
     )
     ..registerLazySingleton<CandidateRepository>(
-      () => CandidateRepositoryImpl(
-        remoteDataSource: sl(),
-        localDataSource: sl(),
-      ),
+      () => CandidateRepositoryImpl(remoteDataSource: sl()),
     )
     ..registerLazySingleton(() => GetCandidateDetailUseCase(sl()))
     ..registerLazySingleton(() => SendContactRequestUseCase(sl()))

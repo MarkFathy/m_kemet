@@ -16,30 +16,24 @@ import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 abstract class AuthRemoteDataSource {
   Future<AuthEntity> registerCandidate({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    /* Email optional */
-    String? email,
+    String? phone,
   });
 
   Future<AuthEntity> registerCompany({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    /* Email optional */
-    String? email,
+    String? phone,
   });
 
-  Future<AuthEntity> login({
-    /* required String email, */
-    required String phone,
-    required String password,
-  });
+  Future<AuthEntity> login({required String email, required String password});
 
   Future<AuthEntity> verifyOtp({required String email, required String code});
 
@@ -76,29 +70,31 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   AuthRemoteDataSourceImpl(this._dioClient);
 
+  String _normalizeEmail(String email) => email.trim().toLowerCase();
+
   @override
   Future<AuthEntity> registerCandidate({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    /* Email optional */
-    String? email,
+    String? phone,
   }) async {
     final data = <String, dynamic>{
       'name': name,
-      'phone': phone,
+      'email': _normalizeEmail(email),
       'password': password,
       'password_confirmation': passwordConfirmation,
       'current_country_id': currentCountryId,
       'birth_date': birthDate,
       'gender_id': genderId,
     };
-    if (email != null && email.isNotEmpty) {
-      data['email'] = email;
+    final trimmedPhone = phone?.trim();
+    if (trimmedPhone != null && trimmedPhone.isNotEmpty) {
+      data['phone'] = trimmedPhone;
     }
 
     final response = await _dioClient.dio.post<dynamic>(
@@ -115,21 +111,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<AuthEntity> registerCompany({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    /* Email optional */
-    String? email,
+    String? phone,
   }) async {
     final data = <String, dynamic>{
       'company_name': name,
       'name': name,
-      'phone': phone,
+      'email': _normalizeEmail(email),
       'password': password,
       'password_confirmation': passwordConfirmation,
     };
-    if (email != null && email.isNotEmpty) {
-      data['email'] = email;
+    final trimmedPhone = phone?.trim();
+    if (trimmedPhone != null && trimmedPhone.isNotEmpty) {
+      data['phone'] = trimmedPhone;
     }
 
     final response = await _dioClient.dio.post<dynamic>(
@@ -145,15 +141,15 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<AuthEntity> login({
-    /* required String email, */
-    required String phone,
+    required String email,
     required String password,
   }) async {
+    final normalizedEmail = _normalizeEmail(email);
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.login,
       data: {
-        'phone': phone,
-        'email': phone, // Pass phone as both phone and email to support all backend implementations
+        'email': normalizedEmail,
+        'login': normalizedEmail,
         'password': password,
       },
     );
@@ -171,7 +167,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.verifyOtp,
-      data: {'email': email, 'code': code},
+      data: {'email': _normalizeEmail(email), 'code': code.trim()},
     );
 
     if (response.data is Map<String, dynamic>) {
@@ -184,7 +180,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<String> resendOtp({required String email}) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.resendOtp,
-      data: {'email': email},
+      data: {'email': _normalizeEmail(email)},
     );
 
     final body = response.data;
@@ -198,7 +194,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<String> forgotPassword({required String email}) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.forgotPassword,
-      data: {'email': email},
+      data: {'email': _normalizeEmail(email)},
     );
 
     final body = response.data;
@@ -215,7 +211,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.verifyResetOtp,
-      data: {'email': email, 'code': code},
+      data: {'email': _normalizeEmail(email), 'code': code.trim()},
     );
 
     final body = response.data;
@@ -235,8 +231,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.resetPassword,
       data: {
-        'email': email,
-        'code': code,
+        'email': _normalizeEmail(email),
+        'code': code.trim(),
         'password': password,
         'password_confirmation': passwordConfirmation,
       },

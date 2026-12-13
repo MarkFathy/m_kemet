@@ -1,5 +1,6 @@
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 
@@ -14,15 +15,23 @@ ServerFailure mapDioExceptionToFailure(
   }
 
   final data = e.response?.data;
-  final responseMessage = data is Map<String, dynamic>
-      ? data['message']?.toString()
-      : null;
+  final responseData = data is Map<String, dynamic> ? data : null;
+  final responseMessage = responseData?['message']?.toString();
   final message = (responseMessage != null && responseMessage.isNotEmpty)
       ? responseMessage
       : (e.message ?? fallbackMessage);
 
+  final retryAfterHeader = e.response?.headers.value('retry-after');
+  final retryAfterSeconds = int.tryParse(retryAfterHeader?.trim() ?? '');
+
   return ServerFailure(
-    ServerException(e.response?.statusCode ?? 500, message, null),
+    ServerException(
+      e.response?.statusCode ?? 500,
+      message,
+      null,
+      responseData: responseData,
+      retryAfterSeconds: retryAfterSeconds,
+    ),
   );
 }
 
@@ -42,6 +51,7 @@ Future<Either<Failure, T>> safeApiCall<T>(
     }
     return Left(mapDioExceptionToFailure(e, fallbackMessage: fallbackMessage));
   } on Object catch (e) {
-    return Left(ServerFailure(ServerException(500, e.toString(), null)));
+    debugPrint('safeApiCall unexpected error: $e');
+    return Left(ServerFailure(ServerException(500, fallbackMessage, null)));
   }
 }

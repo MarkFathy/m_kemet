@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
@@ -26,13 +26,13 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, AuthEntity>> registerCandidate({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    String? email,
+    String? phone,
   }) => safeApiCall(() async {
     final result = await remoteDataSource.registerCandidate(
       name: name,
@@ -45,7 +45,12 @@ class AuthRepositoryImpl implements AuthRepository {
       genderId: genderId,
     );
 
-    if (result.accessToken != null && result.accessToken!.isNotEmpty) {
+    final hasVerifiedToken =
+        !result.requiresOtp &&
+        result.accessToken != null &&
+        result.accessToken!.isNotEmpty &&
+        result.user?.isVerified != false;
+    if (hasVerifiedToken) {
       await localDataSource.saveAuthSession(
         token: result.accessToken!,
         refreshToken: result.refreshToken,
@@ -59,20 +64,25 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, AuthEntity>> registerCompany({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    String? email,
+    String? phone,
   }) => safeApiCall(() async {
     final result = await remoteDataSource.registerCompany(
       name: name,
-      phone: phone,
       email: email,
+      phone: phone,
       password: password,
       passwordConfirmation: passwordConfirmation,
     );
 
-    if (result.accessToken != null && result.accessToken!.isNotEmpty) {
+    final hasVerifiedToken =
+        !result.requiresOtp &&
+        result.accessToken != null &&
+        result.accessToken!.isNotEmpty &&
+        result.user?.isVerified != false;
+    if (hasVerifiedToken) {
       await localDataSource.saveAuthSession(
         token: result.accessToken!,
         refreshToken: result.refreshToken,
@@ -117,16 +127,20 @@ class AuthRepositoryImpl implements AuthRepository {
       final hasToken =
           result.accessToken != null && result.accessToken!.isNotEmpty;
 
-      // Save token first so any fallback getProfile() call is authenticated.
-      if (hasToken) {
-        await localDataSource.saveAuthSession(
-          token: result.accessToken!,
-          refreshToken: result.refreshToken,
-          user: user,
-        );
+      // If the backend responded 200 without a token or flagged OTP required,
+      // do NOT persist a session; let the presentation layer drive OTP.
+      if (result.requiresOtp || !hasToken) {
+        return Right(result.copyWith(requiresOtp: true));
       }
 
-      if (user == null && hasToken) {
+      // Save token first so any fallback getProfile() call is authenticated.
+      await localDataSource.saveAuthSession(
+        token: result.accessToken!,
+        refreshToken: result.refreshToken,
+        user: user,
+      );
+
+      if (user == null) {
         try {
           user = await remoteDataSource.getProfile();
           await localDataSource.saveAuthSession(
@@ -147,6 +161,7 @@ class AuthRepositoryImpl implements AuthRepository {
               403,
               _getMismatchErrorMessage(expectedUserType),
               null,
+              responseData: const {'local_role_mismatch': true},
             ),
           ),
         );
@@ -159,6 +174,7 @@ class AuthRepositoryImpl implements AuthRepository {
           tokenType: result.tokenType,
           user: user ?? result.user,
           message: result.message,
+          requiresOtp: result.requiresOtp,
         ),
       );
     });
@@ -166,11 +182,11 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, AuthEntity>> login({
-    required String phone,
+    required String email,
     required String password,
     UserType? expectedUserType,
   }) => _completeAuthWithRoleCheck(
-    authCall: () => remoteDataSource.login(phone: phone, password: password),
+    authCall: () => remoteDataSource.login(email: email, password: password),
     expectedUserType: expectedUserType,
     fallbackMessage: 'Login failed',
   );

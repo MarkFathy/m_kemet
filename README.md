@@ -95,7 +95,7 @@ lib/
 ## 🚀 التشغيل والتثبيت (Getting Started)
 
 ### المتطلبات الأساسية:
-- تثبيت [Flutter SDK](https://docs.flutter.dev/get-started/install) (الإصدار 3.24 أو أحدث).
+- تثبيت [Flutter SDK](https://docs.flutter.dev/get-started/install) (الإصدار 3.47 أو أحدث، لأن `material_ui` يطلب Flutter >= 3.47).
 - تثبيت [Android Studio](https://developer.android.com/studio) أو [VS Code].
 - بيئة تشغيل Java JDK 17.
 

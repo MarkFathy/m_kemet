@@ -48,6 +48,14 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   final _FakeAuthLocalDataSource local;
   bool failDelete = false;
   UserEntity? profileUser;
+  AuthEntity loginResult = const AuthEntity(
+    accessToken: 'tok_123',
+    refreshToken: 'ref_123',
+  );
+  AuthEntity registerResult = const AuthEntity(
+    message: 'OTP sent',
+    requiresOtp: true,
+  );
 
   _FakeAuthRemoteDataSource(this.local);
 
@@ -60,9 +68,9 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
 
   @override
   Future<AuthEntity> login({
-    required String phone,
+    required String email,
     required String password,
-  }) async => const AuthEntity(accessToken: 'tok_123', refreshToken: 'ref_123');
+  }) async => loginResult;
 
   @override
   Future<UserEntity> getProfile() async {
@@ -76,23 +84,23 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<AuthEntity> registerCandidate({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    String? email,
-  }) => throw UnimplementedError();
+    String? phone,
+  }) async => registerResult;
 
   @override
   Future<AuthEntity> registerCompany({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    String? email,
-  }) => throw UnimplementedError();
+    String? phone,
+  }) async => registerResult;
 
   @override
   Future<AuthEntity> verifyOtp({required String email, required String code}) =>
@@ -174,31 +182,94 @@ void main() {
       expect(local.savedToken, isNull);
     });
 
-    test('login saves token before fallback getProfile and clears on role mismatch', () async {
-      final local = _FakeAuthLocalDataSource();
-      final remote = _FakeAuthRemoteDataSource(local)
-        ..profileUser = const UserEntity(
-          id: '1',
-          name: 'Acme',
-          email: 'acme@example.com',
-          userType: UserType.employer,
+    test(
+      'login saves token before fallback getProfile and clears on role mismatch',
+      () async {
+        final local = _FakeAuthLocalDataSource();
+        final remote = _FakeAuthRemoteDataSource(local)
+          ..profileUser = const UserEntity(
+            id: '1',
+            name: 'Acme',
+            email: 'acme@example.com',
+            userType: UserType.employer,
+          );
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
         );
-      final repo = AuthRepositoryImpl(
-        remoteDataSource: remote,
-        localDataSource: local,
-      );
 
-      final result = await repo.login(
-        phone: '01000000000',
-        password: 'Password123#',
-        expectedUserType: UserType.jobSeeker,
-      );
+        final result = await repo.login(
+          email: 'acme@example.com',
+          password: 'Password123#',
+          expectedUserType: UserType.jobSeeker,
+        );
 
-      expect(result.isLeft(), isTrue);
-      expect(local.events.first, 'save:tok_123');
-      expect(local.events, contains('getProfile:tok_123'));
-      expect(local.events.last, 'clear');
-      expect(local.savedToken, isNull);
-    });
+        expect(result.isLeft(), isTrue);
+        result.fold(
+          (l) => expect(
+            l.serverException.responseData?['local_role_mismatch'],
+            isTrue,
+          ),
+          (_) => fail('expected Left'),
+        );
+        expect(local.events.first, 'save:tok_123');
+        expect(local.events, contains('getProfile:tok_123'));
+        expect(local.events.last, 'clear');
+        expect(local.savedToken, isNull);
+      },
+    );
+
+    test(
+      'registerCandidate requiring OTP does NOT persist auth session',
+      () async {
+        final local = _FakeAuthLocalDataSource();
+        final remote = _FakeAuthRemoteDataSource(local);
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
+        );
+
+        final result = await repo.registerCandidate(
+          name: 'Ahmed',
+          email: 'ahmed@example.com',
+          phone: '0501234567',
+          password: 'Password123#',
+          passwordConfirmation: 'Password123#',
+          currentCountryId: 1,
+          birthDate: '1996-05-15',
+          genderId: 1,
+        );
+
+        expect(result.isRight(), isTrue);
+        expect(local.saveCount, 0);
+        expect(local.savedToken, isNull);
+      },
+    );
+
+    test(
+      'login returning 200 without token returns requiresOtp=true without saving session',
+      () async {
+        final local = _FakeAuthLocalDataSource();
+        final remote = _FakeAuthRemoteDataSource(local)
+          ..loginResult = const AuthEntity(message: 'Please verify email');
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
+        );
+
+        final result = await repo.login(
+          email: 'unverified@example.com',
+          password: 'Password123#',
+          expectedUserType: UserType.jobSeeker,
+        );
+
+        expect(result.isRight(), isTrue);
+        result.fold(
+          (_) => fail('expected Right'),
+          (entity) => expect(entity.requiresOtp, isTrue),
+        );
+        expect(local.saveCount, 0);
+      },
+    );
   });
 }

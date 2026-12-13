@@ -1,9 +1,10 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
+import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/get_countries_usecase.dart';
@@ -21,6 +22,8 @@ import 'package:m_kemet/src/features/auth/domain/usecases/verify_reset_otp_useca
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_event.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/otp_cooldown_tracker.dart';
+import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRegisterCandidate extends Mock implements RegisterCandidateUseCase {}
@@ -88,7 +91,7 @@ void main() {
     registerFallbackValue(
       const RegisterCandidateParams(
         name: '',
-        phone: '',
+        email: '',
         password: '',
         passwordConfirmation: '',
         currentCountryId: 0,
@@ -96,10 +99,22 @@ void main() {
         genderId: 0,
       ),
     );
-    registerFallbackValue(const LoginParams(phone: '', password: ''));
+    registerFallbackValue(
+      const RegisterCompanyParams(
+        name: '',
+        email: '',
+        password: '',
+        passwordConfirmation: '',
+      ),
+    );
+    registerFallbackValue(const LoginParams(email: '', password: ''));
+    registerFallbackValue(const VerifyOtpParams(email: '', code: ''));
+    registerFallbackValue(const ResendOtpParams(email: ''));
+    registerFallbackValue(const ForgotPasswordParams(email: ''));
   });
 
   setUp(() {
+    OtpCooldownTracker.clearAll();
     registerCandidate = _MockRegisterCandidate();
     registerCompany = _MockRegisterCompany();
     login = _MockLogin();
@@ -162,29 +177,249 @@ void main() {
     await bloc.close();
   });
 
-  test('registerCandidate without token falls back to login', () async {
-    const params = RegisterCandidateParams(
-      name: 'Ahmed',
-      phone: '01000000000',
-      password: 'secret',
-      passwordConfirmation: 'secret',
-      currentCountryId: 1,
-      birthDate: '1990-01-01',
-      genderId: 1,
-    );
-    when(() => registerCandidate.call(params))
-        .thenAnswer((_) async => const Right(AuthEntity()));
-    when(() => login.call(any())).thenAnswer(
-      (_) async =>
-          const Left(ServerFailure(ServerException(401, 'bad login', null))),
-    );
-    final bloc = build();
+  test(
+    'registerCandidate without token emits otpRequired without calling login',
+    () async {
+      const params = RegisterCandidateParams(
+        name: 'Ahmed',
+        email: 'Ahmed@Example.com',
+        phone: '01000000000',
+        password: 'Password123#',
+        passwordConfirmation: 'Password123#',
+        currentCountryId: 1,
+        birthDate: '1990-01-01',
+        genderId: 1,
+      );
+      when(() => registerCandidate.call(any())).thenAnswer(
+        (_) async => const Right(AuthEntity(message: 'OTP sent to email')),
+      );
+      final bloc = build();
 
-    await (bloc..add(const RegisterCandidateRequested(params))).stream
-        .firstWhere((s) => s.status == AuthStatus.error);
+      await (bloc..add(const RegisterCandidateRequested(params))).stream
+          .firstWhere((s) => s.status == AuthStatus.otpRequired);
 
-    verify(() => login.call(any())).called(1);
-    expect(bloc.state.errorMessage, 'bad login');
-    await bloc.close();
-  });
+      verifyNever(() => login.call(any()));
+      expect(bloc.state.pendingEmail, 'ahmed@example.com');
+      expect(bloc.state.shouldAutoResendOtp, isFalse);
+      expect(bloc.state.userType, UserType.jobSeeker);
+      expect(
+        OtpCooldownTracker.remainingSeconds('ahmed@example.com'),
+        greaterThan(0),
+      );
+      await bloc.close();
+    },
+  );
+
+  test(
+    'registerCompany without token emits otpRequired for employer',
+    () async {
+      const params = RegisterCompanyParams(
+        name: 'Kemet Tech',
+        email: 'hr@kemet.com',
+        phone: '0501234567',
+        password: 'Password123#',
+        passwordConfirmation: 'Password123#',
+      );
+      when(() => registerCompany.call(any())).thenAnswer(
+        (_) async => const Right(AuthEntity(message: 'OTP sent')),
+      );
+      final bloc = build();
+
+      await (bloc..add(const RegisterCompanyRequested(params))).stream
+          .firstWhere((s) => s.status == AuthStatus.otpRequired);
+
+      expect(bloc.state.pendingEmail, 'hr@kemet.com');
+      expect(bloc.state.userType, UserType.employer);
+      expect(bloc.state.shouldAutoResendOtp, isFalse);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'login with unverified account emits otpRequired with autoResend=true',
+    () async {
+      when(() => login.call(any())).thenAnswer(
+        (_) async => const Left(
+          ServerFailure(
+            FetchDataException(
+              403,
+              'حسابك غير مفعل، يرجى تفعيل البريد الإلكتروني',
+              null,
+            ),
+          ),
+        ),
+      );
+      final bloc = build();
+
+      await (bloc..add(
+            const LoginRequested(
+              email: 'User@Example.com',
+              password: 'Password123#',
+              fallbackUserType: UserType.jobSeeker,
+            ),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.otpRequired);
+
+      expect(bloc.state.pendingEmail, 'user@example.com');
+      expect(bloc.state.shouldAutoResendOtp, isTrue);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'login with wrong password emits error and does NOT trigger OTP',
+    () async {
+      when(() => login.call(any())).thenAnswer(
+        (_) async => const Left(
+          ServerFailure(
+            UnauthorizedException(401, 'بيانات الدخول غير صحيحة', null),
+          ),
+        ),
+      );
+      final bloc = build();
+
+      await (bloc..add(
+            const LoginRequested(
+              email: 'user@example.com',
+              password: 'WrongPassword',
+              fallbackUserType: UserType.jobSeeker,
+            ),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.error);
+
+      expect(bloc.state.status, AuthStatus.error);
+      expect(bloc.state.errorMessage, 'بيانات الدخول غير صحيحة');
+      await bloc.close();
+    },
+  );
+
+  test(
+    'resendOtp respects active local cooldown without hitting backend',
+    () async {
+      OtpCooldownTracker.recordSent('user@example.com', seconds: 90);
+      final bloc = build();
+
+      await (bloc..add(
+            const OtpResendRequested('user@example.com', isAutoResend: true),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.otpCooldownActive);
+
+      verifyNever(() => resendOtp.call(any()));
+      expect(bloc.state.otpCooldownSeconds, greaterThan(0));
+      await bloc.close();
+    },
+  );
+
+  test(
+    'resendOtp maps backend 429 cooldown to otpCooldownActive with seconds',
+    () async {
+      when(() => resendOtp.call(any())).thenAnswer(
+        (_) async => const Left(
+          ServerFailure(
+            FetchDataException(
+              429,
+              'يرجى الانتظار 75 ثانية قبل إعادة الإرسال',
+              null,
+              retryAfterSeconds: 75,
+            ),
+          ),
+        ),
+      );
+      final bloc = build();
+
+      await (bloc..add(const OtpResendRequested('user@example.com'))).stream
+          .firstWhere((s) => s.status == AuthStatus.otpCooldownActive);
+
+      expect(bloc.state.otpCooldownSeconds, 75);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'verifyOtp normalizes Arabic-Indic numerals and emits otpVerified',
+    () async {
+      when(() => verifyOtp.call(any())).thenAnswer(
+        (_) async => const Right(
+          AuthEntity(
+            accessToken: 'tok_verified',
+            user: UserEntity(
+              id: '1',
+              email: 'user@example.com',
+              name: 'Ahmed',
+              userType: UserType.jobSeeker,
+              isVerified: true,
+            ),
+          ),
+        ),
+      );
+      final bloc = build();
+
+      await (bloc..add(
+            const OtpVerifyRequested(
+              email: 'User@Example.com',
+              code: ' ١٢٣٤٥٦ ',
+              userType: UserType.jobSeeker,
+            ),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.otpVerified);
+
+      final captured =
+          verify(() => verifyOtp.call(captureAny())).captured.single
+              as VerifyOtpParams;
+      expect(captured.email, 'user@example.com');
+      expect(captured.code, '123456');
+      await bloc.close();
+    },
+  );
+
+  test(
+    'verifyOtp classifies expired and already-verified backend errors',
+    () async {
+      when(() => verifyOtp.call(any())).thenAnswer(
+        (_) async => const Left(
+          ServerFailure(BadRequestException(400, 'انتهت صلاحية رمز التحقق', null)),
+        ),
+      );
+      final bloc = build();
+
+      await (bloc..add(
+            const OtpVerifyRequested(email: 'user@example.com', code: '123456'),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.otpExpired);
+      expect(bloc.state.otpCooldownSeconds, 0);
+
+      when(() => verifyOtp.call(any())).thenAnswer(
+        (_) async => const Left(
+          ServerFailure(BadRequestException(400, 'الحساب مفعل بالفعل', null)),
+        ),
+      );
+      await (bloc..add(
+            const OtpVerifyRequested(email: 'user@example.com', code: '123456'),
+          ))
+          .stream
+          .firstWhere((s) => s.status == AuthStatus.otpAlreadyVerified);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'resendResetOtp calls forgotPasswordUseCase instead of resendOtpUseCase',
+    () async {
+      when(() => forgotPassword.call(any()))
+          .thenAnswer((_) async => const Right('Reset code sent'));
+      final bloc = build();
+
+      await (bloc..add(const ResetOtpResendRequested('user@example.com'))).stream
+          .firstWhere((s) => s.status == AuthStatus.otpResent);
+
+      verify(() => forgotPassword.call(any())).called(1);
+      verifyNever(() => resendOtp.call(any()));
+      await bloc.close();
+    },
+  );
 }

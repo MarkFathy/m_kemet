@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
@@ -11,13 +11,13 @@ part 'register_candidate_usecase.freezed.dart';
 abstract class RegisterCandidateParams with _$RegisterCandidateParams {
   const factory RegisterCandidateParams({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    String? email,
+    String? phone,
   }) = _RegisterCandidateParams;
 }
 

@@ -22,7 +22,6 @@ abstract class AuthLocalDataSource {
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   static const String _kCachedUser = 'cached_user_profile';
-  static const String _kRefreshToken = 'refresh_token';
   static const String _kUserType = 'selected_user_type';
 
   @override
@@ -39,7 +38,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     );
 
     if (refreshToken != null && refreshToken.isNotEmpty) {
-      await SecureStorage.write(_kRefreshToken, refreshToken);
+      await SecureStorage.write(SessionManager.refreshTokenKey, refreshToken);
     }
 
     if (user != null) {
@@ -55,7 +54,8 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   Future<String?> getAccessToken() async => SessionManager.getToken();
 
   @override
-  Future<String?> getRefreshToken() async => SecureStorage.read(_kRefreshToken);
+  Future<String?> getRefreshToken() async =>
+      SecureStorage.read(SessionManager.refreshTokenKey);
 
   @override
   Future<UserEntity?> getCachedUser() async {
@@ -72,7 +72,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   @override
   Future<void> clearAuthSession() async {
     await SessionManager.clearSession();
-    await SecureStorage.delete(_kRefreshToken);
+    await SecureStorage.delete(SessionManager.refreshTokenKey);
     await CacheStorage.delete(_kCachedUser);
   }
 }

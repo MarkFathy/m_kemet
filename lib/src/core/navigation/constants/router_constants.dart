@@ -2,7 +2,7 @@ part of 'imports_constants.dart';
 
 enum PageRouterType { material, cupertino, custom }
 
-enum TransitionType { slide, fade, scale, rotation, size, cupertino, shake }
+enum TransitionType { slide, fade }
 
 enum SlideDirection { leftToRight, rightToLeft, topToBottom, bottomToTop }
 

@@ -5,6 +5,7 @@ import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/helpers/auth_headers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ImagePreviewModal extends StatelessWidget {
@@ -138,6 +139,7 @@ class ImagePreviewModal extends StatelessWidget {
     if (imageUrl != null && imageUrl!.isNotEmpty) {
       return CachedNetworkImage(
         imageUrl: imageUrl!,
+        httpHeaders: authHeaders(),
         fit: BoxFit.contain,
         placeholder: (context, url) => const Center(
           child: CircularProgressIndicator(color: AppColors.skyBlue),

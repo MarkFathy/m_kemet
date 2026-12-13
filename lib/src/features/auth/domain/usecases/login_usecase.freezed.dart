@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoginParams {
 
- String get phone; String get password; UserType? get expectedUserType;
+ String get email; String get password; UserType? get expectedUserType;
 /// Create a copy of LoginParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $LoginParamsCopyWith<LoginParams> get copyWith => _$LoginParamsCopyWithImpl<Logi
 @override
 bool operator ==(Object other) {
   final _this = this as LoginParams;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginParams&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.expectedUserType, _this.expectedUserType) || other.expectedUserType == _this.expectedUserType));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginParams&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.expectedUserType, _this.expectedUserType) || other.expectedUserType == _this.expectedUserType));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LoginParams;
-  return Object.hash(runtimeType,_this.phone,_this.password,_this.expectedUserType);
+  return Object.hash(runtimeType,_this.email,_this.password,_this.expectedUserType);
 }
 
 @override
 String toString() {
   final _this = this as LoginParams;
-  return 'LoginParams(phone: ${_this.phone}, password: ${_this.password}, expectedUserType: ${_this.expectedUserType})';
+  return 'LoginParams(email: ${_this.email}, password: ${_this.password}, expectedUserType: ${_this.expectedUserType})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $LoginParamsCopyWith<$Res>  {
   factory $LoginParamsCopyWith(LoginParams value, $Res Function(LoginParams) _then) = _$LoginParamsCopyWithImpl;
 @useResult
 $Res call({
- String phone, String password, UserType? expectedUserType
+ String email, String password, UserType? expectedUserType
 });
 
 
@@ -68,9 +68,9 @@ class _$LoginParamsCopyWithImpl<$Res>
 
 /// Create a copy of LoginParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phone = null,Object? password = null,Object? expectedUserType = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? email = null,Object? password = null,Object? expectedUserType = freezed,}) {
   return _then(LoginParams(
-phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,expectedUserType: freezed == expectedUserType ? _self.expectedUserType : expectedUserType // ignore: cast_nullable_to_non_nullable
 as UserType?,
@@ -158,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String phone,  String password,  UserType? expectedUserType)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String email,  String password,  UserType? expectedUserType)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginParams() when $default != null:
-return $default(_that.phone,_that.password,_that.expectedUserType);case _:
+return $default(_that.email,_that.password,_that.expectedUserType);case _:
   return orElse();
 
 }
@@ -179,10 +179,10 @@ return $default(_that.phone,_that.password,_that.expectedUserType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String phone,  String password,  UserType? expectedUserType)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email,  String password,  UserType? expectedUserType)  $default,) {final _that = this;
 switch (_that) {
 case _LoginParams():
-return $default(_that.phone,_that.password,_that.expectedUserType);case _:
+return $default(_that.email,_that.password,_that.expectedUserType);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +199,10 @@ return $default(_that.phone,_that.password,_that.expectedUserType);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String phone,  String password,  UserType? expectedUserType)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String email,  String password,  UserType? expectedUserType)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginParams() when $default != null:
-return $default(_that.phone,_that.password,_that.expectedUserType);case _:
+return $default(_that.email,_that.password,_that.expectedUserType);case _:
   return null;
 
 }
@@ -214,10 +214,10 @@ return $default(_that.phone,_that.password,_that.expectedUserType);case _:
 
 
 class _LoginParams implements LoginParams {
-  const _LoginParams({required this.phone, required this.password, this.expectedUserType});
+  const _LoginParams({required this.email, required this.password, this.expectedUserType});
   
 
-@override final  String phone;
+@override final  String email;
 @override final  String password;
 @override final  UserType? expectedUserType;
 
@@ -231,18 +231,18 @@ _$LoginParamsCopyWith<_LoginParams> get copyWith => __$LoginParamsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginParams&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.password, password) || other.password == password)&&(identical(other.expectedUserType, expectedUserType) || other.expectedUserType == expectedUserType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginParams&&(identical(other.email, email) || other.email == email)&&(identical(other.password, password) || other.password == password)&&(identical(other.expectedUserType, expectedUserType) || other.expectedUserType == expectedUserType));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phone,password,expectedUserType);
+    return Object.hash(runtimeType,email,password,expectedUserType);
 }
 
 @override
 String toString() {
-    return 'LoginParams(phone: $phone, password: $password, expectedUserType: $expectedUserType)';
+    return 'LoginParams(email: $email, password: $password, expectedUserType: $expectedUserType)';
 }
 
 
@@ -253,7 +253,7 @@ abstract mixin class _$LoginParamsCopyWith<$Res> implements $LoginParamsCopyWith
   factory _$LoginParamsCopyWith(_LoginParams value, $Res Function(_LoginParams) _then) = __$LoginParamsCopyWithImpl;
 @override @useResult
 $Res call({
- String phone, String password, UserType? expectedUserType
+ String email, String password, UserType? expectedUserType
 });
 
 
@@ -270,9 +270,9 @@ class __$LoginParamsCopyWithImpl<$Res>
 
 /// Create a copy of LoginParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phone = null,Object? password = null,Object? expectedUserType = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? email = null,Object? password = null,Object? expectedUserType = freezed,}) {
   return _then(_LoginParams(
-phone: null == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
 as String,expectedUserType: freezed == expectedUserType ? _self.expectedUserType : expectedUserType // ignore: cast_nullable_to_non_nullable
 as UserType?,

@@ -4,12 +4,8 @@ import 'package:m_kemet/src/core/network/dio_client.dart';
 import 'package:m_kemet/src/features/company/data/models/candidate_model.dart';
 import 'package:m_kemet/src/features/company/data/models/company_contact_request_model.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_filter_entity.dart';
 
 abstract class CandidateRemoteDataSource {
-  Future<List<CandidateEntity>> getCandidates({String? search});
-  Future<List<CandidateEntity>> filterCandidates(CandidateFilterEntity filter);
-  Future<List<CandidateEntity>> getSavedCandidates();
   Future<CandidateEntity> toggleSaveCandidate(String candidateId);
   Future<CandidateEntity> getCandidateDetail(String candidateId);
   Future<Map<String, dynamic>> sendContactRequest(String candidateId);
@@ -20,57 +16,6 @@ class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
   final DioClient _dioClient;
 
   CandidateRemoteDataSourceImpl(this._dioClient);
-
-  @override
-  Future<List<CandidateEntity>> getCandidates({String? search}) async {
-    final response = await _dioClient.dio.get<dynamic>(
-      ApiEndpoints.jobSeekers,
-      queryParameters: search != null && search.trim().isNotEmpty
-          ? {'search': search.trim()}
-          : null,
-    );
-
-    final body = response.data;
-    if (body is Map<String, dynamic>) {
-      final rawData = body['data'];
-      if (rawData is List) {
-        final models = rawData
-            .map(
-              (item) => CandidateModel.fromJson(item as Map<String, dynamic>),
-            )
-            .toList();
-
-        // If candidate list response lacks experience_level and has 0 years,
-        // enrich from detail endpoint in parallel so list card matches profile exactly
-        return Future.wait(
-          models.map((model) async {
-            if (model.experienceYears.isEmpty) {
-              try {
-                final detail = await getCandidateDetail(model.id);
-                if (detail.experienceYears.isNotEmpty) {
-                  return model.copyWith(
-                    experienceYears: detail.experienceYears,
-                    bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
-                    currentCountry: detail.currentCountry.isNotEmpty
-                        ? detail.currentCountry
-                        : model.currentCountry,
-                    targetCountries: detail.targetCountries.isNotEmpty
-                        ? detail.targetCountries
-                        : model.targetCountries,
-                    profession: detail.profession.isNotEmpty
-                        ? detail.profession
-                        : model.profession,
-                  );
-                }
-              } on Object catch (_) {}
-            }
-            return model;
-          }),
-        );
-      }
-    }
-    throw const ServerException(500, 'Invalid response from server', null);
-  }
 
   @override
   Future<CandidateEntity> getCandidateDetail(String candidateId) async {
@@ -103,55 +48,6 @@ class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
           }
         }
         return CandidateModel.fromJson(candidateJson);
-      }
-    }
-    throw const ServerException(500, 'Invalid response from server', null);
-  }
-
-  @override
-  Future<List<CandidateEntity>> filterCandidates(
-    CandidateFilterEntity filter,
-  ) async => getCandidates(search: filter.searchQuery);
-
-  @override
-  Future<List<CandidateEntity>> getSavedCandidates() async {
-    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.bookmarks);
-    final body = response.data;
-    if (body is Map<String, dynamic>) {
-      final rawData = body['data'];
-      if (rawData is List) {
-        final models = rawData.map((item) {
-          final map = Map<String, dynamic>.from(item as Map);
-          map['is_bookmarked'] = true;
-          return CandidateModel.fromJson(map);
-        }).toList();
-
-        return Future.wait(
-          models.map((model) async {
-            if (model.experienceYears.isEmpty) {
-              try {
-                final detail = await getCandidateDetail(model.id);
-                if (detail.experienceYears.isNotEmpty) {
-                  return model.copyWith(
-                    experienceYears: detail.experienceYears,
-                    bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
-                    currentCountry: detail.currentCountry.isNotEmpty
-                        ? detail.currentCountry
-                        : model.currentCountry,
-                    targetCountries: detail.targetCountries.isNotEmpty
-                        ? detail.targetCountries
-                        : model.targetCountries,
-                    profession: detail.profession.isNotEmpty
-                        ? detail.profession
-                        : model.profession,
-                    isSaved: true,
-                  );
-                }
-              } on Object catch (_) {}
-            }
-            return model.copyWith(isSaved: true);
-          }),
-        );
       }
     }
     throw const ServerException(500, 'Invalid response from server', null);

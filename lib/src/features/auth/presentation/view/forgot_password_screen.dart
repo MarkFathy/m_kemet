@@ -86,7 +86,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
               arguments: OtpScreenArgs(
                 email: _accountController.text.trim(),
                 userType: widget.userType,
-                isPasswordReset: true,
+                flowType: OtpFlowType.passwordReset,
               ),
             ),
           );

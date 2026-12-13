@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
@@ -10,28 +10,25 @@ import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_ty
 abstract class AuthRepository {
   Future<Either<Failure, AuthEntity>> registerCandidate({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
     required int currentCountryId,
     required String birthDate,
     required int genderId,
-    /* Email optional */
-    String? email,
+    String? phone,
   });
 
   Future<Either<Failure, AuthEntity>> registerCompany({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    /* Email optional */
-    String? email,
+    String? phone,
   });
 
   Future<Either<Failure, AuthEntity>> login({
-    /* required String email, */
-    required String phone,
+    required String email,
     required String password,
     UserType? expectedUserType,
   });

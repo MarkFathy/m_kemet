@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthEntity {
 
- String? get accessToken; String? get refreshToken; String? get tokenType; UserEntity? get user; String? get message;
+ String? get accessToken; String? get refreshToken; String? get tokenType; UserEntity? get user; String? get message; bool get requiresOtp;
 /// Create a copy of AuthEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AuthEntityCopyWith<AuthEntity> get copyWith => _$AuthEntityCopyWithImpl<AuthEnt
 @override
 bool operator ==(Object other) {
   final _this = this as AuthEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntity&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.tokenType, _this.tokenType) || other.tokenType == _this.tokenType)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.message, _this.message) || other.message == _this.message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntity&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.tokenType, _this.tokenType) || other.tokenType == _this.tokenType)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.requiresOtp, _this.requiresOtp) || other.requiresOtp == _this.requiresOtp));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AuthEntity;
-  return Object.hash(runtimeType,_this.accessToken,_this.refreshToken,_this.tokenType,_this.user,_this.message);
+  return Object.hash(runtimeType,_this.accessToken,_this.refreshToken,_this.tokenType,_this.user,_this.message,_this.requiresOtp);
 }
 
 @override
 String toString() {
   final _this = this as AuthEntity;
-  return 'AuthEntity(accessToken: ${_this.accessToken}, refreshToken: ${_this.refreshToken}, tokenType: ${_this.tokenType}, user: ${_this.user}, message: ${_this.message})';
+  return 'AuthEntity(accessToken: ${_this.accessToken}, refreshToken: ${_this.refreshToken}, tokenType: ${_this.tokenType}, user: ${_this.user}, message: ${_this.message}, requiresOtp: ${_this.requiresOtp})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AuthEntityCopyWith<$Res>  {
   factory $AuthEntityCopyWith(AuthEntity value, $Res Function(AuthEntity) _then) = _$AuthEntityCopyWithImpl;
 @useResult
 $Res call({
- String? accessToken, String? refreshToken, String? tokenType, UserEntity? user, String? message
+ String? accessToken, String? refreshToken, String? tokenType, UserEntity? user, String? message, bool requiresOtp
 });
 
 
@@ -68,14 +68,15 @@ class _$AuthEntityCopyWithImpl<$Res>
 
 /// Create a copy of AuthEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? tokenType = freezed,Object? user = freezed,Object? message = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? tokenType = freezed,Object? user = freezed,Object? message = freezed,Object? requiresOtp = null,}) {
   return _then(AuthEntity(
 accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
 as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,requiresOtp: null == requiresOtp ? _self.requiresOtp : requiresOtp // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of AuthEntity
@@ -172,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message,  bool requiresOtp)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthEntity() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message,_that.requiresOtp);case _:
   return orElse();
 
 }
@@ -193,10 +194,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message,  bool requiresOtp)  $default,) {final _that = this;
 switch (_that) {
 case _AuthEntity():
-return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message,_that.requiresOtp);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +214,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? accessToken,  String? refreshToken,  String? tokenType,  UserEntity? user,  String? message,  bool requiresOtp)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthEntity() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,_that.message,_that.requiresOtp);case _:
   return null;
 
 }
@@ -228,7 +229,7 @@ return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.user,
 
 
 class _AuthEntity implements AuthEntity {
-  const _AuthEntity({this.accessToken, this.refreshToken, this.tokenType, this.user, this.message});
+  const _AuthEntity({this.accessToken, this.refreshToken, this.tokenType, this.user, this.message, this.requiresOtp = false});
   
 
 @override final  String? accessToken;
@@ -236,6 +237,7 @@ class _AuthEntity implements AuthEntity {
 @override final  String? tokenType;
 @override final  UserEntity? user;
 @override final  String? message;
+@override@JsonKey() final  bool requiresOtp;
 
 /// Create a copy of AuthEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +249,18 @@ _$AuthEntityCopyWith<_AuthEntity> get copyWith => __$AuthEntityCopyWithImpl<_Aut
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.user, user) || other.user == user)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.user, user) || other.user == user)&&(identical(other.message, message) || other.message == message)&&(identical(other.requiresOtp, requiresOtp) || other.requiresOtp == requiresOtp));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,accessToken,refreshToken,tokenType,user,message);
+    return Object.hash(runtimeType,accessToken,refreshToken,tokenType,user,message,requiresOtp);
 }
 
 @override
 String toString() {
-    return 'AuthEntity(accessToken: $accessToken, refreshToken: $refreshToken, tokenType: $tokenType, user: $user, message: $message)';
+    return 'AuthEntity(accessToken: $accessToken, refreshToken: $refreshToken, tokenType: $tokenType, user: $user, message: $message, requiresOtp: $requiresOtp)';
 }
 
 
@@ -269,7 +271,7 @@ abstract mixin class _$AuthEntityCopyWith<$Res> implements $AuthEntityCopyWith<$
   factory _$AuthEntityCopyWith(_AuthEntity value, $Res Function(_AuthEntity) _then) = __$AuthEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String? accessToken, String? refreshToken, String? tokenType, UserEntity? user, String? message
+ String? accessToken, String? refreshToken, String? tokenType, UserEntity? user, String? message, bool requiresOtp
 });
 
 
@@ -286,14 +288,15 @@ class __$AuthEntityCopyWithImpl<$Res>
 
 /// Create a copy of AuthEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? tokenType = freezed,Object? user = freezed,Object? message = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? tokenType = freezed,Object? user = freezed,Object? message = freezed,Object? requiresOtp = null,}) {
   return _then(_AuthEntity(
 accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
 as String?,tokenType: freezed == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,requiresOtp: null == requiresOtp ? _self.requiresOtp : requiresOtp // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

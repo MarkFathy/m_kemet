@@ -29,13 +29,45 @@ class ErrorInterceptor extends Interceptor {
     final statusCode = response?.statusCode ?? 0;
     final message = _extractMessage(response) ?? err.message ?? 'Unknown error';
     final validationIssues = _extractValidationIssues(response);
+    final responseData = _extractResponseData(response);
+    final retryAfterSeconds = _extractRetryAfterSeconds(response, responseData);
 
     final appException = switch (statusCode) {
-      400 => BadRequestException(statusCode, message, validationIssues),
-      401 => UnauthorizedException(statusCode, message, validationIssues),
-      404 => NotFoundException(statusCode, message, validationIssues),
-      409 => ConflictException(statusCode, message, validationIssues),
-      _ => FetchDataException(statusCode, message, validationIssues),
+      400 => BadRequestException(
+        statusCode,
+        message,
+        validationIssues,
+        responseData: responseData,
+        retryAfterSeconds: retryAfterSeconds,
+      ),
+      401 => UnauthorizedException(
+        statusCode,
+        message,
+        validationIssues,
+        responseData: responseData,
+        retryAfterSeconds: retryAfterSeconds,
+      ),
+      404 => NotFoundException(
+        statusCode,
+        message,
+        validationIssues,
+        responseData: responseData,
+        retryAfterSeconds: retryAfterSeconds,
+      ),
+      409 => ConflictException(
+        statusCode,
+        message,
+        validationIssues,
+        responseData: responseData,
+        retryAfterSeconds: retryAfterSeconds,
+      ),
+      _ => FetchDataException(
+        statusCode,
+        message,
+        validationIssues,
+        responseData: responseData,
+        retryAfterSeconds: retryAfterSeconds,
+      ),
     };
 
     handler.reject(err.copyWith(error: appException), true);
@@ -93,6 +125,54 @@ class ErrorInterceptor extends Interceptor {
             data['title'] as String?;
       }
     } on Object catch (_) {}
+    return null;
+  }
+
+  /// Extracts the structured JSON map body when available so callers can
+  /// inspect backend error codes or flags (e.g. unverified account, cooldown).
+  Map<String, dynamic>? _extractResponseData(Response<dynamic>? response) {
+    final data = response?.data;
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return null;
+  }
+
+  /// Extracts cooldown / rate-limit seconds from `Retry-After` header or body.
+  int? _extractRetryAfterSeconds(
+    Response<dynamic>? response,
+    Map<String, dynamic>? body,
+  ) {
+    final headerVal = response?.headers.value('retry-after');
+    if (headerVal != null) {
+      final parsed = int.tryParse(headerVal.trim());
+      if (parsed != null && parsed > 0) return parsed;
+    }
+
+    if (body == null) return null;
+    final nested = body['data'] is Map
+        ? Map<String, dynamic>.from(body['data'] as Map)
+        : null;
+
+    for (final source in [body, nested]) {
+      if (source == null) continue;
+      for (final key in const [
+        'retry_after',
+        'remaining_seconds',
+        'wait_seconds',
+        'cooldown_seconds',
+        'seconds_remaining',
+        'seconds',
+      ]) {
+        final raw = source[key];
+        if (raw is int && raw > 0) return raw;
+        if (raw is num && raw > 0) return raw.ceil();
+        if (raw is String) {
+          final parsed = int.tryParse(raw.trim());
+          if (parsed != null && parsed > 0) return parsed;
+        }
+      }
+    }
+
     return null;
   }
 

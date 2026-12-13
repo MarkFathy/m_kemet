@@ -23,6 +23,7 @@
         android:label="M Kemet"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:requestLegacyExternalStorage="true">
         <!-- FCM default notification channel matching NotificationService.channelKey -->

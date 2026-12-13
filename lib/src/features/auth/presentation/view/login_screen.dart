@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:m_kemet/src/config/res/font_manager.dart';
+import 'package:m_kemet/src/config/res/text_style_extensions.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
@@ -18,14 +20,23 @@ import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
 import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
+import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/widgets/auth_widgets.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 import 'package:material_ui/material_ui.dart';
 
+class LoginScreenArgs {
+  final UserType? userType;
+  final String? initialEmail;
+
+  const LoginScreenArgs({this.userType, this.initialEmail});
+}
+
 class LoginScreen extends StatelessWidget {
   final UserType? userType;
+  final String? initialEmail;
 
-  const LoginScreen({super.key, this.userType});
+  const LoginScreen({super.key, this.userType, this.initialEmail});
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +44,16 @@ class LoginScreen extends StatelessWidget {
 
     return BlocProvider<AuthBloc>(
       create: (context) => sl<AuthBloc>()..setUserType(selectedType),
-      child: _LoginView(userType: selectedType),
+      child: _LoginView(userType: selectedType, initialEmail: initialEmail),
     );
   }
 }
 
 class _LoginView extends StatefulWidget {
   final UserType userType;
+  final String? initialEmail;
 
-  const _LoginView({required this.userType});
+  const _LoginView({required this.userType, this.initialEmail});
 
   @override
   State<_LoginView> createState() => _LoginViewState();
@@ -49,15 +61,19 @@ class _LoginView extends StatefulWidget {
 
 class _LoginViewState extends State<_LoginView> {
   final _formKey = GlobalKey<FormState>();
-  /* final _emailController = TextEditingController(); */
-  final _phoneController = TextEditingController();
+  late final TextEditingController _emailController;
   final _passwordController = TextEditingController();
   bool _isCheckingProfile = false;
 
   @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail ?? '');
+  }
+
+  @override
   void dispose() {
-    /* _emailController.dispose(); */
-    _phoneController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -67,8 +83,7 @@ class _LoginViewState extends State<_LoginView> {
     if (_formKey.currentState?.validate() ?? false) {
       unawaited(
         context.read<AuthBloc>().login(
-          /* email: _emailController.text.trim(), */
-          phone: _phoneController.text.trim(),
+          email: _emailController.text.trim(),
           password: _passwordController.text,
           fallbackUserType: widget.userType,
         ),
@@ -84,6 +99,25 @@ class _LoginViewState extends State<_LoginView> {
       listener: (context, state) {
         if (state.status == AuthStatus.error && state.errorMessage != null) {
           CustomSnackBar.showError(context, message: state.errorMessage!);
+        } else if (state.status == AuthStatus.otpRequired) {
+          final email = state.pendingEmail ?? _emailController.text.trim();
+          CustomSnackBar.showInfo(
+            context,
+            message:
+                state.successMessage ??
+                S.of(context).accountNotVerifiedOtpMessage,
+          );
+          unawaited(
+            Go.toNamed(
+              NamedRoutes.otpVerification,
+              arguments: OtpScreenArgs(
+                email: email,
+                userType: state.userType ?? widget.userType,
+                flowType: OtpFlowType.unverifiedLogin,
+                autoResend: state.shouldAutoResendOtp,
+              ),
+            ),
+          );
         } else if (state.status == AuthStatus.loginSuccess ||
             state.status == AuthStatus.authenticated) {
           CustomSnackBar.showSuccess(
@@ -142,39 +176,24 @@ class _LoginViewState extends State<_LoginView> {
 
                   36.szH,
 
-                  // Phone Input (Replaces email input as per client request)
-                  DefaultTextField(
-                    controller: _phoneController,
-                    label: S.of(context).phoneLabel,
-                    hint: S.of(context).phoneHint,
-                    isPhone: true,
-                    prefixIcon: const Icon(
-                      Icons.phone_outlined,
-                      color: AppColors.greyColor,
-                      size: 20,
-                    ),
-                    validator: (value) => Validators.validatePhone(
-                      value,
-                      emptyMessage: S.of(context).phoneHint,
-                      invalidMessage: S.of(context).phoneValidationMessage,
-                    ),
-                  ),
-
-                  /*
-                  // Email Input (Commented out as per client request)
+                  // Email Input (Primary login identifier)
                   DefaultTextField(
                     controller: _emailController,
                     label: S.of(context).emailLabel,
                     hint: S.of(context).emailHint,
                     inputType: TextInputType.emailAddress,
-                    prefixIcon: const Icon(Icons.email_outlined, color: AppColors.greyColor, size: 20),
+                    prefixIcon: const Icon(
+                      Icons.email_outlined,
+                      color: AppColors.greyColor,
+                      size: 20,
+                    ),
                     validator: (value) => Validators.validateEmail(
                       value,
                       emptyMessage: S.of(context).emailHint,
                       invalidMessage: S.of(context).emailValidationMessage,
                     ),
                   ),
-                  */
+
                   20.szH,
 
                   // Password Input
@@ -198,21 +217,23 @@ class _LoginViewState extends State<_LoginView> {
 
                   12.szH,
 
-                  /*
-                  // Forgot Password Link (Commented out as per client request)
+                  // Forgot Password Link
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: TextButton(
-                      onPressed: () {
-                        Go.toNamed(NamedRoutes.forgotPassword, arguments: widget.userType);
-                      },
+                      onPressed: () => unawaited(
+                        Go.toNamed(
+                          NamedRoutes.forgotPassword,
+                          arguments: widget.userType,
+                        ),
+                      ),
                       child: Text(
                         S.of(context).forgotPassword,
                         style: getTextStyle().darkNavy.w600.s14,
                       ),
                     ),
                   ),
-                  */
+
                   24.szH,
 
                   // Login Action Button
@@ -228,9 +249,11 @@ class _LoginViewState extends State<_LoginView> {
                   AuthSwitchPrompt(
                     promptText: S.of(context).dontHaveAccount,
                     actionText: S.of(context).signUpNow,
-                    onAction: () => Go.offNamed(
-                      NamedRoutes.register,
-                      arguments: widget.userType,
+                    onAction: () => unawaited(
+                      Go.offNamed(
+                        NamedRoutes.register,
+                        arguments: widget.userType,
+                      ),
                     ),
                   ),
 

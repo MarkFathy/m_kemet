@@ -34,12 +34,12 @@ class RegisterCompanyRequested extends AuthEvent {
 }
 
 class LoginRequested extends AuthEvent {
-  final String phone;
+  final String email;
   final String password;
   final UserType? fallbackUserType;
 
   const LoginRequested({
-    required this.phone,
+    required this.email,
     required this.password,
     this.fallbackUserType,
   });
@@ -59,8 +59,15 @@ class OtpVerifyRequested extends AuthEvent {
 
 class OtpResendRequested extends AuthEvent {
   final String email;
+  final bool isAutoResend;
 
-  const OtpResendRequested(this.email);
+  const OtpResendRequested(this.email, {this.isAutoResend = false});
+}
+
+class ResetOtpResendRequested extends AuthEvent {
+  final String email;
+
+  const ResetOtpResendRequested(this.email);
 }
 
 class ForgotPasswordRequested extends AuthEvent {

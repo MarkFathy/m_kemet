@@ -32,8 +32,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "acceptTermsRequired": MessageLookupByLibrary.simpleMessage(
       "يرجى الموافقة على الشروط والأحكام لإتمام عملية التسجيل",
     ),
+    "accountAlreadyVerifiedMessage": MessageLookupByLibrary.simpleMessage(
+      "تم تفعيل حسابك بالفعل، يمكنك تسجيل الدخول الآن.",
+    ),
     "accountAndProfileDetailsTitle": MessageLookupByLibrary.simpleMessage(
       "بيانات الحساب والملف الشخصي",
+    ),
+    "accountNotVerifiedOtpMessage": MessageLookupByLibrary.simpleMessage(
+      "حسابك غير مفعّل بعد، جاري إرسال رمز التحقق إلى بريدك الإلكتروني.",
     ),
     "activeFilters": MessageLookupByLibrary.simpleMessage("الفلاتر النشطة"),
     "ageLabel": MessageLookupByLibrary.simpleMessage("العمر"),
@@ -287,7 +293,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "filterTitle": MessageLookupByLibrary.simpleMessage("تصفية نتائج البحث"),
     "forgotPassword": MessageLookupByLibrary.simpleMessage("نسيت كلمة المرور؟"),
     "forgotPasswordSub": MessageLookupByLibrary.simpleMessage(
-      "أدخل البريد الإلكتروني أو رقم الهاتف المسجل بحسابك وسنرسل لك رمز التحقق لاستعادة الحساب.",
+      "أدخل البريد الإلكتروني المسجل بحسابك وسنرسل لك رمز التحقق لاستعادة كلمة المرور.",
     ),
     "forgotPasswordTitle": MessageLookupByLibrary.simpleMessage(
       "استعادة كلمة المرور",
@@ -549,6 +555,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingTitle3": MessageLookupByLibrary.simpleMessage(
       "وصول لفرص عمل خارج بلدك بسهولة",
     ),
+    "otpAlreadySentHint": MessageLookupByLibrary.simpleMessage(
+      "تم إرسال رمز التحقق مؤخراً، يمكنك إدخاله أو الانتظار لإعادة الإرسال.",
+    ),
     "otpIncomplete": MessageLookupByLibrary.simpleMessage(
       "يرجى إدخال رمز التحقق كاملاً (6 أرقام)",
     ),
@@ -558,8 +567,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "otpSentSuccess": MessageLookupByLibrary.simpleMessage(
       "تم إرسال رمز التحقق بنجاح",
     ),
+    "otpSpamHint": MessageLookupByLibrary.simpleMessage(
+      "لم يصلك الرمز؟ تحقق من مجلد الرسائل غير المرغوب فيها (Spam).",
+    ),
     "otpSubtitle": MessageLookupByLibrary.simpleMessage(
-      "يرجى إدخال رمز التحقق المكون من 6 أرقام المرسل إليك",
+      "يرجى إدخال رمز التحقق المكون من 6 أرقام المرسل إلى بريدك الإلكتروني",
     ),
     "otpTitle": MessageLookupByLibrary.simpleMessage("التحقق من رمز OTP"),
     "otpVerifiedSuccessMessage": MessageLookupByLibrary.simpleMessage(

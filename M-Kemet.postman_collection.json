@@ -2,31 +2,77 @@
   "info": {
     "_postman_id": "8a3f912c-4b5c-4d8e-9f12-3a4b5c6d7e8f",
     "name": "M-Kemet",
-    "description": "Postman Collection for M-Kemet Employment Agency Platform (أم كميت) - كل الـ endpoints مع كل الحقول.",
+    "description": "Postman Collection كاملة لمنصة أم كميت (M-Kemet) تغطي جميع مسارات الـ API الحالية (Auth, OTP, Password Reset, Candidate Profile & Files, Job Seekers, Companies, Contact Requests, Bookmarks, Notifications & FCM, Lookup Data & Terms).\n\nملاحظات مهمة:\n- يمكنك تغيير قيمة المتغير base_url بين البيئة المحلية (http://127.0.0.1:8000) أو السيرفر الحي (https://m-kemet.aqarmousa.com).\n- اللغة تُحدد عبر الهيدر Accept-Language (ar أو en) من المتغير {{lang}}.\n- عند نجاح Login أو Verify OTP أو Refresh Token يتم حفظ {{auth_token}} و {{refresh_token}} تلقائياً.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base_url",
       "value": "http://127.0.0.1:8000",
-      "type": "string"
+      "type": "string",
+      "description": "البيئة المحلية: http://127.0.0.1:8000 | السيرفر الحي: https://m-kemet.aqarmousa.com"
+    },
+    {
+      "key": "prod_url",
+      "value": "https://m-kemet.aqarmousa.com",
+      "type": "string",
+      "description": "رابط السيرفر الحي (للمرجعية أو النسخ إلى base_url)"
+    },
+    {
+      "key": "lang",
+      "value": "ar",
+      "type": "string",
+      "description": "لغة الاستجابة: ar أو en"
     },
     {
       "key": "auth_token",
       "value": "",
       "type": "string",
-      "description": "يُملأ تلقائياً بعد تسجيل الدخول أو التفعيل"
+      "description": "يُحفظ تلقائياً بعد Login أو Verify OTP أو Refresh Token"
     },
     {
       "key": "refresh_token",
       "value": "",
       "type": "string",
-      "description": "يُملأ تلقائياً بعد تسجيل الدخول"
+      "description": "يُحفظ تلقائياً بعد Login أو Verify OTP أو Refresh Token"
+    },
+    {
+      "key": "candidate_id",
+      "value": "1",
+      "type": "string",
+      "description": "يقبل User ID أو Profile ID للباحث عن عمل"
+    },
+    {
+      "key": "company_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "document_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "video_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notification_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "term_id",
+      "value": "1",
+      "type": "string",
+      "description": "يقبل ID أو slug"
     }
   ],
   "item": [
     {
-      "name": "🔐 Authentication & Registration",
+      "name": "🔐 Authentication & Accounts",
+      "description": "تسجيل الباحثين والشركات، التحقق بـ OTP، تسجيل الدخول بالهاتف أو البريد، تجديد التوكن، وحذف الحساب.",
       "item": [
         {
           "name": "Register Candidate (تسجيل باحث عن عمل)",
@@ -34,7 +80,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "description": "ar أو en", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "description": "ar أو en", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -47,7 +93,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "register", "candidate"]
             },
-            "description": "تسجيل حساب باحث عن عمل جديد"
+            "description": "تسجيل حساب باحث عن عمل جديد.\n- الحقول: email و phone كلاهما nullable بشرط إرسال أحدهما على الأقل (required_without).\n- password: بحد أدنى 8 أحرف مع password_confirmation."
           },
           "response": []
         },
@@ -57,12 +103,12 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"شركة أم كميت للحلول البرمجية\",\n    \"phone\": \"0507654321\",\n    \"email\": \"company@example.com\",\n    \"password\": \"Password123#\",\n    \"password_confirmation\": \"Password123#\"\n}",
+              "raw": "{\n    \"company_name\": \"شركة أم كميت للحلول البرمجية\",\n    \"name\": \"اسم المسؤول\",\n    \"phone\": \"0507654321\",\n    \"email\": \"company@example.com\",\n    \"password\": \"Password123#\",\n    \"password_confirmation\": \"Password123#\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": {
@@ -70,17 +116,32 @@
               "host": ["{{base_url}}"],
               "path": ["api", "register", "company"]
             },
-            "description": "تسجيل حساب شركة جديدة"
+            "description": "تسجيل حساب شركة جديدة.\n- company_name: مطلوب.\n- name: اختياري.\n- phone و email: كلاهما nullable بشرط إرسال أحدهما على الأقل (required_without).\n- password: بحد أدنى 8 أحرف مع password_confirmation."
           },
           "response": []
         },
         {
           "name": "Verify OTP (تفعيل الحساب)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.status && res.data) {",
+                  "    if (res.data.auth_token) pm.collectionVariables.set('auth_token', res.data.auth_token);",
+                  "    if (res.data.refresh_token) pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -93,7 +154,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "verify-otp"]
             },
-            "description": "تفعيل الحساب برمز OTP المكون من 6 أرقام"
+            "description": "تفعيل الحساب برمز OTP من نوع register (مكون من 6 أحرف عبر email)، وتوليد auth_token و refresh_token."
           },
           "response": []
         },
@@ -103,7 +164,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -116,22 +177,37 @@
               "host": ["{{base_url}}"],
               "path": ["api", "resend-otp"]
             },
-            "description": "إعادة إرسال رمز التحقق إلى البريد الإلكتروني"
+            "description": "إنشاء وإرسال رمز تحقق OTP (نوع register) إلى البريد الإلكتروني عبر الـ Queue مع حماية انتظار دقيقتين."
           },
           "response": []
         },
         {
-          "name": "Login (تسجيل الدخول)",
+          "name": "Login (تسجيل الدخول - هاتف أو بريد)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.status && res.data) {",
+                  "    if (res.data.auth_token) pm.collectionVariables.set('auth_token', res.data.auth_token);",
+                  "    if (res.data.refresh_token) pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"email\": \"candidate@example.com\",\n    \"password\": \"Password123#\"\n}",
+              "raw": "{\n    \"login\": \"candidate@example.com\",\n    \"password\": \"Password123#\"\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": {
@@ -139,17 +215,32 @@
               "host": ["{{base_url}}"],
               "path": ["api", "login"]
             },
-            "description": "تسجيل الدخول والحصول على access_token و refresh_token"
+            "description": "تسجيل الدخول وحفظ auth_token و refresh_token تلقائياً.\nيمكن إرسال أحد الحقول التالية مع password:\n- login: يقبل رقم الهاتف أو البريد الإلكتروني\n- phone: رقم الهاتف\n- email: البريد الإلكتروني"
           },
           "response": []
         },
         {
           "name": "Refresh Token (تجديد التوكن)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.status && res.data) {",
+                  "    if (res.data.auth_token) pm.collectionVariables.set('auth_token', res.data.auth_token);",
+                  "    if (res.data.refresh_token) pm.collectionVariables.set('refresh_token', res.data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -162,7 +253,79 @@
               "host": ["{{base_url}}"],
               "path": ["api", "refresh-token"]
             },
-            "description": "تجديد الـ access token باستخدام الـ refresh token"
+            "description": "تجديد auth_token باستخدام refresh_token وحفظ التوكنات الجديدة تلقائياً."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Profile (جلب بيانات المستخدم)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            },
+            "description": "جلب بيانات المستخدم الأساسية للمستخدم المسجل (candidate أو company)."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (تسجيل الخروج)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            },
+            "description": "تسجيل الخروج من الجهاز الحالي فقط (يحذف currentAccessToken)."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout All Devices (خروج من كل الأجهزة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout-all"]
+            },
+            "description": "إلغاء جميع auth tokens و refresh tokens للمستخدم."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Account (حذف الحساب نهائياً)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/delete-account",
+              "host": ["{{base_url}}"],
+              "path": ["api", "delete-account"]
+            },
+            "description": "حذف الحساب بالكامل مع ملفات المستندات والفيديو من التخزين وإلغاء التوكنات وإرسال إشعار للإدارة."
           },
           "response": []
         }
@@ -170,14 +333,15 @@
     },
     {
       "name": "🔑 Password Reset (استعادة كلمة المرور)",
+      "description": "مسارات استعادة كلمة المرور عبر البريد الإلكتروني (تعتمد على email و Queue لإرسال OtpMail).",
       "item": [
         {
-          "name": "Forgot Password (نسيت كلمة المرور)",
+          "name": "Forgot Password (إرسال رمز الاستعادة)",
           "request": {
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -190,7 +354,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "forgot-password"]
             },
-            "description": "إرسال رمز OTP لإعادة تعيين كلمة المرور"
+            "description": "إرسال رمز OTP (من 6 أرقام صالح لمدة 5 دقائق) إلى البريد الإلكتروني لإعادة تعيين كلمة المرور."
           },
           "response": []
         },
@@ -200,7 +364,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -212,7 +376,8 @@
               "raw": "{{base_url}}/api/verify-reset-otp",
               "host": ["{{base_url}}"],
               "path": ["api", "verify-reset-otp"]
-            }
+            },
+            "description": "التحقق من صحة رمز OTP الخاص باستعادة كلمة المرور بدون حذفه تمهيداً لإرساله مع reset-password."
           },
           "response": []
         },
@@ -222,7 +387,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
@@ -234,74 +399,16 @@
               "raw": "{{base_url}}/api/reset-password",
               "host": ["{{base_url}}"],
               "path": ["api", "reset-password"]
-            }
+            },
+            "description": "إعادة تعيين كلمة المرور (بحد أدنى 8 أحرف مع التأكيد) بعد التحقق من الـ OTP ثم حذفه وإبطال جميع التوكنات السابقة."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "👤 User Profile & Sessions (محمية بـ Sanctum)",
-      "item": [
-        {
-          "name": "Get My Profile (جلب بيانات المستخدم)",
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/profile",
-              "host": ["{{base_url}}"],
-              "path": ["api", "profile"]
-            },
-            "description": "جلب بيانات المستخدم الأساسية (للكل - candidate و company)"
-          },
-          "response": []
-        },
-        {
-          "name": "Logout (تسجيل الخروج)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/logout",
-              "host": ["{{base_url}}"],
-              "path": ["api", "logout"]
-            },
-            "description": "تسجيل الخروج من الجهاز الحالي فقط"
-          },
-          "response": []
-        },
-        {
-          "name": "Logout All Devices (خروج من كل الأجهزة)",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
-              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/logout-all",
-              "host": ["{{base_url}}"],
-              "path": ["api", "logout-all"]
-            },
-            "description": "تسجيل الخروج من جميع الأجهزة"
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "🧑‍💼 Candidate Profile (ملف الباحث عن عمل)",
-      "description": "كل المسارات هنا محمية بـ auth:sanctum + middleware candidate (للباحثين فقط)",
+      "name": "🧑‍💼 Candidate Profile & Files (الباحث عن عمل)",
+      "description": "مسارات /api/candidate/* محمية بـ auth:sanctum + middleware candidate (لحسابات الباحثين عن عمل فقط).",
       "item": [
         {
           "name": "Get Candidate Profile (جلب الملف الشخصي)",
@@ -309,7 +416,7 @@
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "description": "ar أو en", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "url": {
@@ -317,7 +424,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "my-document"]
             },
-            "description": "جلب الملف الشخصي الكامل للباحث عن عمل مع كل البيانات والمستندات"
+            "description": "جلب الملف الشخصي الكامل للباحث عن عمل مع المستندات والفيديو."
           },
           "response": []
         },
@@ -327,13 +434,13 @@
             "method": "PUT",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
               { "key": "Content-Type", "value": "application/json", "type": "text" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"name\": \"أحمد عبد العزيز\",\n    \"birth_date\": \"1996-05-15\",\n    \"gender_id\": 1,\n    \"current_country_id\": 1,\n    \"qualification\": \"بكالوريوس حاسبات ومعلومات\",\n    \"sub_specialization\": \"هندسة البرمجيات\",\n    \"experience_years\": 3,\n    \"experience_level_id\": 2,\n    \"expected_salary\": 8000,\n    \"willing_to_travel\": true,\n    \"languages\": [\"العربية\", \"الإنجليزية\"],\n    \"skills\": [\"Laravel\", \"Vue.js\", \"MySQL\", \"Docker\"],\n    \"summary\": \"مطور ويب متكامل بخبرة 3 سنوات في بناء تطبيقات الويب باستخدام Laravel و Vue.js\",\n    \"profession_id\": 1,\n    \"target_country_ids\": [1, 2, 3]\n}",
+              "raw": "{\n    \"name\": \"أحمد عبد العزيز\",\n    \"birth_date\": \"1996-05-15\",\n    \"gender_id\": 1,\n    \"current_country_id\": 1,\n    \"qualification_id\": 3,\n    \"sub_specialization\": \"هندسة البرمجيات\",\n    \"experience_years\": 3,\n    \"experience_level_id\": 2,\n    \"expected_salary\": 8000,\n    \"willing_to_travel\": true,\n    \"languages\": [\"العربية\", \"الإنجليزية\"],\n    \"skills\": [\"Laravel\", \"Vue.js\", \"MySQL\", \"Docker\"],\n    \"summary\": \"مطور ويب متكامل بخبرة 3 سنوات في بناء تطبيقات الويب باستخدام Laravel و Vue.js\",\n    \"profession_id\": 1,\n    \"target_country_ids\": [1, 2, 3]\n}",
               "options": { "raw": { "language": "json" } }
             },
             "url": {
@@ -341,7 +448,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "update-document"]
             },
-            "description": "تحديث الملف الشخصي - كل الحقول اختيارية (nullable) ما عدا ما هو مطلوب صراحةً\n\nالحقول:\n- name: الاسم الكامل\n- birth_date: تاريخ الميلاد (YYYY-MM-DD)\n- gender_id: معرّف الجنس (من GET /api/genders)\n- current_country_id: معرّف الدولة الحالية (من GET /api/countries)\n- qualification: المؤهل الدراسي\n- sub_specialization: التخصص الفرعي\n- experience_years: سنوات الخبرة (0-50)\n- experience_level_id: معرّف مستوى الخبرة (من GET /api/experience-levels)\n- expected_salary: الراتب المتوقع (رقم موجب)\n- willing_to_travel: الاستعداد للسفر (true/false)\n- languages: مصفوفة اللغات [\"العربية\", \"الإنجليزية\"]\n- skills: مصفوفة المهارات [\"Laravel\", \"PHP\"]\n- summary: نبذة شخصية (max 2000 حرف)\n- profession_id: معرّف المهنة (من GET /api/professions)\n- target_country_ids: مصفوفة معرّفات الدول المستهدفة للعمل"
+            "description": "تحديث الملف المهني للباحث (جميع الحقول nullable اختيارية بحسب UpdateCandidateProfileRequest)."
           },
           "response": []
         },
@@ -351,7 +458,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
@@ -360,12 +467,12 @@
                 {
                   "key": "document_type",
                   "value": "cv",
-                  "description": "نوع المستند: personal_photo | national_id | passport | cv",
+                  "description": "personal_photo | national_id | passport | cv",
                   "type": "text"
                 },
                 {
                   "key": "file",
-                  "description": "الملف - PDF أو صورة (jpeg, jpg, png) - الحد الأقصى 10MB",
+                  "description": "pdf, jpeg, jpg, png (الحد الأقصى 10MB)",
                   "type": "file",
                   "src": []
                 }
@@ -376,7 +483,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "documents"]
             },
-            "description": "رفع مستند شخصي\n\nأنواع المستندات المقبولة:\n- personal_photo → صورة شخصية (يُحفظ في public disk)\n- national_id → صورة بطاقة الهوية (يُحفظ في private disk)\n- passport → صورة جواز السفر (يُحفظ في private disk)\n- cv → السيرة الذاتية PDF (يُحفظ في private disk)\n\nالملفات المقبولة: pdf, jpeg, jpg, png\nالحد الأقصى للحجم: 10MB\n\n⚠️ لو المستند من نفس النوع موجود بالفعل، هيتم تحديثه تلقائياً"
+            "description": "رفع مستند شخصي (personal_photo, national_id, passport, cv). يتم استبدال المستند تلقائياً إذا كان مرفوعاً من نفس النوع."
           },
           "response": []
         },
@@ -386,14 +493,14 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 { "key": "document_type", "value": "cv", "type": "text" },
-                { "key": "file", "description": "ملف PDF للسيرة الذاتية (max 10MB)", "type": "file", "src": [] }
+                { "key": "file", "description": "pdf, jpeg, jpg, png (max 10MB)", "type": "file", "src": [] }
               ]
             },
             "url": {
@@ -401,7 +508,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "documents"]
             },
-            "description": "رفع السيرة الذاتية PDF"
+            "description": "رفع السيرة الذاتية."
           },
           "response": []
         },
@@ -411,14 +518,14 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 { "key": "document_type", "value": "national_id", "type": "text" },
-                { "key": "file", "description": "صورة البطاقة الوطنية (jpeg, jpg, png, pdf - max 10MB)", "type": "file", "src": [] }
+                { "key": "file", "description": "jpeg, jpg, png, pdf (max 10MB)", "type": "file", "src": [] }
               ]
             },
             "url": {
@@ -426,7 +533,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "documents"]
             },
-            "description": "رفع صورة البطاقة الوطنية"
+            "description": "رفع صورة بطاقة الهوية."
           },
           "response": []
         },
@@ -436,14 +543,14 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 { "key": "document_type", "value": "passport", "type": "text" },
-                { "key": "file", "description": "صورة جواز السفر (jpeg, jpg, png, pdf - max 10MB)", "type": "file", "src": [] }
+                { "key": "file", "description": "jpeg, jpg, png, pdf (max 10MB)", "type": "file", "src": [] }
               ]
             },
             "url": {
@@ -451,7 +558,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "documents"]
             },
-            "description": "رفع صورة جواز السفر"
+            "description": "رفع صورة جواز السفر."
           },
           "response": []
         },
@@ -461,14 +568,14 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
               "mode": "formdata",
               "formdata": [
                 { "key": "document_type", "value": "personal_photo", "type": "text" },
-                { "key": "file", "description": "الصورة الشخصية (jpeg, jpg, png - max 10MB)", "type": "file", "src": [] }
+                { "key": "file", "description": "jpeg, jpg, png (max 10MB)", "type": "file", "src": [] }
               ]
             },
             "url": {
@@ -476,7 +583,7 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "documents"]
             },
-            "description": "رفع الصورة الشخصية - تُحفظ في public disk وتكون متاحة للعرض مباشرة"
+            "description": "رفع الصورة الشخصية."
           },
           "response": []
         },
@@ -486,7 +593,7 @@
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "body": {
@@ -494,14 +601,14 @@
               "formdata": [
                 {
                   "key": "video",
-                  "description": "ملف الفيديو التعريفي (mp4, mov, avi, webm - max 50MB)",
+                  "description": "mp4, mov, avi, webm (الحد الأقصى 50MB)",
                   "type": "file",
                   "src": []
                 },
                 {
                   "key": "duration_seconds",
                   "value": "60",
-                  "description": "مدة الفيديو بالثواني (nullable - max 300 ثانية = 5 دقائق)",
+                  "description": "اختياري - الحد الأقصى 300 ثانية",
                   "type": "text"
                 }
               ]
@@ -511,33 +618,590 @@
               "host": ["{{base_url}}"],
               "path": ["api", "candidate", "video"]
             },
-            "description": "رفع الفيديو التعريفي للباحث عن عمل\n\nالصيغ المقبولة: mp4, mov, avi, webm\nالحد الأقصى للحجم: 50MB\nالحد الأقصى للمدة: 300 ثانية (5 دقائق)\n\n⚠️ لو فيه فيديو قديم هيتم استبداله تلقائياً"
+            "description": "رفع الفيديو التعريفي للباحث عن عمل (mp4, mov, avi, webm - max 50MB - max 300s)."
           },
           "response": []
         },
         {
-          "name": "View Document File (عرض/تحميل مستند)",
+          "name": "View Candidate Document File (عرض مستند الباحث - Auth)",
           "request": {
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
               { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
             ],
             "url": {
-              "raw": "{{base_url}}/api/candidate/documents/1/file",
+              "raw": "{{base_url}}/api/candidate/documents/{{document_id}}/file",
               "host": ["{{base_url}}"],
-              "path": ["api", "candidate", "documents", "1", "file"]
+              "path": ["api", "candidate", "documents", "{{document_id}}", "file"]
             },
-            "description": "عرض أو تحميل مستند خاص بالباحث عن عمل بشكل آمن\n\n- PDF → يُعرض مباشرة في المتصفح\n- صورة → تُعرض مباشرة في المتصفح\n\n⚠️ يُسمح للباحث بعرض مستنداته فقط (403 لو حاول الوصول لمستند شخص آخر)\n\nاستبدل 1 في الـ URL بـ ID المستند الصحيح"
+            "description": "عرض/بث ملف المستند عبر مسار الباحث المحمي بـ Sanctum."
+          },
+          "response": []
+        },
+        {
+          "name": "View Public / Signed Document File (عرض ملف المستند بالرابط الآمن)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "*/*", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/documents/{{document_id}}/file",
+              "host": ["{{base_url}}"],
+              "path": ["documents", "{{document_id}}", "file"],
+              "query": [
+                { "key": "expires", "value": "", "disabled": true, "description": "يُولّد تلقائياً في الرابط الموقّع بالـ API" },
+                { "key": "signature", "value": "", "disabled": true, "description": "توقيع Laravel المؤقت" }
+              ]
+            },
+            "description": "مسار البث الآمن للصور والمستندات (يسمح بالملفات العامة/المعتمدة أو بالرابط الموقّع temporarySignedRoute)."
+          },
+          "response": []
+        },
+        {
+          "name": "Stream Public Video (بث الفيديو التعريفي)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "*/*", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/videos/{{video_id}}/stream",
+              "host": ["{{base_url}}"],
+              "path": ["videos", "{{video_id}}", "stream"]
+            },
+            "description": "مسار بث الفيديو التعريفي العام من routes/web.php."
           },
           "response": []
         }
       ]
     },
     {
-      "name": "🔍 Lookup Data (بيانات مرجعية - Public)",
-      "description": "مسارات عامة لا تحتاج توكن - لجلب القوائم المرجعية",
+      "name": "👷 Job Seekers & Bookmarks (الباحثون والمفضلة)",
+      "description": "استعراض والبحث والفلترة في الباحثين عن عمل (عام)، بالإضافة لإدارة المفضلة (محمية بـ auth:sanctum).",
+      "item": [
+        {
+          "name": "List Job Seekers (قائمة الباحثين عن عمل)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" },
+                { "key": "status", "value": "approved", "disabled": true, "description": "approved | pending | rejected | all" },
+                { "key": "keyword", "value": "", "disabled": true },
+                { "key": "name", "value": "", "disabled": true },
+                { "key": "profession", "value": "", "disabled": true },
+                { "key": "skill", "value": "", "disabled": true },
+                { "key": "country_id", "value": "", "disabled": true },
+                { "key": "target_country_id", "value": "", "disabled": true },
+                { "key": "profession_id", "value": "", "disabled": true },
+                { "key": "gender_id", "value": "", "disabled": true },
+                { "key": "passport_status", "value": "", "disabled": true, "description": "approved | pending | has_passport | without_passport | 1 | 2 | 3 | 0" },
+                { "key": "min_experience", "value": "", "disabled": true },
+                { "key": "experience_level_id", "value": "", "disabled": true }
+              ]
+            },
+            "description": "جلب قائمة الباحثين عن عمل المعتمدين مع دعم Pagination وكل معاملات البحث والفلترة."
+          },
+          "response": []
+        },
+        {
+          "name": "Search Job Seekers (البحث عن باحثين)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/search?keyword=مهندس&per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "search"],
+              "query": [
+                { "key": "keyword", "value": "مهندس", "description": "مطلوب (البحث بالاسم أو المهنة أو المهارة)" },
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "البحث في الباحثين عن عمل المعتمدين باستخدام keyword (مطلوب)."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Job Seekers (فلترة الباحثين)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/filter?country_id=1&per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "filter"],
+              "query": [
+                { "key": "country_id", "value": "1", "description": "أحد الفلاتر الأربعة الأساسية مطلوب" },
+                { "key": "profession_id", "value": "1", "disabled": true },
+                { "key": "gender_id", "value": "1", "disabled": true },
+                { "key": "passport_status", "value": "approved", "disabled": true, "description": "approved | pending | has_passport | without_passport | 1 | 2 | 3 | 0" },
+                { "key": "target_country_id", "value": "", "disabled": true },
+                { "key": "min_experience", "value": "", "disabled": true },
+                { "key": "experience_level_id", "value": "", "disabled": true },
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "فلترة الباحثين عن عمل. يشترط إرسال واحد على الأقل من: country_id أو profession_id أو gender_id أو passport_status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Job Seeker Filter Options (خيارات الفلترة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/filter-options",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "filter-options"]
+            },
+            "description": "جلب خيارات الفلترة المجمعة: أعلى 6 مهن، أعلى 6 دول، الأجناس، وحالات جواز السفر."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Job Seeker Details (تفاصيل الباحث عن عمل)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/{{candidate_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "{{candidate_id}}"]
+            },
+            "description": "عرض تفاصيل الباحث عن عمل المعتمد (يقبل Profile ID أو User ID)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bookmarks (قائمة المفضلة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/bookmarks?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookmarks"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "جلب قائمة الباحثين المحفوظين في المفضلة للمستخدم المسجل."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Bookmark Job Seeker (إضافة/إزالة من المفضلة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/{{candidate_id}}/bookmark",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "{{candidate_id}}", "bookmark"]
+            },
+            "description": "إضافة الباحث للمفضلة أو إزالته منها (يقبل User ID أو Profile ID)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏢 Companies (الشركات - Public)",
+      "description": "عرض الشركات المعتمدة وتفاصيلها.",
+      "item": [
+        {
+          "name": "List Companies (قائمة الشركات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/companies?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "companies"],
+              "query": [
+                { "key": "per_page", "value": "10", "description": "من 1 إلى 100" },
+                { "key": "page", "value": "1" },
+                { "key": "profession_id", "value": "", "disabled": true },
+                { "key": "country_id", "value": "", "disabled": true },
+                { "key": "keyword", "value": "", "disabled": true, "description": "بحث بالاسم أو المجال أو السن أو المهنة" }
+              ]
+            },
+            "description": "جلب قائمة الشركات المعتمدة مع إمكانية البحث والفلترة."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Company Details (تفاصيل شركة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/companies/{{company_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "companies", "{{company_id}}"]
+            },
+            "description": "جلب تفاصيل شركة معتمدة بواسطة المعرف id."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📩 Contact Requests (طلبات التواصل والتوظيف)",
+      "description": "مسارات محمية بـ auth:sanctum لإرسال ومتابعة طلبات التواصل بين الشركات والباحثين.",
+      "item": [
+        {
+          "name": "Send Contact Request (إرسال طلب تواصل لباحث - شركة)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"notes\": \"مهتمون بالتواصل معك لمقابلة عمل\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/job-seekers/{{candidate_id}}/contact-request",
+              "host": ["{{base_url}}"],
+              "path": ["api", "job-seekers", "{{candidate_id}}", "contact-request"]
+            },
+            "description": "إرسال طلب تواصل من حساب الشركة إلى باحث عن عمل معتمد (يقبل User ID أو Profile ID، وحقل notes اختياري)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Company Contact Requests (طلبات الشركة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/company/contact-requests?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "company", "contact-requests"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "عرض طلبات التواصل المرسلة من الشركة المسجلة."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Requests (طلبات الشركة - مسار مختصر)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/my-requests?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "my-requests"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "عرض طلبات التواصل المرسلة من الشركة (محمي بـ middleware company)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Company My Requests (طلبات الشركة - company/my-requests)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/company/my-requests?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "company", "my-requests"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "عرض طلبات التواصل المرسلة من الشركة (محمي بـ middleware company)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Candidate Contact Requests (طلبات التواصل الواردة للباحث)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/candidate/contact-requests?per_page=10&page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "candidate", "contact-requests"],
+              "query": [
+                { "key": "per_page", "value": "10" },
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "عرض قائمة طلبات التواصل الواردة للباحث عن عمل المسجل."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications & FCM (الإشعارات)",
+      "description": "تسجيل FCM Token (عام ومسجل) وإدارة إشعارات المستخدم.",
+      "item": [
+        {
+          "name": "Store FCM Token - Public (تسجيل توكن الجهاز)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"fcm_device_token_here\",\n    \"device_id\": \"device_uuid_123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/fcm-token",
+              "host": ["{{base_url}}"],
+              "path": ["api", "fcm-token"]
+            },
+            "description": "حفظ/تحديث توكن Firebase للزائر أو الجهاز (device_id اختياري)."
+          },
+          "response": []
+        },
+        {
+          "name": "Store FCM Token - Authenticated User (ربط توكن بالمستخدم)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"token\": \"fcm_device_token_here\",\n    \"device_id\": \"device_uuid_123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/fcm-token-user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "fcm-token-user"]
+            },
+            "description": "حفظ/ربط توكن Firebase بالمستخدم المسجل حالياً (auth:sanctum)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification Status (حالة تفعيل الإشعارات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notification/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification", "status"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Turn On Notifications (تفعيل الإشعارات)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notification/turn-on",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification", "turn-on"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Turn Off Notifications (إيقاف الإشعارات)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notification/turn-off",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notification", "turn-off"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Notifications (قائمة الإشعارات)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                { "key": "page", "value": "1" }
+              ]
+            },
+            "description": "عرض إشعارات المستخدم والإشعارات العامة (15 إشعار في الصفحة)."
+          },
+          "response": []
+        },
+        {
+          "name": "Read Notification (تحديد إشعار كمقروء)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{notification_id}}", "read"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Read All Notifications (تحديد كل الإشعارات كمقروءة)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/read-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "read-all"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Notification (حذف إشعار)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}/delete",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "{{notification_id}}", "delete"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete All Notifications (حذف كل الإشعارات)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" },
+              { "key": "Authorization", "value": "Bearer {{auth_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/delete-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "delete-all"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔍 Lookup Data & Terms (البيانات المرجعية - Public)",
+      "description": "مسارات عامة لا تحتاج توكن - لجلب القوائم المرجعية والشروط والأحكام.",
       "item": [
         {
           "name": "Get Genders (قائمة الأجناس)",
@@ -545,14 +1209,13 @@
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" }
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
             ],
             "url": {
               "raw": "{{base_url}}/api/genders",
               "host": ["{{base_url}}"],
               "path": ["api", "genders"]
-            },
-            "description": "جلب قائمة الأجناس (ذكر / أنثى)"
+            }
           },
           "response": []
         },
@@ -562,14 +1225,46 @@
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" }
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
             ],
             "url": {
               "raw": "{{base_url}}/api/countries",
               "host": ["{{base_url}}"],
               "path": ["api", "countries"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top 6 Countries (أشهر 6 دول)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/countries/top-6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "countries", "top-6"]
             },
-            "description": "جلب قائمة الدول مع الأعلام والكودات"
+            "description": "متاح أيضاً عبر {{base_url}}/api/countries/popular"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Popular Countries (الدول الأكثر طلباً)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/countries/popular",
+              "host": ["{{base_url}}"],
+              "path": ["api", "countries", "popular"]
+            }
           },
           "response": []
         },
@@ -579,14 +1274,46 @@
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" }
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
             ],
             "url": {
               "raw": "{{base_url}}/api/professions",
               "host": ["{{base_url}}"],
               "path": ["api", "professions"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Top 6 Professions (أشهر 6 مهن)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/professions/top-6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "professions", "top-6"]
             },
-            "description": "جلب قائمة المهن المتاحة - لاستخدام الـ id في profession_id عند التحديث"
+            "description": "متاح أيضاً عبر {{base_url}}/api/professions/popular"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Popular Professions (المهن الأكثر طلباً)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/professions/popular",
+              "host": ["{{base_url}}"],
+              "path": ["api", "professions", "popular"]
+            }
           },
           "response": []
         },
@@ -596,14 +1323,62 @@
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json", "type": "text" },
-              { "key": "Accept-Language", "value": "ar", "type": "text" }
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
             ],
             "url": {
               "raw": "{{base_url}}/api/experience-levels",
               "host": ["{{base_url}}"],
               "path": ["api", "experience-levels"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Qualifications (المؤهلات الدراسية)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/qualifications",
+              "host": ["{{base_url}}"],
+              "path": ["api", "qualifications"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Terms & Conditions (الشروط والأحكام)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terms",
+              "host": ["{{base_url}}"],
+              "path": ["api", "terms"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Show Term Details (عرض بند شروط محدد)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json", "type": "text" },
+              { "key": "Accept-Language", "value": "{{lang}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/terms/{{term_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "terms", "{{term_id}}"]
             },
-            "description": "جلب مستويات الخبرة:\n- أقل من سنة\n- من سنة إلى 5 سنوات\n- من 5 إلى 8 سنوات\n- أكثر من 8 سنوات"
+            "description": "يقبل ID أو slug."
           },
           "response": []
         }

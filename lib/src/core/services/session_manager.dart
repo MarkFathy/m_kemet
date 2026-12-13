@@ -1,3 +1,4 @@
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
@@ -14,8 +15,8 @@ import 'package:m_kemet/src/features/notifications/presentation/bloc/notificatio
 class SessionManager {
   SessionManager._();
 
-  static const String _kAccessToken = 'access_token';
-  static const String _kRefreshToken = 'refresh_token';
+  static const String accessTokenKey = 'access_token';
+  static const String refreshTokenKey = 'refresh_token';
   static const String _kUserId = 'user_id';
   static const String _kUserEmail = 'user_email';
   static const String _kUserType = 'user_type';
@@ -36,7 +37,7 @@ class SessionManager {
 
   static Future<void> primeAccessTokenCache() async {
     if (_accessTokenPrimed) return;
-    _cachedAccessToken = await SecureStorage.read(_kAccessToken);
+    _cachedAccessToken = await SecureStorage.read(accessTokenKey);
     _accessTokenPrimed = true;
   }
 
@@ -47,10 +48,10 @@ class SessionManager {
     String? email,
     String? userType,
   }) async {
-    await SecureStorage.write(_kAccessToken, token);
+    await SecureStorage.write(accessTokenKey, token);
     updateCachedAccessToken(token);
     if (refreshToken != null && refreshToken.isNotEmpty) {
-      await SecureStorage.write(_kRefreshToken, refreshToken);
+      await SecureStorage.write(refreshTokenKey, refreshToken);
     }
     if (userId != null) {
       await SecureStorage.write(_kUserId, userId);
@@ -71,7 +72,7 @@ class SessionManager {
   }
 
   static Future<String?> getRefreshToken() async =>
-      SecureStorage.read(_kRefreshToken);
+      SecureStorage.read(refreshTokenKey);
 
   static Future<String?> getUserId() async => SecureStorage.read(_kUserId);
 
@@ -173,13 +174,18 @@ class SessionManager {
   }
 
   static Future<void> clearSession() async {
-    await SecureStorage.delete(_kAccessToken);
-    await SecureStorage.delete(_kRefreshToken);
+    await SecureStorage.delete(accessTokenKey);
+    await SecureStorage.delete(refreshTokenKey);
     await SecureStorage.delete(_kUserId);
     await SecureStorage.delete(_kUserEmail);
     await SecureStorage.delete(_kUserType);
     await SecureStorage.delete(_kJobSeekerProfileCompleted);
     updateCachedAccessToken(null);
+
+    // Account-scoped media must not survive into the next session on this device.
+    try {
+      await DefaultCacheManager().emptyCache();
+    } on Object catch (_) {}
 
     // Reset account-scoped singletons & caches to prevent cross-account leaks
     if (sl.isRegistered<BookmarksBloc>()) {

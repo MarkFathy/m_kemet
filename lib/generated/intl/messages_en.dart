@@ -30,8 +30,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "acceptTermsRequired": MessageLookupByLibrary.simpleMessage(
       "Please accept the Terms & Conditions to complete registration",
     ),
+    "accountAlreadyVerifiedMessage": MessageLookupByLibrary.simpleMessage(
+      "Your account is already verified. You can sign in now.",
+    ),
     "accountAndProfileDetailsTitle": MessageLookupByLibrary.simpleMessage(
       "Account & Profile Information",
+    ),
+    "accountNotVerifiedOtpMessage": MessageLookupByLibrary.simpleMessage(
+      "Your account is not verified yet. Sending a verification code to your email.",
     ),
     "activeFilters": MessageLookupByLibrary.simpleMessage("Active Filters"),
     "ageLabel": MessageLookupByLibrary.simpleMessage("Age Range"),
@@ -299,7 +305,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "forgotPassword": MessageLookupByLibrary.simpleMessage("Forgot Password?"),
     "forgotPasswordSub": MessageLookupByLibrary.simpleMessage(
-      "Enter your registered email address or phone number and we will send you a verification code.",
+      "Enter your registered email address and we will send you a verification code to reset your password.",
     ),
     "forgotPasswordTitle": MessageLookupByLibrary.simpleMessage(
       "Reset Password",
@@ -559,6 +565,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "onboardingTitle3": MessageLookupByLibrary.simpleMessage(
       "Access Job Opportunities Abroad Easily",
     ),
+    "otpAlreadySentHint": MessageLookupByLibrary.simpleMessage(
+      "A verification code was sent recently. Enter it or wait to resend.",
+    ),
     "otpIncomplete": MessageLookupByLibrary.simpleMessage(
       "Please enter the complete 6-digit verification code",
     ),
@@ -568,8 +577,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "otpSentSuccess": MessageLookupByLibrary.simpleMessage(
       "Verification code sent successfully",
     ),
+    "otpSpamHint": MessageLookupByLibrary.simpleMessage(
+      "Didn\'t see the code? Check your Spam or Junk folder.",
+    ),
     "otpSubtitle": MessageLookupByLibrary.simpleMessage(
-      "Please enter the 6-digit verification code sent to you",
+      "Please enter the 6-digit verification code sent to your email",
     ),
     "otpTitle": MessageLookupByLibrary.simpleMessage("OTP Verification"),
     "otpVerifiedSuccessMessage": MessageLookupByLibrary.simpleMessage(

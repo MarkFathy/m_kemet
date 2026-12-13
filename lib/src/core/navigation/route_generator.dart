@@ -72,7 +72,14 @@ class RouterGenerator {
         options: options,
       ),
       NamedRoutes.login => _pageRouter.build(
-        LoginScreen(userType: realArguments is UserType ? realArguments : null),
+        LoginScreen(
+          userType: realArguments is LoginScreenArgs
+              ? realArguments.userType
+              : (realArguments is UserType ? realArguments : null),
+          initialEmail: realArguments is LoginScreenArgs
+              ? realArguments.initialEmail
+              : null,
+        ),
         settings: actualSettings,
         transition: transition,
         options: options,

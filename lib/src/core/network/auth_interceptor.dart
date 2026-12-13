@@ -18,6 +18,10 @@ class AuthInterceptor extends QueuedInterceptor {
 
   final Dio _bareDio;
 
+  /// Set once a forced logout starts; reset when a new token is attached, so a
+  /// burst of 401s navigates to login exactly once per expired session.
+  bool _forceLogoutPending = false;
+
   /// Marks a request that was already retried after a token refresh, so a
   /// second 401 cannot trigger an infinite refresh loop.
   static const String _retriedKey = '_auth_retried';
@@ -30,6 +34,7 @@ class AuthInterceptor extends QueuedInterceptor {
     final token = SessionManager.cachedAccessToken;
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
+      _forceLogoutPending = false;
     }
 
     final lang = (CacheStorage.read('app_language') as String?) ?? 'ar';
@@ -79,7 +84,9 @@ class AuthInterceptor extends QueuedInterceptor {
     String? tokenToRetryWith;
 
     try {
-      final currentAccessToken = await SecureStorage.read('access_token');
+      final currentAccessToken = await SecureStorage.read(
+        SessionManager.accessTokenKey,
+      );
       final requestAuthHeader = err.requestOptions.headers['Authorization']
           ?.toString();
       final requestToken = requestAuthHeader?.replaceFirst('Bearer ', '');
@@ -91,7 +98,9 @@ class AuthInterceptor extends QueuedInterceptor {
           currentAccessToken != requestToken) {
         tokenToRetryWith = currentAccessToken;
       } else {
-        final refreshToken = await SecureStorage.read('refresh_token');
+        final refreshToken = await SecureStorage.read(
+          SessionManager.refreshTokenKey,
+        );
         if (refreshToken == null || refreshToken.isEmpty) {
           await _handleForceLogout();
           return handler.next(err);
@@ -111,10 +120,16 @@ class AuthInterceptor extends QueuedInterceptor {
             final newRefreshToken = authModel.refreshToken;
 
             if (newAccessToken != null && newAccessToken.isNotEmpty) {
-              await SecureStorage.write('access_token', newAccessToken);
+              await SecureStorage.write(
+                SessionManager.accessTokenKey,
+                newAccessToken,
+              );
               SessionManager.updateCachedAccessToken(newAccessToken);
               if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
-                await SecureStorage.write('refresh_token', newRefreshToken);
+                await SecureStorage.write(
+                  SessionManager.refreshTokenKey,
+                  newRefreshToken,
+                );
               }
               tokenToRetryWith = newAccessToken;
             }
@@ -152,6 +167,8 @@ class AuthInterceptor extends QueuedInterceptor {
   }
 
   Future<void> _handleForceLogout() async {
+    if (_forceLogoutPending) return;
+    _forceLogoutPending = true;
     await SessionManager.clearSession();
     unawaited(Go.offAllNamed(NamedRoutes.login));
   }
@@ -172,6 +189,10 @@ class AuthInterceptor extends QueuedInterceptor {
         contentType: requestOptions.contentType,
         responseType: requestOptions.responseType,
         extra: requestOptions.extra,
+        // Uploads set 5–10 minute timeouts; retrying with the 60 s defaults
+        // aborts long transfers.
+        sendTimeout: requestOptions.sendTimeout,
+        receiveTimeout: requestOptions.receiveTimeout,
       ),
     );
   }

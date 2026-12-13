@@ -11,5 +11,6 @@ abstract class AuthEntity with _$AuthEntity {
     String? tokenType,
     UserEntity? user,
     String? message,
+    @Default(false) bool requiresOtp,
   }) = _AuthEntity;
 }

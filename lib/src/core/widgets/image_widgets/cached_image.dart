@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:m_kemet/src/core/helpers/auth_headers.dart';
 import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,6 +48,7 @@ class CachedImage extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(0),
       child: CachedNetworkImage(
         imageUrl: url,
+        httpHeaders: authHeaders(),
         width: width,
         height: height,
         memCacheHeight: height != null

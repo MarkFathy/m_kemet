@@ -1,11 +1,8 @@
+import 'package:m_kemet/src/core/helpers/arabic_text.dart';
 import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_filter_entity.dart';
 
 abstract class CandidateLocalDataSource {
-  Future<List<CandidateEntity>> getCandidates();
-  Future<List<CandidateEntity>> filterCandidates(CandidateFilterEntity filter);
-  Future<List<CandidateEntity>> getSavedCandidates();
   Future<CandidateEntity> toggleSaveCandidate(String candidateId);
 
   bool isCandidateContactRequested(String identifier);
@@ -23,28 +20,6 @@ class CandidateLocalDataSourceImpl implements CandidateLocalDataSource {
       'cached_contact_requested_candidate_ids';
   static const String _contactStatusPrefix = 'cached_contact_status_';
 
-  static String _normalizeArabic(String text) => text
-      .trim()
-      .toLowerCase()
-      .replaceAll('أ', 'ا')
-      .replaceAll('إ', 'ا')
-      .replaceAll('آ', 'ا')
-      .replaceAll('ة', 'ه')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ـ', '')
-      .replaceAll(RegExp(r'\s+'), ' ');
-
-  @override
-  Future<List<CandidateEntity>> getCandidates() async => const [];
-
-  @override
-  Future<List<CandidateEntity>> filterCandidates(
-    CandidateFilterEntity filter,
-  ) async => const [];
-
-  @override
-  Future<List<CandidateEntity>> getSavedCandidates() async => const [];
-
   @override
   Future<CandidateEntity> toggleSaveCandidate(String candidateId) async =>
       CandidateEntity(id: candidateId, name: '', profession: '');
@@ -55,10 +30,10 @@ class CandidateLocalDataSourceImpl implements CandidateLocalDataSource {
       if (identifier.trim().isEmpty) return false;
       final cached = CacheStorage.read(_requestedCandidatesKey);
       if (cached is List) {
-        final clean = _normalizeArabic(identifier);
+        final clean = normalizeArabic(identifier);
         return cached.any(
           (e) =>
-              _normalizeArabic(e.toString()) == clean ||
+              normalizeArabic(e.toString()) == clean ||
               e.toString() == identifier.trim(),
         );
       }
@@ -106,10 +81,10 @@ class CandidateLocalDataSourceImpl implements CandidateLocalDataSource {
       if (clean.isEmpty) return;
       final cached = CacheStorage.read(_requestedCandidatesKey);
       if (cached is List) {
-        final norm = _normalizeArabic(clean);
+        final norm = normalizeArabic(clean);
         final list = cached.map((e) => e.toString()).toList()
           ..removeWhere(
-            (e) => _normalizeArabic(e) == norm || e.trim() == clean,
+            (e) => normalizeArabic(e) == norm || e.trim() == clean,
           );
         await CacheStorage.write(_requestedCandidatesKey, list);
       }

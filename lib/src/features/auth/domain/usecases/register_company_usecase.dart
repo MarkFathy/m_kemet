@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
@@ -11,10 +11,10 @@ part 'register_company_usecase.freezed.dart';
 abstract class RegisterCompanyParams with _$RegisterCompanyParams {
   const factory RegisterCompanyParams({
     required String name,
-    required String phone,
+    required String email,
     required String password,
     required String passwordConfirmation,
-    String? email,
+    String? phone,
   }) = _RegisterCompanyParams;
 }
 

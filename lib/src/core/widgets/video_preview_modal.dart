@@ -5,6 +5,7 @@ import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/config/res/font_manager.dart';
 import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/widgets/video_player_area.dart';
 import 'package:m_kemet/src/features/auth/data/datasources/auth_local_data_source.dart';
@@ -68,15 +69,22 @@ class _VideoPreviewModalState extends State<VideoPreviewModal>
       if (widget.file != null && widget.file!.existsSync()) {
         _controller = VideoPlayerController.file(widget.file!);
       } else if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) {
+        final uri = Uri.tryParse(widget.videoUrl!);
+        final isApiHost =
+            uri != null &&
+            uri.scheme == 'https' &&
+            uri.host == Uri.parse(ApiEndpoints.baseUrl).host;
         final headers = <String, String>{};
-        try {
-          final token = await sl<AuthLocalDataSource>().getAccessToken();
-          if (token != null && token.isNotEmpty) {
-            headers['Authorization'] = 'Bearer $token';
-          }
-        } on Object catch (_) {}
+        if (isApiHost) {
+          try {
+            final token = await sl<AuthLocalDataSource>().getAccessToken();
+            if (token != null && token.isNotEmpty) {
+              headers['Authorization'] = 'Bearer $token';
+            }
+          } on Object catch (_) {}
+        }
         _controller = VideoPlayerController.networkUrl(
-          Uri.parse(widget.videoUrl!),
+          uri ?? Uri.parse(widget.videoUrl!),
           httpHeaders: headers,
         );
       }

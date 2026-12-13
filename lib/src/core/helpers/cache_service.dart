@@ -65,6 +65,9 @@ class CacheStorage {
 class SecureStorage {
   SecureStorage._();
 
+  // resetOnError (on by default): a restored backup or rotated OEM key makes
+  // every read throw; resetting the entry lets the user log in again instead
+  // of bricking startup.
   static const _storage = FlutterSecureStorage();
 
   static Future<void> write(String key, String value) async {

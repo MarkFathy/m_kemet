@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:m_kemet/src/core/helpers/arabic_text.dart';
 import 'package:m_kemet/src/features/company/data/datasources/candidate_local_data_source.dart';
 import 'package:m_kemet/src/features/company/data/models/company_contact_request_model.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
@@ -81,17 +82,6 @@ class CandidateDetailBloc
       dataSource.getCachedContactStatus(candidate.id) ??
       dataSource.getCachedContactStatus(candidate.name) ??
       (candidate.isContactRequested ? candidate.contactRequestStatus : null);
-
-  static String _normalizeArabic(String text) => text
-      .trim()
-      .toLowerCase()
-      .replaceAll('أ', 'ا')
-      .replaceAll('إ', 'ا')
-      .replaceAll('آ', 'ا')
-      .replaceAll('ة', 'ه')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ـ', '')
-      .replaceAll(RegExp(r'\s+'), ' ');
 
   bool _isLocallyRequested(
     CandidateEntity candidate,
@@ -209,10 +199,10 @@ class CandidateDetailBloc
                 matchingReq = r;
                 break;
               }
-              if (_normalizeArabic(r.name) ==
-                      _normalizeArabic(detailedCandidate.name) ||
-                  _normalizeArabic(r.name) ==
-                      _normalizeArabic(state.candidate.name)) {
+              if (normalizeArabic(r.name) ==
+                      normalizeArabic(detailedCandidate.name) ||
+                  normalizeArabic(r.name) ==
+                      normalizeArabic(state.candidate.name)) {
                 matchingReq = r;
                 break;
               }

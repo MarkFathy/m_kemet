@@ -48,13 +48,62 @@ abstract final class AuthResponseModel {
       user = UserModel.fromJson(json);
     }
 
+    final requiresOtp = _parseRequiresOtp(json, data, user);
+
     return AuthEntity(
       accessToken: token,
       refreshToken: refreshToken,
       tokenType: tokenType,
       user: user,
       message: message,
+      requiresOtp: requiresOtp,
     );
+  }
+
+  static bool _parseRequiresOtp(
+    Map<String, dynamic> root,
+    Map<String, dynamic> data,
+    UserEntity? user,
+  ) {
+    bool isTruthy(dynamic value) =>
+        value == true ||
+        value == 1 ||
+        value?.toString().toLowerCase() == 'true';
+    bool isFalsyExplicit(dynamic value) =>
+        value == false ||
+        value == 0 ||
+        value?.toString().toLowerCase() == 'false';
+
+    for (final source in [data, root]) {
+      if (isTruthy(source['requires_otp']) ||
+          isTruthy(source['requires_verification']) ||
+          isTruthy(source['otp_required']) ||
+          isTruthy(source['needs_verification'])) {
+        return true;
+      }
+      if (isFalsyExplicit(source['email_verified']) ||
+          isFalsyExplicit(source['is_verified']) ||
+          isFalsyExplicit(source['verified'])) {
+        return true;
+      }
+      if (source.containsKey('email_verified_at') &&
+          source['email_verified_at'] == null) {
+        return true;
+      }
+    }
+
+    if (user != null &&
+        !user.isVerified &&
+        (root['auth_token'] == null &&
+            data['auth_token'] == null &&
+            root['token'] == null &&
+            data['token'] == null &&
+            root['access_token'] == null &&
+            data['access_token'] == null)) {
+      return true;
+    }
+
+    return false;
   }
 }
 
@@ -66,5 +115,6 @@ extension AuthResponseModelJson on AuthEntity {
     'token_type': tokenType,
     'user': user?.toJson(),
     'message': message,
+    'requires_otp': requiresOtp,
   };
 }

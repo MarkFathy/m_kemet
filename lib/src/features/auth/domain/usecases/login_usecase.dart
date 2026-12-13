@@ -1,4 +1,4 @@
-import 'package:dartz/dartz.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
@@ -11,7 +11,7 @@ part 'login_usecase.freezed.dart';
 @freezed
 abstract class LoginParams with _$LoginParams {
   const factory LoginParams({
-    required String phone,
+    required String email,
     required String password,
     UserType? expectedUserType,
   }) = _LoginParams;
@@ -25,8 +25,7 @@ class LoginUseCase implements BaseUseCase<AuthEntity, LoginParams> {
   @override
   Future<Either<Failure, AuthEntity>> call(LoginParams params) =>
       repository.login(
-        /* email: params.email, */
-        phone: params.phone,
+        email: params.email,
         password: params.password,
         expectedUserType: params.expectedUserType,
       );

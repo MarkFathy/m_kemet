@@ -31,7 +31,8 @@ class DatePickerBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxDate = DateTime(DateTime.now().year - 14, 12, 31);
+    final now = DateTime.now();
+    final maxDate = DateTime(now.year - 14, now.month, now.day);
     final defaultDate = DateTime(1996);
     var tempPickedDate = initialDate ?? defaultDate;
 
@@ -111,9 +112,11 @@ class DatePickerBottomSheet extends StatelessWidget {
                   mode: CupertinoDatePickerMode.date,
                   initialDateTime: tempPickedDate,
                   minimumYear: 1950,
-                  maximumYear: DateTime.now().year - 14,
+                  maximumYear: now.year - 14,
                   onDateTimeChanged: (newDate) {
-                    tempPickedDate = newDate;
+                    tempPickedDate = newDate.isAfter(maxDate)
+                        ? maxDate
+                        : newDate;
                   },
                 ),
               ),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/app_sizes.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:m_kemet/src/core/helpers/auth_headers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
@@ -141,6 +142,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
       } else {
         return CachedNetworkImage(
           imageUrl: url,
+          httpHeaders: authHeaders(),
           fit: BoxFit.contain,
           placeholder: (context, url) => const Center(
             child: CircularProgressIndicator(color: AppColors.skyBlue),

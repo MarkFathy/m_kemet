@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
@@ -21,6 +22,8 @@ import 'package:m_kemet/src/features/auth/domain/usecases/verify_otp_usecase.dar
 import 'package:m_kemet/src/features/auth/domain/usecases/verify_reset_otp_usecase.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_event.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/otp_cooldown_tracker.dart';
+import 'package:m_kemet/src/features/auth/presentation/bloc/otp_failure_classifier.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
@@ -69,20 +72,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (isClosed) return;
       emit(
         state.copyWith(
-          pendingEmail: e.email,
+          pendingEmail: e.email.trim().toLowerCase(),
           errorMessage: null,
           successMessage: null,
         ),
       );
     });
-    on<RegisterCandidateRequested>(_onRegisterCandidate);
-    on<RegisterCompanyRequested>(_onRegisterCompany);
-    on<LoginRequested>(_onLogin);
-    on<OtpVerifyRequested>(_onOtpVerify);
-    on<OtpResendRequested>(_onOtpResend);
-    on<ForgotPasswordRequested>(_onForgotPassword);
-    on<ResetOtpVerifyRequested>(_onResetOtpVerify);
-    on<PasswordResetRequested>(_onPasswordReset);
+    on<RegisterCandidateRequested>(
+      _onRegisterCandidate,
+      transformer: droppable(),
+    );
+    on<RegisterCompanyRequested>(_onRegisterCompany, transformer: droppable());
+    on<LoginRequested>(_onLogin, transformer: droppable());
+    on<OtpVerifyRequested>(_onOtpVerify, transformer: droppable());
+    on<OtpResendRequested>(_onOtpResend, transformer: droppable());
+    on<ResetOtpResendRequested>(_onResetOtpResend, transformer: droppable());
+    on<ForgotPasswordRequested>(_onForgotPassword, transformer: droppable());
+    on<ResetOtpVerifyRequested>(_onResetOtpVerify, transformer: droppable());
+    on<PasswordResetRequested>(_onPasswordReset, transformer: droppable());
     on<ProfileFetchRequested>(_onProfileFetch);
     on<LogoutRequested>(_onLogout);
     on<DeleteAccountRequested>(_onDeleteAccount);
@@ -92,12 +99,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   S get _l10n {
-    final context = Go.navigatorKey.currentContext;
-    if (context != null) {
-      final s = S.maybeOf(context);
-      if (s != null) return s;
-    }
     try {
+      final context = Go.navigatorKey.currentContext;
+      if (context != null) {
+        final s = S.maybeOf(context);
+        if (s != null) return s;
+      }
       return S.current;
     } on Object catch (_) {
       return S();
@@ -108,6 +115,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       expectedUserType == UserType.jobSeeker
       ? _l10n.userTypeMismatchCompanyError
       : _l10n.userTypeMismatchCandidateError;
+
+  String _normalizeEmail(String email) => email.trim().toLowerCase();
+
+  void _syncFcmTokenSafely() {
+    if (sl.isRegistered<NotificationService>()) {
+      unawaited(sl<NotificationService>().syncFcmToken());
+    }
+  }
 
   // ── Stable public facades (existing call sites) ────────────────────────────
 
@@ -132,14 +147,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> login({
-    required String phone,
+    required String email,
     required String password,
     UserType? fallbackUserType,
   }) async {
     if (isClosed) return;
     add(
       LoginRequested(
-        phone: phone,
+        email: email,
         password: password,
         fallbackUserType: fallbackUserType,
       ),
@@ -155,9 +170,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     add(OtpVerifyRequested(email: email, code: code, userType: userType));
   }
 
-  Future<void> resendOtp(String email) async {
+  Future<void> resendOtp(String email, {bool isAutoResend = false}) async {
     if (isClosed) return;
-    add(OtpResendRequested(email));
+    add(OtpResendRequested(email, isAutoResend: isAutoResend));
+  }
+
+  Future<void> resendResetOtp(String email) async {
+    if (isClosed) return;
+    add(ResetOtpResendRequested(email));
   }
 
   Future<void> forgotPassword(String email) async {
@@ -219,50 +239,85 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.params.email);
     emit(
       state.copyWith(
         status: AuthStatus.loading,
         errorMessage: null,
         successMessage: null,
+        shouldAutoResendOtp: false,
       ),
     );
-    final result = await registerCandidateUseCase(event.params);
+    final result = await registerCandidateUseCase(
+      event.params.copyWith(email: normalizedEmail),
+    );
     if (emit.isDone) return;
     await result.fold(
       (failure) async {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isUnverifiedAccountError(ex)) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              pendingEmail: normalizedEmail,
+              userType: UserType.jobSeeker,
+              shouldAutoResendOtp: true,
+              otpCooldownSeconds: OtpCooldownTracker.remainingSeconds(
+                normalizedEmail,
+              ),
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
         emit(
           state.copyWith(
             status: AuthStatus.error,
-            errorMessage: failure.serverException.message,
+            errorMessage: ex.message,
             successMessage: null,
           ),
         );
       },
       (authEntity) async {
-        if (authEntity.accessToken == null || authEntity.accessToken!.isEmpty) {
-          add(
-            LoginRequested(
-              phone: event.params.phone,
-              password: event.params.password,
-              fallbackUserType: UserType.jobSeeker,
+        final hasVerifiedToken =
+            !authEntity.requiresOtp &&
+            authEntity.accessToken != null &&
+            authEntity.accessToken!.isNotEmpty &&
+            authEntity.user?.isVerified != false;
+
+        if (!hasVerifiedToken) {
+          OtpCooldownTracker.recordSent(normalizedEmail);
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              errorMessage: null,
+              authEntity: authEntity,
+              user: authEntity.user,
+              pendingEmail: normalizedEmail,
+              userType: UserType.jobSeeker,
+              shouldAutoResendOtp: false,
+              otpCooldownSeconds: OtpCooldownTracker.defaultCooldownSeconds,
+              successMessage: authEntity.message ?? _l10n.otpSentSuccess,
             ),
           );
           return;
         }
 
-        if (emit.isDone) return;
         emit(
           state.copyWith(
             status: AuthStatus.registerSuccess,
             errorMessage: null,
             authEntity: authEntity,
             user: authEntity.user,
-            pendingEmail: event.params.phone,
+            pendingEmail: normalizedEmail,
             userType: UserType.jobSeeker,
+            shouldAutoResendOtp: false,
             successMessage:
                 authEntity.message ?? _l10n.registrationSuccessMessage,
           ),
         );
+        _syncFcmTokenSafely();
       },
     );
   }
@@ -272,67 +327,104 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.params.email);
     emit(
       state.copyWith(
         status: AuthStatus.loading,
         errorMessage: null,
         successMessage: null,
+        shouldAutoResendOtp: false,
       ),
     );
-    final result = await registerCompanyUseCase(event.params);
+    final result = await registerCompanyUseCase(
+      event.params.copyWith(email: normalizedEmail),
+    );
     if (emit.isDone) return;
     await result.fold(
       (failure) async {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isUnverifiedAccountError(ex)) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              pendingEmail: normalizedEmail,
+              userType: UserType.employer,
+              shouldAutoResendOtp: true,
+              otpCooldownSeconds: OtpCooldownTracker.remainingSeconds(
+                normalizedEmail,
+              ),
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
         emit(
           state.copyWith(
             status: AuthStatus.error,
-            errorMessage: failure.serverException.message,
+            errorMessage: ex.message,
             successMessage: null,
           ),
         );
       },
       (authEntity) async {
-        if (authEntity.accessToken == null || authEntity.accessToken!.isEmpty) {
-          add(
-            LoginRequested(
-              phone: event.params.phone,
-              password: event.params.password,
-              fallbackUserType: UserType.employer,
+        final hasVerifiedToken =
+            !authEntity.requiresOtp &&
+            authEntity.accessToken != null &&
+            authEntity.accessToken!.isNotEmpty &&
+            authEntity.user?.isVerified != false;
+
+        if (!hasVerifiedToken) {
+          OtpCooldownTracker.recordSent(normalizedEmail);
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              errorMessage: null,
+              authEntity: authEntity,
+              user: authEntity.user,
+              pendingEmail: normalizedEmail,
+              userType: UserType.employer,
+              shouldAutoResendOtp: false,
+              otpCooldownSeconds: OtpCooldownTracker.defaultCooldownSeconds,
+              successMessage: authEntity.message ?? _l10n.otpSentSuccess,
             ),
           );
           return;
         }
 
-        if (emit.isDone) return;
         emit(
           state.copyWith(
             status: AuthStatus.registerSuccess,
             errorMessage: null,
             authEntity: authEntity,
             user: authEntity.user,
-            pendingEmail: event.params.phone,
+            pendingEmail: normalizedEmail,
             userType: UserType.employer,
+            shouldAutoResendOtp: false,
             successMessage:
                 authEntity.message ?? _l10n.registrationSuccessMessage,
           ),
         );
+        _syncFcmTokenSafely();
       },
     );
   }
 
   Future<void> _onLogin(LoginRequested event, Emitter<AuthState> emit) async {
     if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.email);
     emit(
       state.copyWith(
         status: AuthStatus.loading,
         errorMessage: null,
         successMessage: null,
+        shouldAutoResendOtp: false,
       ),
     );
     final expectedType = event.fallbackUserType ?? state.userType;
     final result = await loginUseCase(
       LoginParams(
-        phone: event.phone,
+        email: normalizedEmail,
         password: event.password,
         expectedUserType: expectedType,
       ),
@@ -340,15 +432,58 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (emit.isDone) return;
     await result.fold(
       (failure) async {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isUnverifiedAccountError(ex)) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              pendingEmail: normalizedEmail,
+              userType: expectedType ?? UserType.jobSeeker,
+              shouldAutoResendOtp: true,
+              otpCooldownSeconds: OtpCooldownTracker.remainingSeconds(
+                normalizedEmail,
+              ),
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
         emit(
           state.copyWith(
             status: AuthStatus.error,
-            errorMessage: failure.serverException.message,
+            errorMessage: ex.message,
             successMessage: null,
           ),
         );
       },
       (authEntity) async {
+        final requiresVerification =
+            authEntity.requiresOtp ||
+            authEntity.accessToken == null ||
+            authEntity.accessToken!.isEmpty ||
+            authEntity.user?.isVerified == false;
+
+        if (requiresVerification) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpRequired,
+              pendingEmail: normalizedEmail,
+              userType:
+                  authEntity.user?.userType ??
+                  expectedType ??
+                  UserType.jobSeeker,
+              shouldAutoResendOtp: true,
+              otpCooldownSeconds: OtpCooldownTracker.remainingSeconds(
+                normalizedEmail,
+              ),
+              successMessage: authEntity.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
+
         final accountType = authEntity.user?.userType;
         if (expectedType != null &&
             accountType != null &&
@@ -374,10 +509,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             authEntity: authEntity,
             user: authEntity.user,
             userType: resolvedUserType,
+            shouldAutoResendOtp: false,
             successMessage: authEntity.message ?? _l10n.loginSuccessMessage,
           ),
         );
-        unawaited(sl<NotificationService>().syncFcmToken());
+        _syncFcmTokenSafely();
       },
     );
   }
@@ -387,6 +523,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.email);
+    final normalizedCode = OtpFailureClassifier.normalizeOtpCode(event.code);
+
     emit(
       state.copyWith(
         status: AuthStatus.loading,
@@ -397,18 +536,43 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final expectedType = event.userType ?? state.userType;
     final result = await verifyOtpUseCase(
       VerifyOtpParams(
-        email: event.email,
-        code: event.code,
+        email: normalizedEmail,
+        code: normalizedCode,
         expectedUserType: expectedType,
       ),
     );
     if (emit.isDone) return;
     await result.fold(
       (failure) async {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isAlreadyVerifiedError(ex)) {
+          OtpCooldownTracker.clear(normalizedEmail);
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpAlreadyVerified,
+              pendingEmail: normalizedEmail,
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
+        if (OtpFailureClassifier.isExpiredOtpError(ex)) {
+          OtpCooldownTracker.clear(normalizedEmail);
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpExpired,
+              otpCooldownSeconds: 0,
+              errorMessage: ex.message,
+              successMessage: null,
+            ),
+          );
+          return;
+        }
         emit(
           state.copyWith(
             status: AuthStatus.error,
-            errorMessage: failure.serverException.message,
+            errorMessage: ex.message,
             successMessage: null,
           ),
         );
@@ -430,6 +594,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           return;
         }
 
+        OtpCooldownTracker.clear(normalizedEmail);
         emit(
           state.copyWith(
             status: AuthStatus.otpVerified,
@@ -437,11 +602,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             authEntity: authEntity,
             user: authEntity.user,
             userType: accountType ?? expectedType ?? state.userType,
+            shouldAutoResendOtp: false,
             successMessage:
                 authEntity.message ?? _l10n.otpVerifiedSuccessMessage,
           ),
         );
-        unawaited(sl<NotificationService>().syncFcmToken());
+        _syncFcmTokenSafely();
       },
     );
   }
@@ -450,7 +616,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     OtpResendRequested event,
     Emitter<AuthState> emit,
   ) async {
-    if (isClosed) return;
+    if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.email);
+    final localRemaining = OtpCooldownTracker.remainingSeconds(normalizedEmail);
+    if (localRemaining > 0) {
+      emit(
+        state.copyWith(
+          status: AuthStatus.otpCooldownActive,
+          resendOtpLoading: false,
+          otpCooldownSeconds: localRemaining,
+          errorMessage: null,
+          successMessage: null,
+        ),
+      );
+      return;
+    }
+
     emit(
       state.copyWith(
         resendOtpLoading: true,
@@ -458,25 +639,145 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         successMessage: null,
       ),
     );
-    final result = await resendOtpUseCase(ResendOtpParams(email: event.email));
+    final result = await resendOtpUseCase(
+      ResendOtpParams(email: normalizedEmail),
+    );
     if (emit.isDone) return;
     result.fold(
-      (failure) => emit(
+      (failure) {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isAlreadyVerifiedError(ex)) {
+          OtpCooldownTracker.clear(normalizedEmail);
+          emit(
+            state.copyWith(
+              resendOtpLoading: false,
+              status: AuthStatus.otpAlreadyVerified,
+              pendingEmail: normalizedEmail,
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
+        final cooldown = OtpFailureClassifier.extractCooldownSeconds(ex);
+        if (cooldown != null) {
+          OtpCooldownTracker.recordSent(normalizedEmail, seconds: cooldown);
+          emit(
+            state.copyWith(
+              resendOtpLoading: false,
+              status: AuthStatus.otpCooldownActive,
+              otpCooldownSeconds: cooldown,
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            resendOtpLoading: false,
+            status: AuthStatus.error,
+            otpCooldownSeconds: 0,
+            errorMessage: ex.message,
+            successMessage: null,
+          ),
+        );
+      },
+      (msg) {
+        OtpCooldownTracker.recordSent(normalizedEmail);
+        emit(
+          state.copyWith(
+            resendOtpLoading: false,
+            status: AuthStatus.otpResent,
+            otpCooldownSeconds: OtpCooldownTracker.defaultCooldownSeconds,
+            errorMessage: null,
+            successMessage: msg,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onResetOtpResend(
+    ResetOtpResendRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (isClosed || emit.isDone) return;
+    final normalizedEmail = _normalizeEmail(event.email);
+    final localRemaining = OtpCooldownTracker.remainingSeconds(
+      normalizedEmail,
+      bucket: OtpCooldownTracker.passwordResetBucket,
+    );
+    if (localRemaining > 0) {
+      emit(
         state.copyWith(
+          status: AuthStatus.otpCooldownActive,
           resendOtpLoading: false,
-          status: AuthStatus.error,
-          errorMessage: failure.serverException.message,
+          otpCooldownSeconds: localRemaining,
+          errorMessage: null,
           successMessage: null,
         ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        resendOtpLoading: true,
+        errorMessage: null,
+        successMessage: null,
       ),
-      (msg) => emit(
-        state.copyWith(
-          resendOtpLoading: false,
-          status: AuthStatus.otpResent,
-          errorMessage: null,
-          successMessage: msg,
-        ),
-      ),
+    );
+    final result = await forgotPasswordUseCase(
+      ForgotPasswordParams(email: normalizedEmail),
+    );
+    if (emit.isDone) return;
+    result.fold(
+      (failure) {
+        final ex = failure.serverException;
+        final cooldown = OtpFailureClassifier.extractCooldownSeconds(ex);
+        if (cooldown != null) {
+          OtpCooldownTracker.recordSent(
+            normalizedEmail,
+            bucket: OtpCooldownTracker.passwordResetBucket,
+            seconds: cooldown,
+          );
+          emit(
+            state.copyWith(
+              resendOtpLoading: false,
+              status: AuthStatus.otpCooldownActive,
+              otpCooldownSeconds: cooldown,
+              successMessage: ex.message,
+              errorMessage: null,
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            resendOtpLoading: false,
+            status: AuthStatus.error,
+            otpCooldownSeconds: 0,
+            errorMessage: ex.message,
+            successMessage: null,
+          ),
+        );
+      },
+      (msg) {
+        OtpCooldownTracker.recordSent(
+          normalizedEmail,
+          bucket: OtpCooldownTracker.passwordResetBucket,
+        );
+        emit(
+          state.copyWith(
+            resendOtpLoading: false,
+            status: AuthStatus.otpResent,
+            otpCooldownSeconds: OtpCooldownTracker.defaultCooldownSeconds,
+            errorMessage: null,
+            successMessage: msg,
+          ),
+        );
+      },
     );
   }
 
@@ -485,6 +786,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed) return;
+    final normalizedEmail = _normalizeEmail(event.email);
     emit(
       state.copyWith(
         status: AuthStatus.loading,
@@ -493,7 +795,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     final result = await forgotPasswordUseCase(
-      ForgotPasswordParams(email: event.email),
+      ForgotPasswordParams(email: normalizedEmail),
     );
     if (emit.isDone) return;
     result.fold(
@@ -504,14 +806,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           successMessage: null,
         ),
       ),
-      (msg) => emit(
-        state.copyWith(
-          status: AuthStatus.otpSent,
-          errorMessage: null,
-          pendingEmail: event.email,
-          successMessage: msg,
-        ),
-      ),
+      (msg) {
+        OtpCooldownTracker.recordSent(
+          normalizedEmail,
+          bucket: OtpCooldownTracker.passwordResetBucket,
+        );
+        emit(
+          state.copyWith(
+            status: AuthStatus.otpSent,
+            errorMessage: null,
+            pendingEmail: normalizedEmail,
+            otpCooldownSeconds: OtpCooldownTracker.defaultCooldownSeconds,
+            successMessage: msg,
+          ),
+        );
+      },
     );
   }
 
@@ -520,6 +829,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed) return;
+    final normalizedEmail = _normalizeEmail(event.email);
+    final normalizedCode = OtpFailureClassifier.normalizeOtpCode(event.code);
+
     emit(
       state.copyWith(
         status: AuthStatus.loading,
@@ -528,22 +840,40 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
     final result = await verifyResetOtpUseCase(
-      VerifyOtpParams(email: event.email, code: event.code),
+      VerifyOtpParams(email: normalizedEmail, code: normalizedCode),
     );
     if (emit.isDone) return;
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          status: AuthStatus.error,
-          errorMessage: failure.serverException.message,
-          successMessage: null,
-        ),
-      ),
+      (failure) {
+        final ex = failure.serverException;
+        if (OtpFailureClassifier.isExpiredOtpError(ex)) {
+          OtpCooldownTracker.clear(
+            normalizedEmail,
+            bucket: OtpCooldownTracker.passwordResetBucket,
+          );
+          emit(
+            state.copyWith(
+              status: AuthStatus.otpExpired,
+              otpCooldownSeconds: 0,
+              errorMessage: ex.message,
+              successMessage: null,
+            ),
+          );
+          return;
+        }
+        emit(
+          state.copyWith(
+            status: AuthStatus.error,
+            errorMessage: ex.message,
+            successMessage: null,
+          ),
+        );
+      },
       (msg) => emit(
         state.copyWith(
           status: AuthStatus.resetOtpVerified,
           errorMessage: null,
-          pendingEmail: event.email,
+          pendingEmail: normalizedEmail,
           successMessage: msg,
         ),
       ),
@@ -555,6 +885,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) async {
     if (isClosed) return;
+    final normalizedEmail = _normalizeEmail(event.params.email);
+    final normalizedCode = OtpFailureClassifier.normalizeOtpCode(
+      event.params.code,
+    );
     emit(
       state.copyWith(
         resetPasswordLoading: true,
@@ -562,7 +896,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         successMessage: null,
       ),
     );
-    final result = await resetPasswordUseCase(event.params);
+    final result = await resetPasswordUseCase(
+      event.params.copyWith(email: normalizedEmail, code: normalizedCode),
+    );
     if (emit.isDone) return;
     result.fold(
       (failure) => emit(
@@ -573,14 +909,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           successMessage: null,
         ),
       ),
-      (msg) => emit(
-        state.copyWith(
-          resetPasswordLoading: false,
-          status: AuthStatus.passwordResetSuccess,
-          errorMessage: null,
-          successMessage: msg,
-        ),
-      ),
+      (msg) {
+        OtpCooldownTracker.clear(
+          normalizedEmail,
+          bucket: OtpCooldownTracker.passwordResetBucket,
+        );
+        emit(
+          state.copyWith(
+            resetPasswordLoading: false,
+            status: AuthStatus.passwordResetSuccess,
+            errorMessage: null,
+            successMessage: msg,
+          ),
+        );
+      },
     );
   }
 
@@ -631,7 +973,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       await logoutUseCase();
       if (emit.isDone) return;
       emit(const AuthState(status: AuthStatus.unauthenticated));
-      unawaited(sl<NotificationService>().syncFcmToken());
+      _syncFcmTokenSafely();
     } finally {
       _complete(event.completion);
     }

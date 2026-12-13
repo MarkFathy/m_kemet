@@ -48,11 +48,26 @@ class DioClient {
     // 2. Error — converts DioException → typed ServerException
     dio.interceptors.add(ErrorInterceptor());
 
-    // 3. Pretty Logger — debug builds only. Headers are NOT logged so the
-    //    Authorization / refresh tokens never leak into logs.
+    // 3. Pretty Logger — debug builds only, with credentials redacted.
     if (kDebugMode) {
-      dio.interceptors.add(PrettyDioLogger(requestBody: true));
+      dio.interceptors.add(
+        PrettyDioLogger(requestBody: true, logPrint: _redactedLog),
+      );
     }
+  }
+
+  static final RegExp _secretPattern = RegExp(
+    r'("(?:password|password_confirmation|code|otp|token|access_token|refresh_token|fcm_token)"\s*:\s*)"[^"]*"',
+    caseSensitive: false,
+  );
+
+  static void _redactedLog(Object object) {
+    debugPrint(
+      object.toString().replaceAllMapped(
+        _secretPattern,
+        (match) => '${match[1]}"***"',
+      ),
+    );
   }
 
   /// Re-attaches [interceptor] when Dio was constructed before the service

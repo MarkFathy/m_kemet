@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
@@ -253,8 +253,8 @@ class CandidateSearchBloc
       getPopularProfessionsUseCase(const NoParams()),
     ).wait;
 
-    final countries = countriesResult.getOrElse(() => <CountryEntity>[]);
-    final professions = professionsResult.getOrElse(() => <ProfessionEntity>[]);
+    final countries = countriesResult.getOrElse((_) => <CountryEntity>[]);
+    final professions = professionsResult.getOrElse((_) => <ProfessionEntity>[]);
 
     if (isClosed) return;
     emit(

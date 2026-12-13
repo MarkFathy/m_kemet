@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/network/api_call_helper.dart';
 import 'package:m_kemet/src/core/services/media_compression_service.dart';
@@ -58,12 +59,20 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
     CandidateProfileUpdateRequest request,
   ) => safeApiCall(() => remoteDataSource.updateCandidateProfile(request));
 
+  static const int _maxImageUploadBytes = 25 * 1024 * 1024;
+  static const int _maxVideoUploadBytes = 100 * 1024 * 1024;
+
   @override
   Future<Either<Failure, CandidateDocumentEntity>> uploadDocument({
     required String documentType,
     required File file,
     void Function(int sent, int total)? onSendProgress,
   }) async {
+    if (file.lengthSync() > _maxImageUploadBytes) {
+      return const Left(
+        ServerFailure(ServerException(400, 'Image is larger than 25 MB', null)),
+      );
+    }
     final uploadFile = await mediaCompressionService.compressImageForUpload(
       file,
     );
@@ -86,6 +95,13 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
     int? durationSeconds,
     void Function(int sent, int total)? onSendProgress,
   }) async {
+    if (videoFile.lengthSync() > _maxVideoUploadBytes) {
+      return const Left(
+        ServerFailure(
+          ServerException(400, 'Video is larger than 100 MB', null),
+        ),
+      );
+    }
     final compressed = await mediaCompressionService.compressVideoForUpload(
       videoFile,
     );

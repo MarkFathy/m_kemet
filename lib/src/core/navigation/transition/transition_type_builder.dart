@@ -16,31 +16,6 @@ class TransitionTypeBuilder {
         return FadeTransitionAnimation(
           options: fadeOptions ?? const FadeAnimationOptions(),
         );
-      case TransitionType.scale:
-        final scaleOptions = options as ScaleAnimationOptions?;
-        return ScaleTransitionAnimation(
-          options: scaleOptions ?? const ScaleAnimationOptions(),
-        );
-      case TransitionType.rotation:
-        final rotationOptions = options as RotationAnimationOptions?;
-        return RotationTransitionAnimation(
-          options: rotationOptions ?? const RotationAnimationOptions(),
-        );
-      case TransitionType.cupertino:
-        final cupertinoOptions = options as CupertinoAnimationOptions?;
-        return CupertinoTransitionAnimation(
-          options: cupertinoOptions ?? const CupertinoAnimationOptions(),
-        );
-      case TransitionType.size:
-        final sizeOptions = options as SizeAnimationOptions?;
-        return SizeTransitionAnimation(
-          options: sizeOptions ?? const SizeAnimationOptions(),
-        );
-      case TransitionType.shake:
-        final shakeOptions = options as ShakeAnimationOptions?;
-        return ShakeTransitionAnimation(
-          options: shakeOptions ?? const ShakeAnimationOptions(),
-        );
     }
   }
 }

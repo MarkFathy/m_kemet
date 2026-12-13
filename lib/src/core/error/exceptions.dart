@@ -3,12 +3,16 @@ class ServerException implements Exception {
   final bool success;
   final String message;
   final List<String>? validationIssues;
+  final Map<String, dynamic>? responseData;
+  final int? retryAfterSeconds;
 
   const ServerException(
     this.statusCode,
     this.message,
     this.validationIssues, {
     this.success = false,
+    this.responseData,
+    this.retryAfterSeconds,
   });
 }
 
@@ -18,6 +22,8 @@ class FetchDataException extends ServerException {
     super.message,
     super.validationIssues, {
     super.success,
+    super.responseData,
+    super.retryAfterSeconds,
   });
 }
 
@@ -27,6 +33,8 @@ class BadRequestException extends ServerException {
     super.message,
     super.validationIssues, {
     super.success,
+    super.responseData,
+    super.retryAfterSeconds,
   });
 }
 
@@ -36,6 +44,8 @@ class UnauthorizedException extends ServerException {
     super.message,
     super.validationIssues, {
     super.success,
+    super.responseData,
+    super.retryAfterSeconds,
   });
 }
 
@@ -45,6 +55,8 @@ class NotFoundException extends ServerException {
     super.message,
     super.validationIssues, {
     super.success,
+    super.responseData,
+    super.retryAfterSeconds,
   });
 }
 
@@ -54,6 +66,8 @@ class ConflictException extends ServerException {
     super.message,
     super.validationIssues, {
     super.success,
+    super.responseData,
+    super.retryAfterSeconds,
   });
 }
 

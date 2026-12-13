@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
 import 'package:m_kemet/src/core/usecases/usecase.dart';
@@ -153,6 +153,42 @@ void main() {
     verify: (bloc) {
       expect(bloc.state.status, CandidateSearchStatus.loading);
       expect(bloc.state.errorMessage, isNull);
+    },
+  );
+
+  blocTest<CandidateSearchBloc, CandidateSearchState>(
+    'load more appends the next page and drops duplicate candidates',
+    build: () {
+      when(() => getInitial.call(2, cancelToken: any(named: 'cancelToken')))
+          .thenAnswer(
+            (_) async => Right(
+              PaginatedCandidatesEntity(
+                candidates: [
+                  candidates[1],
+                  const CandidateEntity(id: '3', name: 'C', profession: 'PM'),
+                ],
+                currentPage: 2,
+                total: 3,
+                hasMore: false,
+              ),
+            ),
+          );
+      return build();
+    },
+    seed: () => CandidateSearchState(
+      candidates: candidates,
+      totalCandidates: 3,
+      status: CandidateSearchStatus.success,
+    ),
+    act: (bloc) async {
+      bloc.add(const CandidateSearchEvent.loadMoreRequested());
+      await bloc.stream.firstWhere((s) => !s.isLoadingMore);
+    },
+    verify: (bloc) {
+      expect(bloc.state.candidates.map((c) => c.id).toList(), ['1', '2', '3']);
+      expect(bloc.state.currentPage, 2);
+      expect(bloc.state.hasMore, isFalse);
+      expect(bloc.state.isLoadingMore, isFalse);
     },
   );
 
