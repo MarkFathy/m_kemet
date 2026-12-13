@@ -8,6 +8,7 @@ class ContactRequestModel {
   final String? statusLabel;
   final String? profession;
   final String? createdAt;
+  final String? initiatedBy;
 
   const ContactRequestModel({
     required this.id,
@@ -19,6 +20,7 @@ class ContactRequestModel {
     this.statusLabel,
     this.profession,
     this.createdAt,
+    this.initiatedBy,
   });
 
   factory ContactRequestModel.fromJson(Map<String, dynamic> json) {
@@ -68,6 +70,7 @@ class ContactRequestModel {
           candidate?['profession_title']?.toString(),
       createdAt:
           json['created_at']?.toString() ?? json['request_date']?.toString(),
+      initiatedBy: json['initiated_by']?.toString(),
     );
   }
 
@@ -81,5 +84,6 @@ class ContactRequestModel {
     'status_label': statusLabel,
     'profession': profession,
     'created_at': createdAt,
+    'initiated_by': initiatedBy,
   };
 }

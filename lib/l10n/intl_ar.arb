@@ -422,6 +422,21 @@
   "companyAddressLabel": "العنوان",
   "companyPostedAtLabel": "تاريخ الإضافة",
   "companyNoAdditionalDetails": "لم تقم الشركة بإضافة تفاصيل إضافية بعد.",
-  "applyToCompanyAction": "التقديم / طلب تواصل",
-  "applyToCompanyComingSoon": "سيتم تفعيل التقديم والتواصل مع الشركات قريباً"
+  "applyToCompanyAction": "إرسال بياناتي للتقديم",
+  "applyToCompanyComingSoon": "سيتم تفعيل التقديم والتواصل مع الشركات قريباً",
+  "appliedToCompanyLabel": "تم التقديم مسبقاً",
+  "appliedBadgeLabel": "تم التقديم",
+  "applyingToCompany": "جاري إرسال طلب التقديم...",
+  "applyToCompanySuccess": "تم إرسال ملفك وبياناتك المعتمدة إلى الشركة بنجاح!",
+  "cannotApplyTitle": "لا يمكنك التقديم حالياً",
+  "cannotApplyPendingSub": "لا يمكنك التقديم إلا بعد قبول النموذج.",
+  "cannotApplyDocsOrVideoPendingSub": "لا يمكنك التقديم إلا بعد قبول النموذج والمستندات.",
+  "cannotApplyRejectedSub": "تم رفض النموذج، لا يمكنك التقديم إلا بعد قبوله.",
+  "rejectionReasonLabel": "سبب الرفض",
+  "confirmApplyTitle": "إرسال بياناتك المعتمدة",
+  "confirmApplyMessage": "سيتم مشاركة ملفك الشخصي ومستنداتك المعتمدة والفيديو التعريفي مع هذه الشركة.",
+  "applyNotesLabel": "ملاحظات (اختياري)",
+  "applyNotesHint": "اكتب رسالة قصيرة للشركة...",
+  "applicationInitiatedByCandidate": "تقديم من قبلك",
+  "applicationInitiatedByCompany": "طلب من الشركة"
 }

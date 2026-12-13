@@ -16,6 +16,7 @@ class CompaniesBloc extends Bloc<CompaniesEvent, CompaniesState> {
       _onLoadMoreRequested,
       transformer: droppable(),
     );
+    on<CompaniesCompanyAppliedMarked>(_onCompanyAppliedMarked);
   }
 
   final GetCompaniesUseCase getCompaniesUseCase;
@@ -150,6 +151,18 @@ class CompaniesBloc extends Bloc<CompaniesEvent, CompaniesState> {
         );
       },
     );
+  }
+
+  void _onCompanyAppliedMarked(
+    CompaniesCompanyAppliedMarked event,
+    Emitter<CompaniesState> emit,
+  ) {
+    final updated = state.companies
+        .map(
+          (c) => c.id == event.companyId ? c.copyWith(hasApplied: true) : c,
+        )
+        .toList();
+    emit(state.copyWith(companies: updated));
   }
 
   @override

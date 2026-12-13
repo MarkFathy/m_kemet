@@ -116,6 +116,20 @@ abstract final class CandidateProfileDetailModel {
       }
     }
 
+    final rawCanApply =
+        profileMap['can_apply'] ?? dataMap['can_apply'] ?? json['can_apply'];
+    final canApply = rawCanApply == null
+        ? null
+        : (rawCanApply is bool
+              ? rawCanApply
+              : (rawCanApply == 1 ||
+                    rawCanApply == '1' ||
+                    rawCanApply.toString().toLowerCase() == 'true'));
+
+    final rawRejectionReason =
+        profileMap['rejection_reason'] ?? dataMap['rejection_reason'];
+    final rejectionReason = rawRejectionReason?.toString().trim();
+
     return CandidateProfileDetailEntity(
       id: parseId(
         profileMap['id'] ??
@@ -186,6 +200,11 @@ abstract final class CandidateProfileDetailModel {
       videoUrl: videoUrl,
       completionPercentage: completionPercentage,
       status: candidateStatus,
+      canApply: canApply,
+      rejectionReason:
+          (rejectionReason != null && rejectionReason.isNotEmpty)
+          ? rejectionReason
+          : null,
     );
   }
 }

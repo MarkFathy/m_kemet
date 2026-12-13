@@ -199,11 +199,32 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (item.createdAt != null) ...[
+                  if (item.createdAt != null || item.initiatedBy != null) ...[
                     4.szH,
-                    Text(
-                      item.createdAt!.split('T').first,
-                      style: getTextStyle().greyColor.w400.s12,
+                    Row(
+                      children: [
+                        if (item.createdAt != null)
+                          Text(
+                            item.createdAt!.split('T').first,
+                            style: getTextStyle().greyColor.w400.s12,
+                          ),
+                        if (item.createdAt != null && item.initiatedBy != null)
+                          Text(
+                            ' • ',
+                            style: getTextStyle().greyColor.w400.s12,
+                          ),
+                        if (item.initiatedBy != null)
+                          Flexible(
+                            child: Text(
+                              item.initiatedBy == 'candidate'
+                                  ? S.of(context).applicationInitiatedByCandidate
+                                  : S.of(context).applicationInitiatedByCompany,
+                              style: getTextStyle().steelBlue.w500.s12,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ],

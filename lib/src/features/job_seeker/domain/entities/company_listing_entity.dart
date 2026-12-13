@@ -22,6 +22,7 @@ abstract class CompanyListingEntity with _$CompanyListingEntity {
     String? city,
     String? address,
     DateTime? createdAt,
+    @Default(false) bool hasApplied,
   }) = _CompanyListingEntity;
 
   /// Formats numeric salary strings such as "5000.00" as "5000" while

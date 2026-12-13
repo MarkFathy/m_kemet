@@ -155,13 +155,10 @@ class _JobSeekerRequestStatusTileState
                       ],
                     ),
                   ),
-                  Transform.flip(
-                    flipX: Directionality.of(context) == TextDirection.rtl,
-                    child: const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      size: 16,
-                      color: AppColors.greyColor,
-                    ),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                    color: AppColors.greyColor,
                   ),
                 ],
               ),

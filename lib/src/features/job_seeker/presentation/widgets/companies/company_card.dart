@@ -54,13 +54,38 @@ class CompanyCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          company.companyName.isNotEmpty
-                              ? company.companyName
-                              : s.companyAccount,
-                          style: getTextStyle().darkNavy.w700.s16,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                company.companyName.isNotEmpty
+                                    ? company.companyName
+                                    : s.companyAccount,
+                                style: getTextStyle().darkNavy.w700.s16,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (company.hasApplied) ...[
+                              8.szW,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.successBg,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  s.appliedBadgeLabel,
+                                  style: getTextStyle().w600.s11.copyWith(
+                                    color: AppColors.successGreen,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         if (subtitle != null) ...[
                           4.szH,
@@ -125,13 +150,10 @@ class CompanyCard extends StatelessWidget {
                           ),
                         ),
                         6.szW,
-                        Transform.flip(
-                          flipX: Directionality.of(context) == TextDirection.rtl,
-                          child: const Icon(
-                            Icons.arrow_forward_rounded,
-                            size: 16,
-                            color: AppColors.darkNavy,
-                          ),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: AppColors.darkNavy,
                         ),
                       ],
                     ),

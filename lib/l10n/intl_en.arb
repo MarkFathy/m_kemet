@@ -422,6 +422,21 @@
   "companyAddressLabel": "Address",
   "companyPostedAtLabel": "Posted On",
   "companyNoAdditionalDetails": "This company has not added additional details yet.",
-  "applyToCompanyAction": "Apply / Request Contact",
-  "applyToCompanyComingSoon": "Applying and contacting companies will be available soon"
+  "applyToCompanyAction": "Send My Details / Apply",
+  "applyToCompanyComingSoon": "Applying and contacting companies will be available soon",
+  "appliedToCompanyLabel": "Already Applied",
+  "appliedBadgeLabel": "Applied",
+  "applyingToCompany": "Sending your application...",
+  "applyToCompanySuccess": "Your profile and approved documents have been sent to the company successfully!",
+  "cannotApplyTitle": "Cannot Apply Yet",
+  "cannotApplyPendingSub": "You can only apply after your form is accepted.",
+  "cannotApplyDocsOrVideoPendingSub": "You can only apply after your form and documents are accepted.",
+  "cannotApplyRejectedSub": "Your form was rejected. You can only apply after it is accepted.",
+  "rejectionReasonLabel": "Rejection reason",
+  "confirmApplyTitle": "Send Your Approved Details",
+  "confirmApplyMessage": "Your approved profile, documents, and intro video will be shared with this company.",
+  "applyNotesLabel": "Notes (optional)",
+  "applyNotesHint": "Write a short note for the company...",
+  "applicationInitiatedByCandidate": "Applied by you",
+  "applicationInitiatedByCompany": "Company request"
 }

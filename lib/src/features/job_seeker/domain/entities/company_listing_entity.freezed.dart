@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CompanyListingEntity {
 
- int get id; String get companyName; int? get userId; String? get industry; int? get professionId; ProfessionEntity? get profession; String? get salary; String? get age; int? get countryId; CountryEntity? get country; String? get city; String? get address; DateTime? get createdAt;
+ int get id; String get companyName; int? get userId; String? get industry; int? get professionId; ProfessionEntity? get profession; String? get salary; String? get age; int? get countryId; CountryEntity? get country; String? get city; String? get address; DateTime? get createdAt; bool get hasApplied;
 /// Create a copy of CompanyListingEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CompanyListingEntityCopyWith<CompanyListingEntity> get copyWith => _$CompanyLis
 @override
 bool operator ==(Object other) {
   final _this = this as CompanyListingEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyListingEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.companyName, _this.companyName) || other.companyName == _this.companyName)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.industry, _this.industry) || other.industry == _this.industry)&&(identical(other.professionId, _this.professionId) || other.professionId == _this.professionId)&&(identical(other.profession, _this.profession) || other.profession == _this.profession)&&(identical(other.salary, _this.salary) || other.salary == _this.salary)&&(identical(other.age, _this.age) || other.age == _this.age)&&(identical(other.countryId, _this.countryId) || other.countryId == _this.countryId)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyListingEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.companyName, _this.companyName) || other.companyName == _this.companyName)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.industry, _this.industry) || other.industry == _this.industry)&&(identical(other.professionId, _this.professionId) || other.professionId == _this.professionId)&&(identical(other.profession, _this.profession) || other.profession == _this.profession)&&(identical(other.salary, _this.salary) || other.salary == _this.salary)&&(identical(other.age, _this.age) || other.age == _this.age)&&(identical(other.countryId, _this.countryId) || other.countryId == _this.countryId)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.address, _this.address) || other.address == _this.address)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.hasApplied, _this.hasApplied) || other.hasApplied == _this.hasApplied));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CompanyListingEntity;
-  return Object.hash(runtimeType,_this.id,_this.companyName,_this.userId,_this.industry,_this.professionId,_this.profession,_this.salary,_this.age,_this.countryId,_this.country,_this.city,_this.address,_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.companyName,_this.userId,_this.industry,_this.professionId,_this.profession,_this.salary,_this.age,_this.countryId,_this.country,_this.city,_this.address,_this.createdAt,_this.hasApplied);
 }
 
 @override
 String toString() {
   final _this = this as CompanyListingEntity;
-  return 'CompanyListingEntity(id: ${_this.id}, companyName: ${_this.companyName}, userId: ${_this.userId}, industry: ${_this.industry}, professionId: ${_this.professionId}, profession: ${_this.profession}, salary: ${_this.salary}, age: ${_this.age}, countryId: ${_this.countryId}, country: ${_this.country}, city: ${_this.city}, address: ${_this.address}, createdAt: ${_this.createdAt})';
+  return 'CompanyListingEntity(id: ${_this.id}, companyName: ${_this.companyName}, userId: ${_this.userId}, industry: ${_this.industry}, professionId: ${_this.professionId}, profession: ${_this.profession}, salary: ${_this.salary}, age: ${_this.age}, countryId: ${_this.countryId}, country: ${_this.country}, city: ${_this.city}, address: ${_this.address}, createdAt: ${_this.createdAt}, hasApplied: ${_this.hasApplied})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CompanyListingEntityCopyWith<$Res>  {
   factory $CompanyListingEntityCopyWith(CompanyListingEntity value, $Res Function(CompanyListingEntity) _then) = _$CompanyListingEntityCopyWithImpl;
 @useResult
 $Res call({
- int id, String companyName, int? userId, String? industry, int? professionId, ProfessionEntity? profession, String? salary, String? age, int? countryId, CountryEntity? country, String? city, String? address, DateTime? createdAt
+ int id, String companyName, int? userId, String? industry, int? professionId, ProfessionEntity? profession, String? salary, String? age, int? countryId, CountryEntity? country, String? city, String? address, DateTime? createdAt, bool hasApplied
 });
 
 
@@ -68,7 +68,7 @@ class _$CompanyListingEntityCopyWithImpl<$Res>
 
 /// Create a copy of CompanyListingEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? companyName = null,Object? userId = freezed,Object? industry = freezed,Object? professionId = freezed,Object? profession = freezed,Object? salary = freezed,Object? age = freezed,Object? countryId = freezed,Object? country = freezed,Object? city = freezed,Object? address = freezed,Object? createdAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? companyName = null,Object? userId = freezed,Object? industry = freezed,Object? professionId = freezed,Object? profession = freezed,Object? salary = freezed,Object? age = freezed,Object? countryId = freezed,Object? country = freezed,Object? city = freezed,Object? address = freezed,Object? createdAt = freezed,Object? hasApplied = null,}) {
   return _then(CompanyListingEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,companyName: null == companyName ? _self.companyName : companyName // ignore: cast_nullable_to_non_nullable
@@ -83,7 +83,8 @@ as int?,country: freezed == country ? _self.country : country // ignore: cast_nu
 as CountryEntity?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,hasApplied: null == hasApplied ? _self.hasApplied : hasApplied // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of CompanyListingEntity
@@ -192,10 +193,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt,  bool hasApplied)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CompanyListingEntity() when $default != null:
-return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt);case _:
+return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt,_that.hasApplied);case _:
   return orElse();
 
 }
@@ -213,10 +214,10 @@ return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.pro
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt,  bool hasApplied)  $default,) {final _that = this;
 switch (_that) {
 case _CompanyListingEntity():
-return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt);case _:
+return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt,_that.hasApplied);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -233,10 +234,10 @@ return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.pro
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String companyName,  int? userId,  String? industry,  int? professionId,  ProfessionEntity? profession,  String? salary,  String? age,  int? countryId,  CountryEntity? country,  String? city,  String? address,  DateTime? createdAt,  bool hasApplied)?  $default,) {final _that = this;
 switch (_that) {
 case _CompanyListingEntity() when $default != null:
-return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt);case _:
+return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.professionId,_that.profession,_that.salary,_that.age,_that.countryId,_that.country,_that.city,_that.address,_that.createdAt,_that.hasApplied);case _:
   return null;
 
 }
@@ -248,7 +249,7 @@ return $default(_that.id,_that.companyName,_that.userId,_that.industry,_that.pro
 
 
 class _CompanyListingEntity extends CompanyListingEntity {
-  const _CompanyListingEntity({required this.id, required this.companyName, this.userId, this.industry, this.professionId, this.profession, this.salary, this.age, this.countryId, this.country, this.city, this.address, this.createdAt}): super._();
+  const _CompanyListingEntity({required this.id, required this.companyName, this.userId, this.industry, this.professionId, this.profession, this.salary, this.age, this.countryId, this.country, this.city, this.address, this.createdAt, this.hasApplied = false}): super._();
   
 
 @override final  int id;
@@ -264,6 +265,7 @@ class _CompanyListingEntity extends CompanyListingEntity {
 @override final  String? city;
 @override final  String? address;
 @override final  DateTime? createdAt;
+@override@JsonKey() final  bool hasApplied;
 
 /// Create a copy of CompanyListingEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -275,18 +277,18 @@ _$CompanyListingEntityCopyWith<_CompanyListingEntity> get copyWith => __$Company
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompanyListingEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.companyName, companyName) || other.companyName == companyName)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.industry, industry) || other.industry == industry)&&(identical(other.professionId, professionId) || other.professionId == professionId)&&(identical(other.profession, profession) || other.profession == profession)&&(identical(other.salary, salary) || other.salary == salary)&&(identical(other.age, age) || other.age == age)&&(identical(other.countryId, countryId) || other.countryId == countryId)&&(identical(other.country, country) || other.country == country)&&(identical(other.city, city) || other.city == city)&&(identical(other.address, address) || other.address == address)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompanyListingEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.companyName, companyName) || other.companyName == companyName)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.industry, industry) || other.industry == industry)&&(identical(other.professionId, professionId) || other.professionId == professionId)&&(identical(other.profession, profession) || other.profession == profession)&&(identical(other.salary, salary) || other.salary == salary)&&(identical(other.age, age) || other.age == age)&&(identical(other.countryId, countryId) || other.countryId == countryId)&&(identical(other.country, country) || other.country == country)&&(identical(other.city, city) || other.city == city)&&(identical(other.address, address) || other.address == address)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.hasApplied, hasApplied) || other.hasApplied == hasApplied));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,companyName,userId,industry,professionId,profession,salary,age,countryId,country,city,address,createdAt);
+    return Object.hash(runtimeType,id,companyName,userId,industry,professionId,profession,salary,age,countryId,country,city,address,createdAt,hasApplied);
 }
 
 @override
 String toString() {
-    return 'CompanyListingEntity(id: $id, companyName: $companyName, userId: $userId, industry: $industry, professionId: $professionId, profession: $profession, salary: $salary, age: $age, countryId: $countryId, country: $country, city: $city, address: $address, createdAt: $createdAt)';
+    return 'CompanyListingEntity(id: $id, companyName: $companyName, userId: $userId, industry: $industry, professionId: $professionId, profession: $profession, salary: $salary, age: $age, countryId: $countryId, country: $country, city: $city, address: $address, createdAt: $createdAt, hasApplied: $hasApplied)';
 }
 
 
@@ -297,7 +299,7 @@ abstract mixin class _$CompanyListingEntityCopyWith<$Res> implements $CompanyLis
   factory _$CompanyListingEntityCopyWith(_CompanyListingEntity value, $Res Function(_CompanyListingEntity) _then) = __$CompanyListingEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String companyName, int? userId, String? industry, int? professionId, ProfessionEntity? profession, String? salary, String? age, int? countryId, CountryEntity? country, String? city, String? address, DateTime? createdAt
+ int id, String companyName, int? userId, String? industry, int? professionId, ProfessionEntity? profession, String? salary, String? age, int? countryId, CountryEntity? country, String? city, String? address, DateTime? createdAt, bool hasApplied
 });
 
 
@@ -314,7 +316,7 @@ class __$CompanyListingEntityCopyWithImpl<$Res>
 
 /// Create a copy of CompanyListingEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? companyName = null,Object? userId = freezed,Object? industry = freezed,Object? professionId = freezed,Object? profession = freezed,Object? salary = freezed,Object? age = freezed,Object? countryId = freezed,Object? country = freezed,Object? city = freezed,Object? address = freezed,Object? createdAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? companyName = null,Object? userId = freezed,Object? industry = freezed,Object? professionId = freezed,Object? profession = freezed,Object? salary = freezed,Object? age = freezed,Object? countryId = freezed,Object? country = freezed,Object? city = freezed,Object? address = freezed,Object? createdAt = freezed,Object? hasApplied = null,}) {
   return _then(_CompanyListingEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,companyName: null == companyName ? _self.companyName : companyName // ignore: cast_nullable_to_non_nullable
@@ -329,7 +331,8 @@ as int?,country: freezed == country ? _self.country : country // ignore: cast_nu
 as CountryEntity?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,address: freezed == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,hasApplied: null == hasApplied ? _self.hasApplied : hasApplied // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

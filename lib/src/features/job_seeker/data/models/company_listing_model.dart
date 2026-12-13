@@ -30,7 +30,17 @@ abstract final class CompanyListingModel {
       city: _cleanString(json['city']),
       address: _cleanString(json['address']),
       createdAt: rawCreatedAt != null ? DateTime.tryParse(rawCreatedAt) : null,
+      hasApplied: _parseBool(json['has_applied']) ?? false,
     );
+  }
+
+  static bool? _parseBool(Object? value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    final str = value.toString().trim().toLowerCase();
+    if (str == 'true' || str == '1') return true;
+    if (str == 'false' || str == '0') return false;
+    return null;
   }
 
   static CountryEntity _parseCountry(Map<String, dynamic> json) =>

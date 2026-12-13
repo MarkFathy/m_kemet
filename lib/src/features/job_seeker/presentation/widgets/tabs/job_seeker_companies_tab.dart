@@ -82,8 +82,11 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
     }
   }
 
-  void _openCompanyDetail(CompanyListingEntity company) {
-    unawaited(Go.toNamed(NamedRoutes.companyDetail, arguments: company));
+  Future<void> _openCompanyDetail(CompanyListingEntity company) async {
+    await Go.toNamed(NamedRoutes.companyDetail, arguments: company);
+    if (mounted) {
+      unawaited(context.read<CompaniesBloc>().fetch(isRefresh: true));
+    }
   }
 
   @override

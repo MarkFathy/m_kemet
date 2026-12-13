@@ -57,6 +57,7 @@ import 'package:m_kemet/src/features/job_seeker/data/datasources/job_seeker_remo
 import 'package:m_kemet/src/features/job_seeker/data/repositories/job_seeker_repository_impl.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/repositories/job_seeker_repository.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/usecases/apply_to_company_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_candidate_profile_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_companies_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_company_detail_usecase.dart';
@@ -219,10 +220,13 @@ Future<void> setupServiceLocator() async {
     ..registerLazySingleton(() => GetMyContactRequestsUseCase(sl()))
     ..registerLazySingleton(() => GetCompaniesUseCase(sl()))
     ..registerLazySingleton(() => GetCompanyDetailUseCase(sl()))
+    ..registerLazySingleton(() => ApplyToCompanyUseCase(sl()))
     ..registerFactory(() => CompaniesBloc(getCompaniesUseCase: sl()))
     ..registerFactoryParam<CompanyDetailBloc, int, CompanyListingEntity?>(
       (companyId, initialCompany) => CompanyDetailBloc(
         getCompanyDetailUseCase: sl(),
+        getCandidateProfileUseCase: sl(),
+        applyToCompanyUseCase: sl(),
         companyId: companyId,
         initialCompany: initialCompany,
       ),

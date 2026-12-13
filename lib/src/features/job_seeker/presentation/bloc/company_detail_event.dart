@@ -10,4 +10,7 @@ sealed class CompanyDetailEvent with _$CompanyDetailEvent {
     @Default(false) bool isRefresh,
     Completer<void>? completion,
   }) = CompanyDetailFetchRequested;
+
+  const factory CompanyDetailEvent.applyRequested({String? notes}) =
+      CompanyDetailApplyRequested;
 }

@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/paginated_companies_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/usecases/apply_to_company_usecase.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_candidate_profile_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_companies_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_company_detail_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_bloc.dart';
@@ -21,9 +24,17 @@ class _MockGetCompaniesUseCase extends Mock implements GetCompaniesUseCase {}
 class _MockGetCompanyDetailUseCase extends Mock
     implements GetCompanyDetailUseCase {}
 
+class _MockGetCandidateProfileUseCase extends Mock
+    implements GetCandidateProfileUseCase {}
+
+class _MockApplyToCompanyUseCase extends Mock
+    implements ApplyToCompanyUseCase {}
+
 void main() {
   late _MockGetCompaniesUseCase getCompanies;
   late _MockGetCompanyDetailUseCase getCompanyDetail;
+  late _MockGetCandidateProfileUseCase getCandidateProfile;
+  late _MockApplyToCompanyUseCase applyToCompany;
 
   const companyA = CompanyListingEntity(id: 64, companyName: 'Company A');
   const companyB = CompanyListingEntity(id: 63, companyName: 'Company B');
@@ -37,6 +48,16 @@ void main() {
   setUp(() {
     getCompanies = _MockGetCompaniesUseCase();
     getCompanyDetail = _MockGetCompanyDetailUseCase();
+    getCandidateProfile = _MockGetCandidateProfileUseCase();
+    applyToCompany = _MockApplyToCompanyUseCase();
+
+    when(
+      () => getCandidateProfile.call(cancelToken: any(named: 'cancelToken')),
+    ).thenAnswer(
+      (_) async => const Right(
+        CandidateProfileDetailEntity(status: 'pending', canApply: false),
+      ),
+    );
   });
 
   group('CompaniesBloc', () {
@@ -169,6 +190,8 @@ void main() {
         );
         return CompanyDetailBloc(
           getCompanyDetailUseCase: getCompanyDetail,
+          getCandidateProfileUseCase: getCandidateProfile,
+          applyToCompanyUseCase: applyToCompany,
           companyId: 64,
           initialCompany: companyA,
         );
@@ -188,6 +211,7 @@ void main() {
             industry: 'Healthcare',
           ),
           status: CompanyDetailStatus.success,
+          candidateApprovalStatus: 'pending',
         ),
       ],
     );
@@ -206,6 +230,8 @@ void main() {
         );
         return CompanyDetailBloc(
           getCompanyDetailUseCase: getCompanyDetail,
+          getCandidateProfileUseCase: getCandidateProfile,
+          applyToCompanyUseCase: applyToCompany,
           companyId: 63,
           initialCompany: companyB,
         );
@@ -222,6 +248,71 @@ void main() {
           company: companyB,
           status: CompanyDetailStatus.failure,
           errorMessage: 'Not found',
+          candidateApprovalStatus: 'pending',
+        ),
+      ],
+    );
+
+    blocTest<CompanyDetailBloc, CompanyDetailState>(
+      'sets canApply=true when candidate is approved and applies successfully',
+      build: () {
+        when(
+          () => getCandidateProfile.call(cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right(
+            CandidateProfileDetailEntity(status: 'approved', canApply: true),
+          ),
+        );
+        when(
+          () => getCompanyDetail.call(
+            64,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right(companyA));
+        when(
+          () => applyToCompany.call(64, notes: any(named: 'notes')),
+        ).thenAnswer((_) async => const Right(null));
+        return CompanyDetailBloc(
+          getCompanyDetailUseCase: getCompanyDetail,
+          getCandidateProfileUseCase: getCandidateProfile,
+          applyToCompanyUseCase: applyToCompany,
+          companyId: 64,
+          initialCompany: companyA,
+        );
+      },
+      act: (bloc) async {
+        bloc.add(const CompanyDetailEvent.fetchRequested());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const CompanyDetailEvent.applyRequested(notes: 'Ready now'));
+      },
+      expect: () => [
+        const CompanyDetailState(
+          companyId: 64,
+          company: companyA,
+          status: CompanyDetailStatus.loading,
+        ),
+        const CompanyDetailState(
+          companyId: 64,
+          company: companyA,
+          status: CompanyDetailStatus.success,
+          canApply: true,
+          candidateApprovalStatus: 'approved',
+        ),
+        const CompanyDetailState(
+          companyId: 64,
+          company: companyA,
+          status: CompanyDetailStatus.success,
+          canApply: true,
+          candidateApprovalStatus: 'approved',
+          isApplying: true,
+        ),
+        CompanyDetailState(
+          companyId: 64,
+          company: companyA.copyWith(hasApplied: true),
+          status: CompanyDetailStatus.success,
+          canApply: true,
+          candidateApprovalStatus: 'approved',
+          applySuccess: true,
         ),
       ],
     );

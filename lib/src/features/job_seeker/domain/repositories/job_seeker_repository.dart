@@ -37,6 +37,7 @@ abstract class JobSeekerRepository {
     int id, {
     CancelToken? cancelToken,
   });
+  Future<Either<Failure, void>> applyToCompany(int companyId, {String? notes});
   Future<Either<Failure, CandidateDocumentEntity>> uploadDocument({
     required String documentType,
     required File file,

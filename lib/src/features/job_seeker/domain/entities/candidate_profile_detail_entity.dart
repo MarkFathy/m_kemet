@@ -33,6 +33,8 @@ abstract class CandidateProfileDetailEntity
     String? videoUrl,
     num? completionPercentage,
     String? status,
+    bool? canApply,
+    String? rejectionReason,
   }) = _CandidateProfileDetailEntity;
 
   /// True if candidate's application was rejected by admin.
@@ -40,6 +42,9 @@ abstract class CandidateProfileDetailEntity
 
   /// True if candidate's application was approved by admin.
   bool get isApproved => status?.toLowerCase().trim() == 'approved';
+
+  /// True if the candidate is eligible to apply to companies.
+  bool get isEligibleToApply => (canApply ?? false) || isApproved;
 
   /// True if the candidate has actually submitted the profile form request.
   /// When a candidate registers, their DB record has status='pending' but no profession,

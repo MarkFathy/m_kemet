@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CompanyDetailState {
 
- int get companyId; CompanyListingEntity? get company; CompanyDetailStatus get status; String? get errorMessage;
+ int get companyId; CompanyListingEntity? get company; CompanyDetailStatus get status; String? get errorMessage; bool get canApply; String? get candidateApprovalStatus; String? get candidateRejectionReason; bool get isApplying; bool get applySuccess; String? get applyErrorMessage;
 /// Create a copy of CompanyDetailState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $CompanyDetailStateCopyWith<CompanyDetailState> get copyWith => _$CompanyDetailS
 @override
 bool operator ==(Object other) {
   final _this = this as CompanyDetailState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyDetailState&&(identical(other.companyId, _this.companyId) || other.companyId == _this.companyId)&&(identical(other.company, _this.company) || other.company == _this.company)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyDetailState&&(identical(other.companyId, _this.companyId) || other.companyId == _this.companyId)&&(identical(other.company, _this.company) || other.company == _this.company)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage)&&(identical(other.canApply, _this.canApply) || other.canApply == _this.canApply)&&(identical(other.candidateApprovalStatus, _this.candidateApprovalStatus) || other.candidateApprovalStatus == _this.candidateApprovalStatus)&&(identical(other.candidateRejectionReason, _this.candidateRejectionReason) || other.candidateRejectionReason == _this.candidateRejectionReason)&&(identical(other.isApplying, _this.isApplying) || other.isApplying == _this.isApplying)&&(identical(other.applySuccess, _this.applySuccess) || other.applySuccess == _this.applySuccess)&&(identical(other.applyErrorMessage, _this.applyErrorMessage) || other.applyErrorMessage == _this.applyErrorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CompanyDetailState;
-  return Object.hash(runtimeType,_this.companyId,_this.company,_this.status,_this.errorMessage);
+  return Object.hash(runtimeType,_this.companyId,_this.company,_this.status,_this.errorMessage,_this.canApply,_this.candidateApprovalStatus,_this.candidateRejectionReason,_this.isApplying,_this.applySuccess,_this.applyErrorMessage);
 }
 
 @override
 String toString() {
   final _this = this as CompanyDetailState;
-  return 'CompanyDetailState(companyId: ${_this.companyId}, company: ${_this.company}, status: ${_this.status}, errorMessage: ${_this.errorMessage})';
+  return 'CompanyDetailState(companyId: ${_this.companyId}, company: ${_this.company}, status: ${_this.status}, errorMessage: ${_this.errorMessage}, canApply: ${_this.canApply}, candidateApprovalStatus: ${_this.candidateApprovalStatus}, candidateRejectionReason: ${_this.candidateRejectionReason}, isApplying: ${_this.isApplying}, applySuccess: ${_this.applySuccess}, applyErrorMessage: ${_this.applyErrorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $CompanyDetailStateCopyWith<$Res>  {
   factory $CompanyDetailStateCopyWith(CompanyDetailState value, $Res Function(CompanyDetailState) _then) = _$CompanyDetailStateCopyWithImpl;
 @useResult
 $Res call({
- int companyId, CompanyListingEntity? company, CompanyDetailStatus status, String? errorMessage
+ int companyId, CompanyListingEntity? company, CompanyDetailStatus status, String? errorMessage, bool canApply, String? candidateApprovalStatus, String? candidateRejectionReason, bool isApplying, bool applySuccess, String? applyErrorMessage
 });
 
 
@@ -68,12 +68,18 @@ class _$CompanyDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of CompanyDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? companyId = null,Object? company = freezed,Object? status = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? companyId = null,Object? company = freezed,Object? status = null,Object? errorMessage = freezed,Object? canApply = null,Object? candidateApprovalStatus = freezed,Object? candidateRejectionReason = freezed,Object? isApplying = null,Object? applySuccess = null,Object? applyErrorMessage = freezed,}) {
   return _then(CompanyDetailState(
 companyId: null == companyId ? _self.companyId : companyId // ignore: cast_nullable_to_non_nullable
 as int,company: freezed == company ? _self.company : company // ignore: cast_nullable_to_non_nullable
 as CompanyListingEntity?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CompanyDetailStatus,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,canApply: null == canApply ? _self.canApply : canApply // ignore: cast_nullable_to_non_nullable
+as bool,candidateApprovalStatus: freezed == candidateApprovalStatus ? _self.candidateApprovalStatus : candidateApprovalStatus // ignore: cast_nullable_to_non_nullable
+as String?,candidateRejectionReason: freezed == candidateRejectionReason ? _self.candidateRejectionReason : candidateRejectionReason // ignore: cast_nullable_to_non_nullable
+as String?,isApplying: null == isApplying ? _self.isApplying : isApplying // ignore: cast_nullable_to_non_nullable
+as bool,applySuccess: null == applySuccess ? _self.applySuccess : applySuccess // ignore: cast_nullable_to_non_nullable
+as bool,applyErrorMessage: freezed == applyErrorMessage ? _self.applyErrorMessage : applyErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -171,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage,  bool canApply,  String? candidateApprovalStatus,  String? candidateRejectionReason,  bool isApplying,  bool applySuccess,  String? applyErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CompanyDetailState() when $default != null:
-return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);case _:
+return $default(_that.companyId,_that.company,_that.status,_that.errorMessage,_that.canApply,_that.candidateApprovalStatus,_that.candidateRejectionReason,_that.isApplying,_that.applySuccess,_that.applyErrorMessage);case _:
   return orElse();
 
 }
@@ -192,10 +198,10 @@ return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage,  bool canApply,  String? candidateApprovalStatus,  String? candidateRejectionReason,  bool isApplying,  bool applySuccess,  String? applyErrorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _CompanyDetailState():
-return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);case _:
+return $default(_that.companyId,_that.company,_that.status,_that.errorMessage,_that.canApply,_that.candidateApprovalStatus,_that.candidateRejectionReason,_that.isApplying,_that.applySuccess,_that.applyErrorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +218,10 @@ return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int companyId,  CompanyListingEntity? company,  CompanyDetailStatus status,  String? errorMessage,  bool canApply,  String? candidateApprovalStatus,  String? candidateRejectionReason,  bool isApplying,  bool applySuccess,  String? applyErrorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _CompanyDetailState() when $default != null:
-return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);case _:
+return $default(_that.companyId,_that.company,_that.status,_that.errorMessage,_that.canApply,_that.candidateApprovalStatus,_that.candidateRejectionReason,_that.isApplying,_that.applySuccess,_that.applyErrorMessage);case _:
   return null;
 
 }
@@ -227,13 +233,19 @@ return $default(_that.companyId,_that.company,_that.status,_that.errorMessage);c
 
 
 class _CompanyDetailState implements CompanyDetailState {
-  const _CompanyDetailState({required this.companyId, this.company, this.status = CompanyDetailStatus.initial, this.errorMessage});
+  const _CompanyDetailState({required this.companyId, this.company, this.status = CompanyDetailStatus.initial, this.errorMessage, this.canApply = false, this.candidateApprovalStatus, this.candidateRejectionReason, this.isApplying = false, this.applySuccess = false, this.applyErrorMessage});
   
 
 @override final  int companyId;
 @override final  CompanyListingEntity? company;
 @override@JsonKey() final  CompanyDetailStatus status;
 @override final  String? errorMessage;
+@override@JsonKey() final  bool canApply;
+@override final  String? candidateApprovalStatus;
+@override final  String? candidateRejectionReason;
+@override@JsonKey() final  bool isApplying;
+@override@JsonKey() final  bool applySuccess;
+@override final  String? applyErrorMessage;
 
 /// Create a copy of CompanyDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +257,18 @@ _$CompanyDetailStateCopyWith<_CompanyDetailState> get copyWith => __$CompanyDeta
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompanyDetailState&&(identical(other.companyId, companyId) || other.companyId == companyId)&&(identical(other.company, company) || other.company == company)&&(identical(other.status, status) || other.status == status)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CompanyDetailState&&(identical(other.companyId, companyId) || other.companyId == companyId)&&(identical(other.company, company) || other.company == company)&&(identical(other.status, status) || other.status == status)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.canApply, canApply) || other.canApply == canApply)&&(identical(other.candidateApprovalStatus, candidateApprovalStatus) || other.candidateApprovalStatus == candidateApprovalStatus)&&(identical(other.candidateRejectionReason, candidateRejectionReason) || other.candidateRejectionReason == candidateRejectionReason)&&(identical(other.isApplying, isApplying) || other.isApplying == isApplying)&&(identical(other.applySuccess, applySuccess) || other.applySuccess == applySuccess)&&(identical(other.applyErrorMessage, applyErrorMessage) || other.applyErrorMessage == applyErrorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,companyId,company,status,errorMessage);
+    return Object.hash(runtimeType,companyId,company,status,errorMessage,canApply,candidateApprovalStatus,candidateRejectionReason,isApplying,applySuccess,applyErrorMessage);
 }
 
 @override
 String toString() {
-    return 'CompanyDetailState(companyId: $companyId, company: $company, status: $status, errorMessage: $errorMessage)';
+    return 'CompanyDetailState(companyId: $companyId, company: $company, status: $status, errorMessage: $errorMessage, canApply: $canApply, candidateApprovalStatus: $candidateApprovalStatus, candidateRejectionReason: $candidateRejectionReason, isApplying: $isApplying, applySuccess: $applySuccess, applyErrorMessage: $applyErrorMessage)';
 }
 
 
@@ -267,7 +279,7 @@ abstract mixin class _$CompanyDetailStateCopyWith<$Res> implements $CompanyDetai
   factory _$CompanyDetailStateCopyWith(_CompanyDetailState value, $Res Function(_CompanyDetailState) _then) = __$CompanyDetailStateCopyWithImpl;
 @override @useResult
 $Res call({
- int companyId, CompanyListingEntity? company, CompanyDetailStatus status, String? errorMessage
+ int companyId, CompanyListingEntity? company, CompanyDetailStatus status, String? errorMessage, bool canApply, String? candidateApprovalStatus, String? candidateRejectionReason, bool isApplying, bool applySuccess, String? applyErrorMessage
 });
 
 
@@ -284,12 +296,18 @@ class __$CompanyDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of CompanyDetailState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? companyId = null,Object? company = freezed,Object? status = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? companyId = null,Object? company = freezed,Object? status = null,Object? errorMessage = freezed,Object? canApply = null,Object? candidateApprovalStatus = freezed,Object? candidateRejectionReason = freezed,Object? isApplying = null,Object? applySuccess = null,Object? applyErrorMessage = freezed,}) {
   return _then(_CompanyDetailState(
 companyId: null == companyId ? _self.companyId : companyId // ignore: cast_nullable_to_non_nullable
 as int,company: freezed == company ? _self.company : company // ignore: cast_nullable_to_non_nullable
 as CompanyListingEntity?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as CompanyDetailStatus,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,canApply: null == canApply ? _self.canApply : canApply // ignore: cast_nullable_to_non_nullable
+as bool,candidateApprovalStatus: freezed == candidateApprovalStatus ? _self.candidateApprovalStatus : candidateApprovalStatus // ignore: cast_nullable_to_non_nullable
+as String?,candidateRejectionReason: freezed == candidateRejectionReason ? _self.candidateRejectionReason : candidateRejectionReason // ignore: cast_nullable_to_non_nullable
+as String?,isApplying: null == isApplying ? _self.isApplying : isApplying // ignore: cast_nullable_to_non_nullable
+as bool,applySuccess: null == applySuccess ? _self.applySuccess : applySuccess // ignore: cast_nullable_to_non_nullable
+as bool,applyErrorMessage: freezed == applyErrorMessage ? _self.applyErrorMessage : applyErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

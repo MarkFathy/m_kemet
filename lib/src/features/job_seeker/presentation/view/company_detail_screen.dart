@@ -87,16 +87,45 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
             ),
           ),
           Expanded(
-            child: BlocConsumer<CompanyDetailBloc, CompanyDetailState>(
-              listenWhen: (previous, current) =>
-                  previous.status != current.status &&
-                  current.status == CompanyDetailStatus.failure &&
-                  current.company != null &&
-                  current.errorMessage != null,
-              listener: (context, state) {
-                CustomSnackBar.showError(context, message: state.errorMessage!);
-              },
-              builder: (context, state) {
+            child: MultiBlocListener(
+              listeners: [
+                BlocListener<CompanyDetailBloc, CompanyDetailState>(
+                  listenWhen: (previous, current) =>
+                      previous.status != current.status &&
+                      current.status == CompanyDetailStatus.failure &&
+                      current.company != null &&
+                      current.errorMessage != null,
+                  listener: (context, state) {
+                    CustomSnackBar.showError(
+                      context,
+                      message: state.errorMessage!,
+                    );
+                  },
+                ),
+                BlocListener<CompanyDetailBloc, CompanyDetailState>(
+                  listenWhen: (previous, current) =>
+                      !previous.applySuccess && current.applySuccess,
+                  listener: (context, state) {
+                    CustomSnackBar.showSuccess(
+                      context,
+                      message: S.of(context).applyToCompanySuccess,
+                    );
+                  },
+                ),
+                BlocListener<CompanyDetailBloc, CompanyDetailState>(
+                  listenWhen: (previous, current) =>
+                      previous.applyErrorMessage != current.applyErrorMessage &&
+                      current.applyErrorMessage != null,
+                  listener: (context, state) {
+                    CustomSnackBar.showError(
+                      context,
+                      message: state.applyErrorMessage!,
+                    );
+                  },
+                ),
+              ],
+              child: BlocBuilder<CompanyDetailBloc, CompanyDetailState>(
+                builder: (context, state) {
                 if (state.status == CompanyDetailStatus.loading ||
                     state.status == CompanyDetailStatus.initial) {
                   return const SingleChildScrollView(
@@ -151,6 +180,7 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
                   ),
                 );
               },
+            ),
             ),
           ),
         ],

@@ -12,4 +12,7 @@ sealed class CompaniesEvent with _$CompaniesEvent {
   }) = CompaniesFetchRequested;
 
   const factory CompaniesEvent.loadMoreRequested() = CompaniesLoadMoreRequested;
+
+  const factory CompaniesEvent.companyAppliedMarked(int companyId) =
+      CompaniesCompanyAppliedMarked;
 }

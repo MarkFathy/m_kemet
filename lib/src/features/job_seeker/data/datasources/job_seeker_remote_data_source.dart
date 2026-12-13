@@ -46,6 +46,7 @@ abstract class JobSeekerRemoteDataSource {
     int id, {
     CancelToken? cancelToken,
   });
+  Future<void> applyToCompany(int companyId, {String? notes});
   Future<CandidateDocumentEntity> uploadDocument({
     required String documentType,
     required File file,
@@ -291,17 +292,40 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
 
   @override
   Future<List<ContactRequestModel>> fetchMyContactRequests() async {
-    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.myRequests);
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.candidateMyApplications,
+      queryParameters: const {'per_page': 50, 'page': 1},
+    );
     final data = response.data;
-    if (data is Map<String, dynamic> && data['data'] is List) {
-      return (data['data'] as List)
-          .map(
-            (item) =>
-                ContactRequestModel.fromJson(item as Map<String, dynamic>),
-          )
+    List<dynamic>? rawList;
+    if (data is Map<String, dynamic>) {
+      final inner = data['data'];
+      if (inner is List) {
+        rawList = inner;
+      } else if (inner is Map<String, dynamic> && inner['data'] is List) {
+        rawList = inner['data'] as List;
+      }
+    } else if (data is List) {
+      rawList = data;
+    }
+    if (rawList != null) {
+      return rawList
+          .whereType<Map<String, dynamic>>()
+          .map(ContactRequestModel.fromJson)
           .toList();
     }
     return [];
+  }
+
+  @override
+  Future<void> applyToCompany(int companyId, {String? notes}) async {
+    final trimmed = notes?.trim();
+    await _dioClient.dio.post<dynamic>(
+      ApiEndpoints.candidateApplyToCompany(companyId),
+      data: (trimmed != null && trimmed.isNotEmpty)
+          ? <String, dynamic>{'notes': trimmed}
+          : const <String, dynamic>{},
+    );
   }
 
   @override

@@ -156,4 +156,12 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
   }) => safeApiCall(
     () => remoteDataSource.fetchCompanyDetail(id, cancelToken: cancelToken),
   );
+
+  @override
+  Future<Either<Failure, void>> applyToCompany(
+    int companyId, {
+    String? notes,
+  }) => safeApiCall(
+    () => remoteDataSource.applyToCompany(companyId, notes: notes),
+  );
 }

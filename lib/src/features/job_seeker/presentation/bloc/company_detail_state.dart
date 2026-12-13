@@ -12,5 +12,11 @@ abstract class CompanyDetailState with _$CompanyDetailState {
     CompanyListingEntity? company,
     @Default(CompanyDetailStatus.initial) CompanyDetailStatus status,
     String? errorMessage,
+    @Default(false) bool canApply,
+    String? candidateApprovalStatus,
+    String? candidateRejectionReason,
+    @Default(false) bool isApplying,
+    @Default(false) bool applySuccess,
+    String? applyErrorMessage,
   }) = _CompanyDetailState;
 }

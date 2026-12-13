@@ -166,15 +166,12 @@ class NotificationCard extends StatelessWidget {
               8.szW,
 
               // Forward Arrow
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Transform.flip(
-                  flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 14,
-                    color: AppColors.lightGrey,
-                  ),
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 14,
+                  color: AppColors.lightGrey,
                 ),
               ),
             ],

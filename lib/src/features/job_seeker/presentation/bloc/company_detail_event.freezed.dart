@@ -15,67 +15,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CompanyDetailEvent {
 
- bool get isRefresh; Completer<void>? get completion;
-/// Create a copy of CompanyDetailEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$CompanyDetailEventCopyWith<CompanyDetailEvent> get copyWith => _$CompanyDetailEventCopyWithImpl<CompanyDetailEvent>(this as CompanyDetailEvent, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as CompanyDetailEvent;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyDetailEvent&&(identical(other.isRefresh, _this.isRefresh) || other.isRefresh == _this.isRefresh)&&(identical(other.completion, _this.completion) || other.completion == _this.completion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyDetailEvent);
 }
 
 
 @override
-int get hashCode {
-  final _this = this as CompanyDetailEvent;
-  return Object.hash(runtimeType,_this.isRefresh,_this.completion);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  final _this = this as CompanyDetailEvent;
-  return 'CompanyDetailEvent(isRefresh: ${_this.isRefresh}, completion: ${_this.completion})';
+    return 'CompanyDetailEvent()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $CompanyDetailEventCopyWith<$Res>  {
-  factory $CompanyDetailEventCopyWith(CompanyDetailEvent value, $Res Function(CompanyDetailEvent) _then) = _$CompanyDetailEventCopyWithImpl;
-@useResult
-$Res call({
- bool isRefresh, Completer<void>? completion
-});
-
-
-
-
-}
-/// @nodoc
-class _$CompanyDetailEventCopyWithImpl<$Res>
-    implements $CompanyDetailEventCopyWith<$Res> {
-  _$CompanyDetailEventCopyWithImpl(this._self, this._then);
-
-  final CompanyDetailEvent _self;
-  final $Res Function(CompanyDetailEvent) _then;
-
-/// Create a copy of CompanyDetailEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isRefresh = null,Object? completion = freezed,}) {
-  return _then(CompanyDetailEvent.fetchRequested(
-isRefresh: null == isRefresh ? _self.isRefresh : isRefresh // ignore: cast_nullable_to_non_nullable
-as bool,completion: freezed == completion ? _self.completion : completion // ignore: cast_nullable_to_non_nullable
-as Completer<void>?,
-  ));
-}
-
+class $CompanyDetailEventCopyWith<$Res>  {
+$CompanyDetailEventCopyWith(CompanyDetailEvent _, $Res Function(CompanyDetailEvent) __);
 }
 
 
@@ -93,11 +56,12 @@ extension CompanyDetailEventPatterns on CompanyDetailEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CompanyDetailFetchRequested value)?  fetchRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CompanyDetailFetchRequested value)?  fetchRequested,TResult Function( CompanyDetailApplyRequested value)?  applyRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested() when fetchRequested != null:
-return fetchRequested(_that);case _:
+return fetchRequested(_that);case CompanyDetailApplyRequested() when applyRequested != null:
+return applyRequested(_that);case _:
   return orElse();
 
 }
@@ -115,11 +79,12 @@ return fetchRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CompanyDetailFetchRequested value)  fetchRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CompanyDetailFetchRequested value)  fetchRequested,required TResult Function( CompanyDetailApplyRequested value)  applyRequested,}){
 final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested():
-return fetchRequested(_that);}
+return fetchRequested(_that);case CompanyDetailApplyRequested():
+return applyRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -133,11 +98,12 @@ return fetchRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CompanyDetailFetchRequested value)?  fetchRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CompanyDetailFetchRequested value)?  fetchRequested,TResult? Function( CompanyDetailApplyRequested value)?  applyRequested,}){
 final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested() when fetchRequested != null:
-return fetchRequested(_that);case _:
+return fetchRequested(_that);case CompanyDetailApplyRequested() when applyRequested != null:
+return applyRequested(_that);case _:
   return null;
 
 }
@@ -154,10 +120,11 @@ return fetchRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function( String? notes)?  applyRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested() when fetchRequested != null:
-return fetchRequested(_that.isRefresh,_that.completion);case _:
+return fetchRequested(_that.isRefresh,_that.completion);case CompanyDetailApplyRequested() when applyRequested != null:
+return applyRequested(_that.notes);case _:
   return orElse();
 
 }
@@ -175,10 +142,11 @@ return fetchRequested(_that.isRefresh,_that.completion);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function( String? notes)  applyRequested,}) {final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested():
-return fetchRequested(_that.isRefresh,_that.completion);}
+return fetchRequested(_that.isRefresh,_that.completion);case CompanyDetailApplyRequested():
+return applyRequested(_that.notes);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -192,10 +160,11 @@ return fetchRequested(_that.isRefresh,_that.completion);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function( String? notes)?  applyRequested,}) {final _that = this;
 switch (_that) {
 case CompanyDetailFetchRequested() when fetchRequested != null:
-return fetchRequested(_that.isRefresh,_that.completion);case _:
+return fetchRequested(_that.isRefresh,_that.completion);case CompanyDetailApplyRequested() when applyRequested != null:
+return applyRequested(_that.notes);case _:
   return null;
 
 }
@@ -210,12 +179,12 @@ class CompanyDetailFetchRequested implements CompanyDetailEvent {
   const CompanyDetailFetchRequested({this.isRefresh = false, this.completion});
   
 
-@override@JsonKey() final  bool isRefresh;
-@override final  Completer<void>? completion;
+@JsonKey() final  bool isRefresh;
+ final  Completer<void>? completion;
 
 /// Create a copy of CompanyDetailEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $CompanyDetailFetchRequestedCopyWith<CompanyDetailFetchRequested> get copyWith => _$CompanyDetailFetchRequestedCopyWithImpl<CompanyDetailFetchRequested>(this, _$identity);
 
@@ -243,7 +212,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $CompanyDetailFetchRequestedCopyWith<$Res> implements $CompanyDetailEventCopyWith<$Res> {
   factory $CompanyDetailFetchRequestedCopyWith(CompanyDetailFetchRequested value, $Res Function(CompanyDetailFetchRequested) _then) = _$CompanyDetailFetchRequestedCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  bool isRefresh, Completer<void>? completion
 });
@@ -262,11 +231,79 @@ class _$CompanyDetailFetchRequestedCopyWithImpl<$Res>
 
 /// Create a copy of CompanyDetailEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isRefresh = null,Object? completion = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? isRefresh = null,Object? completion = freezed,}) {
   return _then(CompanyDetailFetchRequested(
 isRefresh: null == isRefresh ? _self.isRefresh : isRefresh // ignore: cast_nullable_to_non_nullable
 as bool,completion: freezed == completion ? _self.completion : completion // ignore: cast_nullable_to_non_nullable
 as Completer<void>?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class CompanyDetailApplyRequested implements CompanyDetailEvent {
+  const CompanyDetailApplyRequested({this.notes});
+  
+
+ final  String? notes;
+
+/// Create a copy of CompanyDetailEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CompanyDetailApplyRequestedCopyWith<CompanyDetailApplyRequested> get copyWith => _$CompanyDetailApplyRequestedCopyWithImpl<CompanyDetailApplyRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CompanyDetailApplyRequested&&(identical(other.notes, notes) || other.notes == notes));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,notes);
+}
+
+@override
+String toString() {
+    return 'CompanyDetailEvent.applyRequested(notes: $notes)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CompanyDetailApplyRequestedCopyWith<$Res> implements $CompanyDetailEventCopyWith<$Res> {
+  factory $CompanyDetailApplyRequestedCopyWith(CompanyDetailApplyRequested value, $Res Function(CompanyDetailApplyRequested) _then) = _$CompanyDetailApplyRequestedCopyWithImpl;
+@useResult
+$Res call({
+ String? notes
+});
+
+
+
+
+}
+/// @nodoc
+class _$CompanyDetailApplyRequestedCopyWithImpl<$Res>
+    implements $CompanyDetailApplyRequestedCopyWith<$Res> {
+  _$CompanyDetailApplyRequestedCopyWithImpl(this._self, this._then);
+
+  final CompanyDetailApplyRequested _self;
+  final $Res Function(CompanyDetailApplyRequested) _then;
+
+/// Create a copy of CompanyDetailEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? notes = freezed,}) {
+  return _then(CompanyDetailApplyRequested(
+notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

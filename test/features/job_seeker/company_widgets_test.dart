@@ -1,4 +1,6 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
@@ -10,58 +12,75 @@ import 'package:m_kemet/src/core/widgets/shimmer/company_detail_shimmer.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_event.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_state.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_action_bar.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_header_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_info_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_location_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockCompanyDetailBloc
+    extends MockBloc<CompanyDetailEvent, CompanyDetailState>
+    implements CompanyDetailBloc {}
 
 Widget _wrapTestApp({
   required Widget child,
+  CompanyDetailBloc? detailBloc,
   Locale locale = const Locale('ar'),
   double textScale = 1.0,
-}) => MaterialApp(
-  theme: AppTheme.light,
-  locale: locale,
-  supportedLocales: S.delegate.supportedLocales,
-  localizationsDelegates: const [
-    S.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  builder: (context, widget) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: TextScaler.linear(textScale)),
-    child: widget!,
-  ),
-  home: child,
-);
+}) {
+  final content = detailBloc != null
+      ? BlocProvider<CompanyDetailBloc>.value(value: detailBloc, child: child)
+      : child;
+  return MaterialApp(
+    theme: AppTheme.light,
+    locale: locale,
+    supportedLocales: S.delegate.supportedLocales,
+    localizationsDelegates: const [
+      S.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    builder: (context, widget) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: widget!,
+    ),
+    home: content,
+  );
+}
 
-CompanyListingEntity _fullCompany() => CompanyListingEntity(
-  id: 64,
-  companyName: 'شركة أم كميت للتوظيف الدولي',
-  industry: 'الرعاية الصحية والخدمات الطبية',
-  professionId: 2,
-  profession: const ProfessionEntity(
-    id: 2,
-    name: 'طبيب عام',
-    category: 'الرعاية الصحية والطب',
-  ),
-  salary: '5000.00',
-  age: '30',
-  countryId: 2,
-  country: const CountryEntity(
-    id: 2,
-    name: 'المملكة العربية السعودية',
-    code: 'SA',
-    flag: '🇸🇦',
-  ),
-  city: 'الرياض',
-  address: 'شارع العليا، برج المملكة',
-  createdAt: DateTime(2026, 12, 9),
-);
+CompanyListingEntity _fullCompany({bool hasApplied = false}) =>
+    CompanyListingEntity(
+      id: 64,
+      companyName: 'شركة أم كميت للتوظيف الدولي',
+      industry: 'الرعاية الصحية والخدمات الطبية',
+      professionId: 2,
+      profession: const ProfessionEntity(
+        id: 2,
+        name: 'طبيب عام',
+        category: 'الرعاية الصحية والطب',
+      ),
+      salary: '5000.00',
+      age: '30',
+      countryId: 2,
+      country: const CountryEntity(
+        id: 2,
+        name: 'المملكة العربية السعودية',
+        code: 'SA',
+        flag: '🇸🇦',
+      ),
+      city: 'الرياض',
+      address: 'شارع العليا، برج المملكة',
+      createdAt: DateTime(2026, 12, 9),
+      hasApplied: hasApplied,
+    );
 
 CompanyListingEntity _sparseCompany() => CompanyListingEntity(
   id: 63,
@@ -81,14 +100,24 @@ void main() {
             tester.view.devicePixelRatio = 1.0;
             addTearDown(tester.view.reset);
 
-            var tapped = false;
+            final detailBloc = _MockCompanyDetailBloc();
             final full = _fullCompany();
             final sparse = _sparseCompany();
+            when(() => detailBloc.state).thenReturn(
+              CompanyDetailState(
+                companyId: full.id,
+                company: full,
+                status: CompanyDetailStatus.success,
+              ),
+            );
+
+            var tapped = false;
 
             await tester.pumpWidget(
               _wrapTestApp(
                 locale: locale,
                 textScale: scale,
+                detailBloc: detailBloc,
                 child: AppScaffold(
                   body: SingleChildScrollView(
                     child: Column(
@@ -130,23 +159,66 @@ void main() {
       }
     }
 
-    testWidgets('tapping CompanyDetailActionBar shows coming-soon snackbar', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapTestApp(
-          child: const AppScaffold(body: Center(child: CompanyDetailActionBar())),
-        ),
-      );
-      await tester.pump();
+    testWidgets(
+      'CompanyDetailActionBar hides apply button and shows notice when canApply is false',
+      (tester) async {
+        final detailBloc = _MockCompanyDetailBloc();
+        when(() => detailBloc.state).thenReturn(
+          CompanyDetailState(
+            companyId: 64,
+            company: _fullCompany(),
+            status: CompanyDetailStatus.success,
+            candidateApprovalStatus: 'pending',
+          ),
+        );
 
-      await tester.tap(find.byType(ElevatedButton));
-      await tester.pump();
+        await tester.pumpWidget(
+          _wrapTestApp(
+            locale: const Locale('en'),
+            detailBloc: detailBloc,
+            child: const AppScaffold(
+              body: Center(child: CompanyDetailActionBar()),
+            ),
+          ),
+        );
+        await tester.pump();
 
-      expect(
-        find.text('سيتم تفعيل التقديم والتواصل مع الشركات قريباً'),
-        findsOneWidget,
-      );
-    });
+        expect(find.byType(ElevatedButton), findsNothing);
+        expect(find.text('Cannot Apply Yet'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'CompanyDetailActionBar opens apply sheet when canApply is true and taps button',
+      (tester) async {
+        final detailBloc = _MockCompanyDetailBloc();
+        when(() => detailBloc.state).thenReturn(
+          CompanyDetailState(
+            companyId: 64,
+            company: _fullCompany(),
+            status: CompanyDetailStatus.success,
+            canApply: true,
+            candidateApprovalStatus: 'approved',
+          ),
+        );
+
+        await tester.pumpWidget(
+          _wrapTestApp(
+            locale: const Locale('en'),
+            detailBloc: detailBloc,
+            child: const AppScaffold(
+              body: Center(child: CompanyDetailActionBar()),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text('Send My Details / Apply'), findsOneWidget);
+        await tester.tap(find.byType(ElevatedButton));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Send Your Approved Details'), findsOneWidget);
+      },
+    );
   });
 }

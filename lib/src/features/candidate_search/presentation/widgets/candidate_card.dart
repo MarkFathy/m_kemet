@@ -56,13 +56,10 @@ class CandidateCard extends StatelessWidget {
                   ),
                 ),
                 6.szW,
-                Transform.flip(
-                  flipX: Directionality.of(context) == TextDirection.rtl,
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: AppColors.darkNavy,
-                  ),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 16,
+                  color: AppColors.darkNavy,
                 ),
               ],
             ),

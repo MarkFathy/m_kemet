@@ -154,14 +154,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 color: AppColors.darkNavy,
                                 shape: BoxShape.circle,
                               ),
-                              child: Transform.flip(
-                                flipX:
-                                    Directionality.of(context) ==
-                                    TextDirection.rtl,
-                                child: const Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: AppColors.whiteColor,
-                                ),
+                              child: const Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                color: AppColors.whiteColor,
                               ),
                             ),
                           ),

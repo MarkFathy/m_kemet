@@ -23,13 +23,10 @@ class CustomBackButton extends StatelessWidget {
             unawaited(Go.offAllNamed(NamedRoutes.userTypeSelection));
           }
         },
-    icon: Transform.flip(
-      flipX: Directionality.of(context) == TextDirection.rtl,
-      child: Icon(
-        Icons.arrow_back_ios_new_rounded,
-        color: color ?? AppColors.darkNavy,
-        size: size ?? 20,
-      ),
+    icon: Icon(
+      Icons.arrow_back_ios_new_rounded,
+      color: color ?? AppColors.darkNavy,
+      size: size ?? 20,
     ),
   );
 }

@@ -56,12 +56,13 @@ extension CompaniesEventPatterns on CompaniesEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CompaniesFetchRequested value)?  fetchRequested,TResult Function( CompaniesLoadMoreRequested value)?  loadMoreRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CompaniesFetchRequested value)?  fetchRequested,TResult Function( CompaniesLoadMoreRequested value)?  loadMoreRequested,TResult Function( CompaniesCompanyAppliedMarked value)?  companyAppliedMarked,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CompaniesFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case CompaniesLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested(_that);case _:
+return loadMoreRequested(_that);case CompaniesCompanyAppliedMarked() when companyAppliedMarked != null:
+return companyAppliedMarked(_that);case _:
   return orElse();
 
 }
@@ -79,12 +80,13 @@ return loadMoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CompaniesFetchRequested value)  fetchRequested,required TResult Function( CompaniesLoadMoreRequested value)  loadMoreRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CompaniesFetchRequested value)  fetchRequested,required TResult Function( CompaniesLoadMoreRequested value)  loadMoreRequested,required TResult Function( CompaniesCompanyAppliedMarked value)  companyAppliedMarked,}){
 final _that = this;
 switch (_that) {
 case CompaniesFetchRequested():
 return fetchRequested(_that);case CompaniesLoadMoreRequested():
-return loadMoreRequested(_that);}
+return loadMoreRequested(_that);case CompaniesCompanyAppliedMarked():
+return companyAppliedMarked(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +100,13 @@ return loadMoreRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CompaniesFetchRequested value)?  fetchRequested,TResult? Function( CompaniesLoadMoreRequested value)?  loadMoreRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CompaniesFetchRequested value)?  fetchRequested,TResult? Function( CompaniesLoadMoreRequested value)?  loadMoreRequested,TResult? Function( CompaniesCompanyAppliedMarked value)?  companyAppliedMarked,}){
 final _that = this;
 switch (_that) {
 case CompaniesFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case CompaniesLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested(_that);case _:
+return loadMoreRequested(_that);case CompaniesCompanyAppliedMarked() when companyAppliedMarked != null:
+return companyAppliedMarked(_that);case _:
   return null;
 
 }
@@ -120,11 +123,12 @@ return loadMoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( int companyId)?  companyAppliedMarked,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CompaniesFetchRequested() when fetchRequested != null:
 return fetchRequested(_that.isRefresh,_that.completion);case CompaniesLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested();case _:
+return loadMoreRequested();case CompaniesCompanyAppliedMarked() when companyAppliedMarked != null:
+return companyAppliedMarked(_that.companyId);case _:
   return orElse();
 
 }
@@ -142,11 +146,12 @@ return loadMoreRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( int companyId)  companyAppliedMarked,}) {final _that = this;
 switch (_that) {
 case CompaniesFetchRequested():
 return fetchRequested(_that.isRefresh,_that.completion);case CompaniesLoadMoreRequested():
-return loadMoreRequested();}
+return loadMoreRequested();case CompaniesCompanyAppliedMarked():
+return companyAppliedMarked(_that.companyId);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +165,12 @@ return loadMoreRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( int companyId)?  companyAppliedMarked,}) {final _that = this;
 switch (_that) {
 case CompaniesFetchRequested() when fetchRequested != null:
 return fetchRequested(_that.isRefresh,_that.completion);case CompaniesLoadMoreRequested() when loadMoreRequested != null:
-return loadMoreRequested();case _:
+return loadMoreRequested();case CompaniesCompanyAppliedMarked() when companyAppliedMarked != null:
+return companyAppliedMarked(_that.companyId);case _:
   return null;
 
 }
@@ -273,5 +279,73 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class CompaniesCompanyAppliedMarked implements CompaniesEvent {
+  const CompaniesCompanyAppliedMarked(this.companyId);
+  
+
+ final  int companyId;
+
+/// Create a copy of CompaniesEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CompaniesCompanyAppliedMarkedCopyWith<CompaniesCompanyAppliedMarked> get copyWith => _$CompaniesCompanyAppliedMarkedCopyWithImpl<CompaniesCompanyAppliedMarked>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CompaniesCompanyAppliedMarked&&(identical(other.companyId, companyId) || other.companyId == companyId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,companyId);
+}
+
+@override
+String toString() {
+    return 'CompaniesEvent.companyAppliedMarked(companyId: $companyId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CompaniesCompanyAppliedMarkedCopyWith<$Res> implements $CompaniesEventCopyWith<$Res> {
+  factory $CompaniesCompanyAppliedMarkedCopyWith(CompaniesCompanyAppliedMarked value, $Res Function(CompaniesCompanyAppliedMarked) _then) = _$CompaniesCompanyAppliedMarkedCopyWithImpl;
+@useResult
+$Res call({
+ int companyId
+});
+
+
+
+
+}
+/// @nodoc
+class _$CompaniesCompanyAppliedMarkedCopyWithImpl<$Res>
+    implements $CompaniesCompanyAppliedMarkedCopyWith<$Res> {
+  _$CompaniesCompanyAppliedMarkedCopyWithImpl(this._self, this._then);
+
+  final CompaniesCompanyAppliedMarked _self;
+  final $Res Function(CompaniesCompanyAppliedMarked) _then;
+
+/// Create a copy of CompaniesEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? companyId = null,}) {
+  return _then(CompaniesCompanyAppliedMarked(
+null == companyId ? _self.companyId : companyId // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
 
 // dart format on
