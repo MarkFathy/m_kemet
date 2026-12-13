@@ -65,16 +65,28 @@ abstract final class AuthResponseModel {
     Map<String, dynamic> data,
     UserEntity? user,
   ) {
-    bool isTruthy(dynamic value) =>
-        value == true ||
-        value == 1 ||
-        value?.toString().toLowerCase() == 'true';
-    bool isFalsyExplicit(dynamic value) =>
-        value == false ||
-        value == 0 ||
-        value?.toString().toLowerCase() == 'false';
+    bool isTruthy(dynamic value) {
+      if (value is bool) return value;
+      if (value is num) return value == 1;
+      final s = value?.toString().trim().toLowerCase();
+      return s == 'true' || s == '1';
+    }
 
-    for (final source in [data, root]) {
+    bool isFalsyExplicit(dynamic value) {
+      if (value is bool) return !value;
+      if (value is num) return value == 0;
+      final s = value?.toString().trim().toLowerCase();
+      return s == 'false' || s == '0';
+    }
+
+    final nestedUser = data['user'] is Map
+        ? Map<String, dynamic>.from(data['user'] as Map)
+        : (root['user'] is Map
+              ? Map<String, dynamic>.from(root['user'] as Map)
+              : null);
+
+    for (final source in [data, root, nestedUser]) {
+      if (source == null) continue;
       if (isTruthy(source['requires_otp']) ||
           isTruthy(source['requires_verification']) ||
           isTruthy(source['otp_required']) ||

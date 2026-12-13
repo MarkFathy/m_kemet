@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/config/res/color_manager.dart';
+import 'package:m_kemet/src/core/app_cubit/app_bloc.dart';
+import 'package:m_kemet/src/core/app_cubit/app_state.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/internet_connection_service.dart';
@@ -11,8 +13,11 @@ import 'package:m_kemet/src/core/services/session_manager.dart';
 import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
 import 'package:m_kemet/src/core/widgets/floating_bottom_nav_bar.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_event.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/widgets/tabs/job_seeker_companies_tab.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/tabs/job_seeker_profile_tab.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/tabs/job_seeker_settings_tab.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,16 +36,19 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
   late int _currentIndex;
   late final AuthBloc _authBloc;
   late final JobSeekerProfileBloc _profileBloc;
+  late final CompaniesBloc _companiesBloc;
   StreamSubscription<void>? _networkRestoreSubscription;
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _currentIndex = widget.initialIndex.clamp(0, 2);
     _authBloc = sl<AuthBloc>();
     unawaited(_authBloc.getProfile());
     _profileBloc = sl<JobSeekerProfileBloc>();
     unawaited(_profileBloc.loadInitialData());
+    _companiesBloc = sl<CompaniesBloc>()
+      ..add(const CompaniesEvent.fetchRequested());
     WidgetsBinding.instance.addObserver(this);
     _networkRestoreSubscription = sl<IInternetConnectionService>()
         .connectivityRestoredStream
@@ -51,6 +59,7 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
     if (!mounted) return;
     unawaited(_authBloc.getProfile());
     unawaited(_profileBloc.loadInitialData());
+    _companiesBloc.add(const CompaniesEvent.fetchRequested(isRefresh: true));
   }
 
   @override
@@ -59,6 +68,7 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
     unawaited(_networkRestoreSubscription?.cancel());
     unawaited(_authBloc.close());
     unawaited(_profileBloc.close());
+    unawaited(_companiesBloc.close());
     super.dispose();
   }
 
@@ -74,6 +84,7 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
     providers: [
       BlocProvider<AuthBloc>.value(value: _authBloc),
       BlocProvider<JobSeekerProfileBloc>.value(value: _profileBloc),
+      BlocProvider<CompaniesBloc>.value(value: _companiesBloc),
     ],
     child: MultiBlocListener(
       listeners: [
@@ -88,6 +99,15 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
             }
           },
         ),
+        BlocListener<AppBloc, AppState>(
+          listenWhen: (previous, current) => previous.locale != current.locale,
+          listener: (context, state) {
+            // Immediately refresh localized company & profile data when language changes
+            _companiesBloc.add(const CompaniesEvent.fetchRequested());
+            unawaited(_authBloc.getProfile());
+            unawaited(_profileBloc.loadInitialData());
+          },
+        ),
       ],
       child: AppScaffold(
         safeTop: true,
@@ -95,18 +115,27 @@ class _JobSeekerMainScreenState extends State<JobSeekerMainScreen>
         backgroundColor: AppColors.pageBg,
         body: IndexedStack(
           index: _currentIndex,
-          children: const [JobSeekerProfileTab(), JobSeekerSettingsTab()],
+          children: const [
+            JobSeekerCompaniesTab(),
+            JobSeekerProfileTab(),
+            JobSeekerSettingsTab(),
+          ],
         ),
         bottomNavigationBar: FloatingBottomNavBar(
           currentIndex: _currentIndex,
           onTap: (index) {
             setState(() => _currentIndex = index);
-            if (index == 1) {
+            if (index == 2) {
               // Switching to Settings tab -> immediately refresh profile status!
               unawaited(_profileBloc.refreshProfile());
             }
           },
           items: [
+            FloatingNavItem(
+              icon: Icons.business_outlined,
+              activeIcon: Icons.business_rounded,
+              label: S.of(context).navCompanies,
+            ),
             FloatingNavItem(
               icon: Icons.person_outline_rounded,
               activeIcon: Icons.person_rounded,

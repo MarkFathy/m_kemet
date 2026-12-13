@@ -9,7 +9,9 @@ import 'package:m_kemet/src/features/job_seeker/data/models/candidate_profile_up
 import 'package:m_kemet/src/features/job_seeker/data/models/contact_request_model.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/paginated_companies_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/qualification_entity.dart';
 
@@ -26,6 +28,15 @@ abstract class JobSeekerRepository {
     CandidateProfileUpdateRequest request,
   );
   Future<Either<Failure, List<ContactRequestModel>>> getMyContactRequests();
+  Future<Either<Failure, PaginatedCompaniesEntity>> getCompanies({
+    int page = 1,
+    int perPage = 10,
+    CancelToken? cancelToken,
+  });
+  Future<Either<Failure, CompanyListingEntity>> getCompanyDetail(
+    int id, {
+    CancelToken? cancelToken,
+  });
   Future<Either<Failure, CandidateDocumentEntity>> uploadDocument({
     required String documentType,
     required File file,

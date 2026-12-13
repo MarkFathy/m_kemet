@@ -12,6 +12,8 @@ import 'package:m_kemet/src/features/bookmarks/presentation/view/saved_candidate
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 import 'package:m_kemet/src/features/company/presentation/view/candidate_detail_screen.dart';
 import 'package:m_kemet/src/features/company/presentation/view/company_main_screen.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/view/company_detail_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/job_seeker_main_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/job_seeker_profile_setup_screen.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/my_contact_requests_screen.dart';
@@ -176,6 +178,22 @@ class RouterGenerator {
         transition: transition,
         options: options,
       ),
+      NamedRoutes.companyDetail =>
+        realArguments is CompanyListingEntity
+            ? _pageRouter.build(
+                CompanyDetailScreen(company: realArguments),
+                settings: actualSettings,
+                transition: transition,
+                options: options,
+              )
+            : (realArguments is int
+                  ? _pageRouter.build(
+                      CompanyDetailScreen.byId(companyId: realArguments),
+                      settings: actualSettings,
+                      transition: transition,
+                      options: options,
+                    )
+                  : undefineRoute()),
     };
   }
 

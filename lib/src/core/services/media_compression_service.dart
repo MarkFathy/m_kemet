@@ -7,7 +7,9 @@ import 'package:image/image.dart' as img;
 import 'package:video_compress_next/video_compress_next.dart';
 
 /// Compresses media picked for upload:
-///  - images are re-encoded to WebP (max 1920px on the longest side, q82)
+///  - images are re-encoded to JPEG (max 1920px on the longest side, q82)
+///    so they stay compact while matching standard backend MIME validators
+///    (`jpg`, `jpeg`, `png`) instead of `.webp`
 ///  - videos are re-encoded to H.264 MP4 (max 720p, 30fps, 1.8 Mbps)
 ///
 /// Any failure falls back to the original file so an upload never silently
@@ -16,16 +18,18 @@ class MediaCompressionService {
   const MediaCompressionService();
 
   static const int _maxImageSide = 1920;
-  static const int _webpQuality = 82;
+  static const int _jpegQuality = 82;
   static const int _videoBitrate = 1800000;
 
-  /// Formats that convert safely. HEIC/HEIF are excluded because the pure-Dart
-  /// decoder cannot read them, and GIF because re-encoding would drop the
-  /// animation.
+  /// Formats that convert safely to JPEG. HEIC/HEIF are excluded because the
+  /// pure-Dart decoder cannot read them, and GIF because re-encoding would
+  /// drop the animation. WebP is included so gallery WebP images are converted
+  /// to widely-accepted JPEG before upload.
   static const Set<String> _convertibleImageExtensions = {
     'jpg',
     'jpeg',
     'png',
+    'webp',
     'bmp',
     'tif',
     'tiff',
@@ -37,15 +41,15 @@ class MediaCompressionService {
     }
     try {
       final bytes = await file.readAsBytes();
-      final webpBytes = await Isolate.run(() => _encodeWebp(bytes));
-      if (webpBytes == null) return file;
+      final jpegBytes = await Isolate.run(() => _encodeJpeg(bytes));
+      if (jpegBytes == null) return file;
 
       final output = File(
         '${Directory.systemTemp.path}${Platform.pathSeparator}'
         '${DateTime.now().microsecondsSinceEpoch}_'
-        '${_baseNameWithoutExtension(file.path)}.webp',
+        '${_baseNameWithoutExtension(file.path)}.jpg',
       );
-      await output.writeAsBytes(webpBytes, flush: true);
+      await output.writeAsBytes(jpegBytes, flush: true);
       return output;
     } on Object catch (error) {
       debugPrint('MediaCompressionService: image conversion failed: $error');
@@ -67,12 +71,12 @@ class MediaCompressionService {
     }
   }
 
-  static Uint8List? _encodeWebp(Uint8List bytes) {
+  static Uint8List? _encodeJpeg(Uint8List bytes) {
     var image = img.decodeImage(bytes);
     if (image == null) return null;
 
-    // Camera photos carry their rotation in EXIF; bake it so the WebP does
-    // not come out sideways.
+    // Camera photos carry their rotation in EXIF; bake it so the output JPEG
+    // does not come out sideways.
     image = img.bakeOrientation(image);
 
     final longestSide = math.max(image.width, image.height);
@@ -90,18 +94,10 @@ class MediaCompressionService {
             );
     }
 
-    // method 2: much faster than the max-effort search on phones with
-    // virtually the same output size.
-    return img.encodeWebP(
-      image,
-      quality: _webpQuality,
-      lossless: false,
-      method: 2,
-    );
+    return img.encodeJpg(image, quality: _jpegQuality);
   }
 
-  static String _baseName(String path) =>
-      path.split(Platform.pathSeparator).last;
+  static String _baseName(String path) => path.split(RegExp(r'[/\\]')).last;
 
   static String _baseNameWithoutExtension(String path) {
     final name = _baseName(path);

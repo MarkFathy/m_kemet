@@ -20,9 +20,11 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'en';
 
-  static String m0(count) => "${count} requests";
+  static String m0(count) => "${count} Companies";
 
-  static String m1(progress) => "Uploading intro video... (${progress}%)";
+  static String m1(count) => "${count} requests";
+
+  static String m2(progress) => "Uploading intro video... (${progress}%)";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -55,6 +57,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appLanguageTitle": MessageLookupByLibrary.simpleMessage("App Language"),
     "applyFilters": MessageLookupByLibrary.simpleMessage("Apply Filters"),
+    "applyToCompanyAction": MessageLookupByLibrary.simpleMessage(
+      "Apply / Request Contact",
+    ),
+    "applyToCompanyComingSoon": MessageLookupByLibrary.simpleMessage(
+      "Applying and contacting companies will be available soon",
+    ),
     "approvedFeature1": MessageLookupByLibrary.simpleMessage(
       "Your CV is now visible to top international companies",
     ),
@@ -115,19 +123,34 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseVideoOrRecord": MessageLookupByLibrary.simpleMessage(
       "Select video or record",
     ),
+    "companiesCountBadge": m0,
+    "companiesTitle": MessageLookupByLibrary.simpleMessage(
+      "Available Companies",
+    ),
     "companyAccount": MessageLookupByLibrary.simpleMessage("Company Account"),
+    "companyAddressLabel": MessageLookupByLibrary.simpleMessage("Address"),
+    "companyCategoryLabel": MessageLookupByLibrary.simpleMessage("Category"),
+    "companyCityLabel": MessageLookupByLibrary.simpleMessage("City"),
     "companyContactRequestFallback": MessageLookupByLibrary.simpleMessage(
       "Company Contact Request",
     ),
     "companyContactRequestsTitle": MessageLookupByLibrary.simpleMessage(
       "Company Contact Requests",
     ),
+    "companyCountryLabel": MessageLookupByLibrary.simpleMessage("Country"),
     "companyCrField": MessageLookupByLibrary.simpleMessage(
       "Commercial Record (CR)",
     ),
+    "companyDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "Company Details",
+    ),
     "companyEmailField": MessageLookupByLibrary.simpleMessage("Email Address"),
+    "companyIndustryLabel": MessageLookupByLibrary.simpleMessage("Industry"),
     "companyInfoTitle": MessageLookupByLibrary.simpleMessage(
       "Contact & Facility Details",
+    ),
+    "companyLocationDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "Location & Address",
     ),
     "companyLocationField": MessageLookupByLibrary.simpleMessage(
       "Headquarters",
@@ -140,7 +163,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "companyNameMinLength": MessageLookupByLibrary.simpleMessage(
       "Company name must be at least 2 characters",
     ),
+    "companyNoAdditionalDetails": MessageLookupByLibrary.simpleMessage(
+      "This company has not added additional details yet.",
+    ),
+    "companyOpportunityDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "Opportunity & Requirements",
+    ),
     "companyPhoneField": MessageLookupByLibrary.simpleMessage("Phone Number"),
+    "companyPostedAtLabel": MessageLookupByLibrary.simpleMessage("Posted On"),
+    "companyProfessionLabel": MessageLookupByLibrary.simpleMessage(
+      "Required Profession",
+    ),
     "companyProfileHeader": MessageLookupByLibrary.simpleMessage(
       "Gulf Recruitment & Development Co.",
     ),
@@ -150,6 +183,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "companyProfileTitle": MessageLookupByLibrary.simpleMessage(
       "Company Profile",
     ),
+    "companyRequiredAgeLabel": MessageLookupByLibrary.simpleMessage(
+      "Required Age",
+    ),
+    "companySalaryLabel": MessageLookupByLibrary.simpleMessage("Salary"),
     "completeAllFieldsHint": MessageLookupByLibrary.simpleMessage(
       "Please complete all fields, documents, and video to proceed",
     ),
@@ -426,6 +463,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nationalIdSubtitle": MessageLookupByLibrary.simpleMessage(
       "Photo of both sides of ID card",
     ),
+    "navCompanies": MessageLookupByLibrary.simpleMessage("Companies"),
     "navNotifications": MessageLookupByLibrary.simpleMessage("Notifications"),
     "navProfile": MessageLookupByLibrary.simpleMessage("Profile"),
     "navRequests": MessageLookupByLibrary.simpleMessage("Requests"),
@@ -443,6 +481,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "next": MessageLookupByLibrary.simpleMessage("Next"),
     "noCandidateVideo": MessageLookupByLibrary.simpleMessage(
       "No intro video available for this candidate",
+    ),
+    "noCompaniesSub": MessageLookupByLibrary.simpleMessage(
+      "Available hiring companies will appear here once added",
+    ),
+    "noCompaniesTitle": MessageLookupByLibrary.simpleMessage(
+      "No companies available right now",
     ),
     "noContactRequestsCurrently": MessageLookupByLibrary.simpleMessage(
       "No contact requests currently",
@@ -709,7 +753,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "requestedDestination": MessageLookupByLibrary.simpleMessage(
       "Target Destinations",
     ),
-    "requestsCountBadge": m0,
+    "requestsCountBadge": m1,
     "requestsTitle": MessageLookupByLibrary.simpleMessage("Contact Requests"),
     "requiredBadge": MessageLookupByLibrary.simpleMessage("Required"),
     "resendCode": MessageLookupByLibrary.simpleMessage("Resend Code"),
@@ -861,7 +905,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadingIntroVideo": MessageLookupByLibrary.simpleMessage(
       "Uploading intro video...",
     ),
-    "uploadingIntroVideoWithProgress": m1,
+    "uploadingIntroVideoWithProgress": m2,
     "uploadingMediaHint": MessageLookupByLibrary.simpleMessage(
       "Uploading files and media, please wait...",
     ),
@@ -886,6 +930,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "viewCandidateProfile": MessageLookupByLibrary.simpleMessage(
       "View Profile",
     ),
+    "viewCompanyDetails": MessageLookupByLibrary.simpleMessage("View Details"),
     "viewPhoto": MessageLookupByLibrary.simpleMessage("View Photo"),
     "waitMediaUploadMsg": MessageLookupByLibrary.simpleMessage(
       "Please wait until all files and media are completely uploaded",

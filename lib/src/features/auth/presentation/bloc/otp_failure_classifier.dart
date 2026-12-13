@@ -59,6 +59,10 @@ abstract final class OtpFailureClassifier {
       return false;
     }
 
+    if (_isSuspendedAccountError(exception)) {
+      return false;
+    }
+
     if (_hasUnverifiedFlag(body)) {
       return true;
     }
@@ -144,17 +148,27 @@ abstract final class OtpFailureClassifier {
     final nested = body['data'] is Map
         ? Map<String, dynamic>.from(body['data'] as Map)
         : null;
+    final nestedUser = nested?['user'] is Map
+        ? Map<String, dynamic>.from(nested!['user'] as Map)
+        : (body['user'] is Map
+              ? Map<String, dynamic>.from(body['user'] as Map)
+              : null);
 
-    bool isTruthy(dynamic value) =>
-        value == true ||
-        value == 1 ||
-        value?.toString().toLowerCase() == 'true';
-    bool isFalsyExplicit(dynamic value) =>
-        value == false ||
-        value == 0 ||
-        value?.toString().toLowerCase() == 'false';
+    bool isTruthy(dynamic value) {
+      if (value is bool) return value;
+      if (value is num) return value == 1;
+      final s = value?.toString().trim().toLowerCase();
+      return s == 'true' || s == '1';
+    }
 
-    for (final source in [body, nested]) {
+    bool isFalsyExplicit(dynamic value) {
+      if (value is bool) return !value;
+      if (value is num) return value == 0;
+      final s = value?.toString().trim().toLowerCase();
+      return s == 'false' || s == '0';
+    }
+
+    for (final source in [body, nested, nestedUser]) {
       if (source == null) continue;
       if (isTruthy(source['requires_otp']) ||
           isTruthy(source['requires_verification']) ||
@@ -179,11 +193,34 @@ abstract final class OtpFailureClassifier {
         (code.contains('unverified') ||
             code.contains('not_verified') ||
             code.contains('verify_email') ||
-            code.contains('otp_required'))) {
+            code.contains('otp_required') ||
+            code.contains('pending_verification') ||
+            code.contains('userpendingverification'))) {
       return true;
     }
 
     return false;
+  }
+
+  static bool _isSuspendedAccountError(ServerException exception) {
+    final code = _extractErrorCode(exception.responseData);
+    if (code != null &&
+        (code.contains('suspended') ||
+            code.contains('banned') ||
+            code.contains('blocked'))) {
+      return true;
+    }
+    final status = exception.responseData?['status']?.toString().toLowerCase();
+    final nestedStatus = exception.responseData?['data'] is Map
+        ? (exception.responseData!['data'] as Map)['status']
+              ?.toString()
+              .toLowerCase()
+        : null;
+    if (status == 'suspended' || nestedStatus == 'suspended') {
+      return true;
+    }
+    final combined = _combinedText(exception);
+    return _suspendedKeywords.any(combined.contains);
   }
 
   static String? _extractErrorCode(Map<String, dynamic>? body) {
@@ -250,6 +287,20 @@ abstract final class OtpFailureClassifier {
 
     return null;
   }
+
+  static const List<String> _suspendedKeywords = [
+    'suspended',
+    'usersuspended',
+    'banned',
+    'حساب معطل',
+    'حسابك معطل',
+    'الحساب معطل',
+    'تم تعليق',
+    'تم إيقاف',
+    'تم ايقاف',
+    'موقوف',
+    'محظور',
+  ];
 
   static const List<String> _unverifiedKeywords = [
     'not verified',

@@ -394,5 +394,34 @@
   "preparingVideoPlayer": "جاري تجهيز مشغل الفيديو...",
   "cellularData": "بيانات الجوال",
   "airplaneMode": "وضع الطيران",
-  "passwordResetSuccessMessage": "تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول."
+  "passwordResetSuccessMessage": "تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.",
+  "@@x-jobSeekerCompanies": "-----------------------------------------------------------------------------",
+  "navCompanies": "الشركات",
+  "companiesTitle": "الشركات المتاحة",
+  "companiesCountBadge": "{count} شركة",
+  "@companiesCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCompaniesTitle": "لا توجد شركات متاحة حالياً",
+  "noCompaniesSub": "ستظهر الشركات المتاحة للتوظيف هنا فور إضافتها",
+  "viewCompanyDetails": "عرض التفاصيل",
+  "companyDetailsTitle": "تفاصيل الشركة",
+  "companyOpportunityDetailsTitle": "تفاصيل الفرصة والمتطلبات",
+  "companyLocationDetailsTitle": "الموقع والعنوان",
+  "companyIndustryLabel": "المجال / النشاط",
+  "companyProfessionLabel": "المهنة المطلوبة",
+  "companyCategoryLabel": "التصنيف",
+  "companySalaryLabel": "الراتب",
+  "companyRequiredAgeLabel": "السن المطلوب",
+  "companyCountryLabel": "الدولة",
+  "companyCityLabel": "المدينة",
+  "companyAddressLabel": "العنوان",
+  "companyPostedAtLabel": "تاريخ الإضافة",
+  "companyNoAdditionalDetails": "لم تقم الشركة بإضافة تفاصيل إضافية بعد.",
+  "applyToCompanyAction": "التقديم / طلب تواصل",
+  "applyToCompanyComingSoon": "سيتم تفعيل التقديم والتواصل مع الشركات قريباً"
 }

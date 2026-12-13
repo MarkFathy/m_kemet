@@ -3479,6 +3479,211 @@ class S {
       args: [],
     );
   }
+
+  /// `الشركات`
+  String get navCompanies {
+    return Intl.message('الشركات', name: 'navCompanies', desc: '', args: []);
+  }
+
+  /// `الشركات المتاحة`
+  String get companiesTitle {
+    return Intl.message(
+      'الشركات المتاحة',
+      name: 'companiesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count} شركة`
+  String companiesCountBadge(int count) {
+    return Intl.message(
+      '$count شركة',
+      name: 'companiesCountBadge',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `لا توجد شركات متاحة حالياً`
+  String get noCompaniesTitle {
+    return Intl.message(
+      'لا توجد شركات متاحة حالياً',
+      name: 'noCompaniesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `ستظهر الشركات المتاحة للتوظيف هنا فور إضافتها`
+  String get noCompaniesSub {
+    return Intl.message(
+      'ستظهر الشركات المتاحة للتوظيف هنا فور إضافتها',
+      name: 'noCompaniesSub',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `عرض التفاصيل`
+  String get viewCompanyDetails {
+    return Intl.message(
+      'عرض التفاصيل',
+      name: 'viewCompanyDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `تفاصيل الشركة`
+  String get companyDetailsTitle {
+    return Intl.message(
+      'تفاصيل الشركة',
+      name: 'companyDetailsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `تفاصيل الفرصة والمتطلبات`
+  String get companyOpportunityDetailsTitle {
+    return Intl.message(
+      'تفاصيل الفرصة والمتطلبات',
+      name: 'companyOpportunityDetailsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `الموقع والعنوان`
+  String get companyLocationDetailsTitle {
+    return Intl.message(
+      'الموقع والعنوان',
+      name: 'companyLocationDetailsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `المجال / النشاط`
+  String get companyIndustryLabel {
+    return Intl.message(
+      'المجال / النشاط',
+      name: 'companyIndustryLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `المهنة المطلوبة`
+  String get companyProfessionLabel {
+    return Intl.message(
+      'المهنة المطلوبة',
+      name: 'companyProfessionLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `التصنيف`
+  String get companyCategoryLabel {
+    return Intl.message(
+      'التصنيف',
+      name: 'companyCategoryLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `الراتب`
+  String get companySalaryLabel {
+    return Intl.message(
+      'الراتب',
+      name: 'companySalaryLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `السن المطلوب`
+  String get companyRequiredAgeLabel {
+    return Intl.message(
+      'السن المطلوب',
+      name: 'companyRequiredAgeLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `الدولة`
+  String get companyCountryLabel {
+    return Intl.message(
+      'الدولة',
+      name: 'companyCountryLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `المدينة`
+  String get companyCityLabel {
+    return Intl.message(
+      'المدينة',
+      name: 'companyCityLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `العنوان`
+  String get companyAddressLabel {
+    return Intl.message(
+      'العنوان',
+      name: 'companyAddressLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `تاريخ الإضافة`
+  String get companyPostedAtLabel {
+    return Intl.message(
+      'تاريخ الإضافة',
+      name: 'companyPostedAtLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `لم تقم الشركة بإضافة تفاصيل إضافية بعد.`
+  String get companyNoAdditionalDetails {
+    return Intl.message(
+      'لم تقم الشركة بإضافة تفاصيل إضافية بعد.',
+      name: 'companyNoAdditionalDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `التقديم / طلب تواصل`
+  String get applyToCompanyAction {
+    return Intl.message(
+      'التقديم / طلب تواصل',
+      name: 'applyToCompanyAction',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `سيتم تفعيل التقديم والتواصل مع الشركات قريباً`
+  String get applyToCompanyComingSoon {
+    return Intl.message(
+      'سيتم تفعيل التقديم والتواصل مع الشركات قريباً',
+      name: 'applyToCompanyComingSoon',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

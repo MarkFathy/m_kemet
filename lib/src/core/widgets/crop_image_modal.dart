@@ -67,8 +67,10 @@ class _CropImageModalState extends State<CropImageModal> {
   void _onCropSuccess(Uint8List croppedBytes) async {
     try {
       final tempDir = Directory.systemTemp;
+      // crop_your_image encodes cropped output as PNG bytes by default.
+      // Use a matching .png extension so magic bytes and filename always align.
       final tempPath =
-          '${tempDir.path}/cropped_${DateTime.now().millisecondsSinceEpoch}.jpg';
+          '${tempDir.path}/cropped_${DateTime.now().millisecondsSinceEpoch}.png';
       final croppedFile = await File(tempPath).writeAsBytes(croppedBytes);
       if (mounted) {
         Navigator.pop(context, croppedFile);

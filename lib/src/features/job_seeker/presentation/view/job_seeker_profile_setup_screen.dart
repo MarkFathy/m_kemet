@@ -337,8 +337,10 @@ class _JobSeekerProfileSetupViewState
     listenWhen: (previous, current) =>
         previous.profileFetchStatus != current.profileFetchStatus ||
         previous.submitStatus != current.submitStatus ||
-        previous.successMessage != current.successMessage ||
-        previous.errorMessage != current.errorMessage,
+        (previous.successMessage != current.successMessage &&
+            current.successMessage != null) ||
+        (previous.errorMessage != current.errorMessage &&
+            current.errorMessage != null),
     listener: (context, state) {
       if (state.profileFetchStatus == LoadingStatus.success) {
         _populateProfileData(state);

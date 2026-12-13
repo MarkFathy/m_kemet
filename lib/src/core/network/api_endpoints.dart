@@ -38,6 +38,10 @@ class ApiEndpoints {
   static String candidateDocumentFile(int id) =>
       '/api/candidate/documents/$id/file';
 
+  // Companies (for Job Seekers)
+  static const String companies = '/api/companies';
+  static String companyDetail(dynamic id) => '/api/companies/$id';
+
   // Company / Job Seekers endpoints
   static const String jobSeekers = '/api/job-seekers';
   static const String jobSeekersSearch = '/api/job-seekers/search';

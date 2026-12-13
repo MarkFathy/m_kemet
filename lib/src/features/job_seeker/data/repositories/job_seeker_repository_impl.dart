@@ -13,7 +13,9 @@ import 'package:m_kemet/src/features/job_seeker/data/models/candidate_profile_up
 import 'package:m_kemet/src/features/job_seeker/data/models/contact_request_model.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/paginated_companies_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/qualification_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/repositories/job_seeker_repository.dart';
@@ -133,4 +135,25 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
   @override
   Future<Either<Failure, List<ContactRequestModel>>> getMyContactRequests() =>
       safeApiCall(remoteDataSource.fetchMyContactRequests);
+
+  @override
+  Future<Either<Failure, PaginatedCompaniesEntity>> getCompanies({
+    int page = 1,
+    int perPage = 10,
+    CancelToken? cancelToken,
+  }) => safeApiCall(
+    () => remoteDataSource.fetchCompanies(
+      page: page,
+      perPage: perPage,
+      cancelToken: cancelToken,
+    ),
+  );
+
+  @override
+  Future<Either<Failure, CompanyListingEntity>> getCompanyDetail(
+    int id, {
+    CancelToken? cancelToken,
+  }) => safeApiCall(
+    () => remoteDataSource.fetchCompanyDetail(id, cancelToken: cancelToken),
+  );
 }

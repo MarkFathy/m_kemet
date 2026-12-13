@@ -394,5 +394,34 @@
   "preparingVideoPlayer": "Preparing video player...",
   "cellularData": "Cellular Data",
   "airplaneMode": "Airplane Mode",
-  "passwordResetSuccessMessage": "Password has been reset successfully! You can now log in."
+  "passwordResetSuccessMessage": "Password has been reset successfully! You can now log in.",
+  "@@x-jobSeekerCompanies": "-----------------------------------------------------------------------------",
+  "navCompanies": "Companies",
+  "companiesTitle": "Available Companies",
+  "companiesCountBadge": "{count} Companies",
+  "@companiesCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCompaniesTitle": "No companies available right now",
+  "noCompaniesSub": "Available hiring companies will appear here once added",
+  "viewCompanyDetails": "View Details",
+  "companyDetailsTitle": "Company Details",
+  "companyOpportunityDetailsTitle": "Opportunity & Requirements",
+  "companyLocationDetailsTitle": "Location & Address",
+  "companyIndustryLabel": "Industry",
+  "companyProfessionLabel": "Required Profession",
+  "companyCategoryLabel": "Category",
+  "companySalaryLabel": "Salary",
+  "companyRequiredAgeLabel": "Required Age",
+  "companyCountryLabel": "Country",
+  "companyCityLabel": "City",
+  "companyAddressLabel": "Address",
+  "companyPostedAtLabel": "Posted On",
+  "companyNoAdditionalDetails": "This company has not added additional details yet.",
+  "applyToCompanyAction": "Apply / Request Contact",
+  "applyToCompanyComingSoon": "Applying and contacting companies will be available soon"
 }

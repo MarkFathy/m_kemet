@@ -20,9 +20,11 @@ typedef String MessageIfAbsent(String messageStr, List<dynamic> args);
 class MessageLookup extends MessageLookupByLibrary {
   String get localeName => 'ar';
 
-  static String m0(count) => "${count} طلبات";
+  static String m0(count) => "${count} شركة";
 
-  static String m1(progress) => "جاري رفع الفيديو التعريفي... (${progress}%)";
+  static String m1(count) => "${count} طلبات";
+
+  static String m2(progress) => "جاري رفع الفيديو التعريفي... (${progress}%)";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -55,6 +57,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "appLanguageTitle": MessageLookupByLibrary.simpleMessage("لغة التطبيق"),
     "applyFilters": MessageLookupByLibrary.simpleMessage("تطبيق الفلاتر"),
+    "applyToCompanyAction": MessageLookupByLibrary.simpleMessage(
+      "التقديم / طلب تواصل",
+    ),
+    "applyToCompanyComingSoon": MessageLookupByLibrary.simpleMessage(
+      "سيتم تفعيل التقديم والتواصل مع الشركات قريباً",
+    ),
     "approvedFeature1": MessageLookupByLibrary.simpleMessage(
       "سيرتك الذاتية أصبحت متاحة للعرض أمام كبرى الشركات الدولية",
     ),
@@ -115,19 +123,34 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseVideoOrRecord": MessageLookupByLibrary.simpleMessage(
       "اختر فيديو أو قم بالتسجيل",
     ),
+    "companiesCountBadge": m0,
+    "companiesTitle": MessageLookupByLibrary.simpleMessage("الشركات المتاحة"),
     "companyAccount": MessageLookupByLibrary.simpleMessage("حساب شركة"),
+    "companyAddressLabel": MessageLookupByLibrary.simpleMessage("العنوان"),
+    "companyCategoryLabel": MessageLookupByLibrary.simpleMessage("التصنيف"),
+    "companyCityLabel": MessageLookupByLibrary.simpleMessage("المدينة"),
     "companyContactRequestFallback": MessageLookupByLibrary.simpleMessage(
       "طلب تواصل من شركة",
     ),
     "companyContactRequestsTitle": MessageLookupByLibrary.simpleMessage(
       "طلبات التواصل من الشركات",
     ),
+    "companyCountryLabel": MessageLookupByLibrary.simpleMessage("الدولة"),
     "companyCrField": MessageLookupByLibrary.simpleMessage("رقم السجل التجاري"),
+    "companyDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "تفاصيل الشركة",
+    ),
     "companyEmailField": MessageLookupByLibrary.simpleMessage(
       "البريد الإلكتروني",
     ),
+    "companyIndustryLabel": MessageLookupByLibrary.simpleMessage(
+      "المجال / النشاط",
+    ),
     "companyInfoTitle": MessageLookupByLibrary.simpleMessage(
       "معلومات الاتصال والمنشأة",
+    ),
+    "companyLocationDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "الموقع والعنوان",
     ),
     "companyLocationField": MessageLookupByLibrary.simpleMessage(
       "المقر الرئيسي",
@@ -140,7 +163,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "companyNameMinLength": MessageLookupByLibrary.simpleMessage(
       "اسم الشركة يجب ألا يقل عن حرفين",
     ),
+    "companyNoAdditionalDetails": MessageLookupByLibrary.simpleMessage(
+      "لم تقم الشركة بإضافة تفاصيل إضافية بعد.",
+    ),
+    "companyOpportunityDetailsTitle": MessageLookupByLibrary.simpleMessage(
+      "تفاصيل الفرصة والمتطلبات",
+    ),
     "companyPhoneField": MessageLookupByLibrary.simpleMessage("رقم الهاتف"),
+    "companyPostedAtLabel": MessageLookupByLibrary.simpleMessage(
+      "تاريخ الإضافة",
+    ),
+    "companyProfessionLabel": MessageLookupByLibrary.simpleMessage(
+      "المهنة المطلوبة",
+    ),
     "companyProfileHeader": MessageLookupByLibrary.simpleMessage(
       "شركة الخليج للاستقدام والتطوير",
     ),
@@ -148,6 +183,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "حساب مؤسسة موثق | الرياض، السعودية",
     ),
     "companyProfileTitle": MessageLookupByLibrary.simpleMessage("ملف الشركة"),
+    "companyRequiredAgeLabel": MessageLookupByLibrary.simpleMessage(
+      "السن المطلوب",
+    ),
+    "companySalaryLabel": MessageLookupByLibrary.simpleMessage("الراتب"),
     "completeAllFieldsHint": MessageLookupByLibrary.simpleMessage(
       "يرجى استكمال جميع البيانات والمستندات والفيديو لتفعيل المتابعة",
     ),
@@ -412,6 +451,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "nationalIdSubtitle": MessageLookupByLibrary.simpleMessage(
       "صورة وجهي البطاقة الشخصية",
     ),
+    "navCompanies": MessageLookupByLibrary.simpleMessage("الشركات"),
     "navNotifications": MessageLookupByLibrary.simpleMessage("الإشعارات"),
     "navProfile": MessageLookupByLibrary.simpleMessage("الملف الشخصي"),
     "navRequests": MessageLookupByLibrary.simpleMessage("الطلبات"),
@@ -429,6 +469,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "next": MessageLookupByLibrary.simpleMessage("التالي"),
     "noCandidateVideo": MessageLookupByLibrary.simpleMessage(
       "لا يتوفر فيديو تعريفي لهذا المرشح",
+    ),
+    "noCompaniesSub": MessageLookupByLibrary.simpleMessage(
+      "ستظهر الشركات المتاحة للتوظيف هنا فور إضافتها",
+    ),
+    "noCompaniesTitle": MessageLookupByLibrary.simpleMessage(
+      "لا توجد شركات متاحة حالياً",
     ),
     "noContactRequestsCurrently": MessageLookupByLibrary.simpleMessage(
       "لا توجد طلبات تواصل حالياً",
@@ -701,7 +747,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "requestedDestination": MessageLookupByLibrary.simpleMessage(
       "الدول المطلوبة",
     ),
-    "requestsCountBadge": m0,
+    "requestsCountBadge": m1,
     "requestsTitle": MessageLookupByLibrary.simpleMessage("طلبات التواصل"),
     "requiredBadge": MessageLookupByLibrary.simpleMessage("مطلوب"),
     "resendCode": MessageLookupByLibrary.simpleMessage("إعادة إرسال الرمز"),
@@ -851,7 +897,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "uploadingIntroVideo": MessageLookupByLibrary.simpleMessage(
       "جاري رفع الفيديو التعريفي...",
     ),
-    "uploadingIntroVideoWithProgress": m1,
+    "uploadingIntroVideoWithProgress": m2,
     "uploadingMediaHint": MessageLookupByLibrary.simpleMessage(
       "جارٍ رفع الملفات والوسائط، يرجى الانتظار...",
     ),
@@ -874,6 +920,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "يرجى رفع فيديو لا يتجاوز دقيقة واحدة (60 ثانية)",
     ),
     "viewCandidateProfile": MessageLookupByLibrary.simpleMessage("عرض الملف"),
+    "viewCompanyDetails": MessageLookupByLibrary.simpleMessage("عرض التفاصيل"),
     "viewPhoto": MessageLookupByLibrary.simpleMessage("عرض الصورة"),
     "waitMediaUploadMsg": MessageLookupByLibrary.simpleMessage(
       "يرجى الانتظار حتى يكتمل رفع الملفات والوسائط بالكامل",

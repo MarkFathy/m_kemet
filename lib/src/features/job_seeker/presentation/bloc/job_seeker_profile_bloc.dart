@@ -380,6 +380,7 @@ class JobSeekerProfileBloc
         state.copyWith(
           personalPhotoStatus: DocumentUploadStatus.uploading,
           localPersonalPhotoPath: event.file.path,
+          errorMessage: null,
           successMessage: null,
         ),
       );
@@ -397,6 +398,7 @@ class JobSeekerProfileBloc
               personalPhotoStatus: DocumentUploadStatus.failure,
               uploadedPersonalPhoto: null,
               errorMessage: failure.serverException.message,
+              successMessage: null,
             ),
           );
         },
@@ -405,6 +407,7 @@ class JobSeekerProfileBloc
             state.copyWith(
               personalPhotoStatus: DocumentUploadStatus.success,
               uploadedPersonalPhoto: doc,
+              errorMessage: null,
               successMessage: S.current.uploadPersonalPhotoSuccess,
             ),
           );
@@ -425,6 +428,7 @@ class JobSeekerProfileBloc
         state.copyWith(
           nationalIdStatus: DocumentUploadStatus.uploading,
           localNationalIdPath: event.file.path,
+          errorMessage: null,
           successMessage: null,
         ),
       );
@@ -442,6 +446,7 @@ class JobSeekerProfileBloc
               nationalIdStatus: DocumentUploadStatus.failure,
               uploadedNationalId: null,
               errorMessage: failure.serverException.message,
+              successMessage: null,
             ),
           );
         },
@@ -450,6 +455,7 @@ class JobSeekerProfileBloc
             state.copyWith(
               nationalIdStatus: DocumentUploadStatus.success,
               uploadedNationalId: doc,
+              errorMessage: null,
               successMessage: S.current.uploadNationalIdSuccess,
             ),
           );
@@ -483,6 +489,7 @@ class JobSeekerProfileBloc
         state.copyWith(
           passportStatus: DocumentUploadStatus.uploading,
           localPassportPath: event.file.path,
+          errorMessage: null,
           successMessage: null,
         ),
       );
@@ -500,6 +507,7 @@ class JobSeekerProfileBloc
               passportStatus: DocumentUploadStatus.failure,
               uploadedPassport: null,
               errorMessage: failure.serverException.message,
+              successMessage: null,
             ),
           );
         },
@@ -508,6 +516,7 @@ class JobSeekerProfileBloc
             state.copyWith(
               passportStatus: DocumentUploadStatus.success,
               uploadedPassport: doc,
+              errorMessage: null,
               successMessage: S.current.uploadPassportSuccess,
             ),
           );
@@ -528,6 +537,7 @@ class JobSeekerProfileBloc
         state.copyWith(
           cvStatus: DocumentUploadStatus.uploading,
           localCvPath: event.file.path,
+          errorMessage: null,
           successMessage: null,
         ),
       );
@@ -545,6 +555,7 @@ class JobSeekerProfileBloc
               cvStatus: DocumentUploadStatus.failure,
               uploadedCv: null,
               errorMessage: failure.serverException.message,
+              successMessage: null,
             ),
           );
         },
@@ -553,6 +564,7 @@ class JobSeekerProfileBloc
             state.copyWith(
               cvStatus: DocumentUploadStatus.success,
               uploadedCv: doc,
+              errorMessage: null,
               successMessage: S.current.uploadCvSuccess,
             ),
           );
@@ -574,6 +586,7 @@ class JobSeekerProfileBloc
           videoStatus: DocumentUploadStatus.uploading,
           videoUploadProgress: 0.0,
           localVideoPath: event.file.path,
+          errorMessage: null,
           successMessage: null,
         ),
       );
@@ -597,6 +610,7 @@ class JobSeekerProfileBloc
               videoUploadProgress: 0.0,
               uploadedVideo: null,
               errorMessage: failure.serverException.message,
+              successMessage: null,
             ),
           );
         },
@@ -606,6 +620,7 @@ class JobSeekerProfileBloc
               videoStatus: DocumentUploadStatus.success,
               videoUploadProgress: 1.0,
               uploadedVideo: doc,
+              errorMessage: null,
               successMessage: S.current.uploadVideoSuccess,
             ),
           );

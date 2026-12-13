@@ -85,10 +85,7 @@ abstract final class UserModel {
     }
 
     final statusStr = json['status']?.toString();
-    final isVerifiedVal =
-        json['is_verified'] ??
-        (statusStr == 'active') ??
-        (json['email_verified_at'] != null);
+    final isVerified = _parseIsVerified(json, statusStr);
 
     // Parse Country (nested map or flat fields)
     Map<String, dynamic>? countryMap;
@@ -150,9 +147,7 @@ abstract final class UserModel {
       userType: detectedType,
       phone: json['phone']?.toString(),
       status: statusStr,
-      isVerified: isVerifiedVal is bool
-          ? isVerifiedVal
-          : (isVerifiedVal != null && isVerifiedVal != false),
+      isVerified: isVerified,
       countryId: countryId,
       countryName: countryName,
       countryCode: countryCode,
@@ -168,6 +163,23 @@ abstract final class UserModel {
       crNumber: crNumber,
       location: location,
     );
+  }
+
+  static bool _parseIsVerified(Map<String, dynamic> json, String? statusStr) {
+    final raw = json['is_verified'];
+    if (raw != null) {
+      if (raw is bool) return raw;
+      if (raw is num) return raw != 0;
+      final normalized = raw.toString().trim().toLowerCase();
+      if (normalized == '1' || normalized == 'true') return true;
+      if (normalized == '0' || normalized == 'false' || normalized.isEmpty) {
+        return false;
+      }
+    }
+    if (json.containsKey('email_verified_at')) {
+      return json['email_verified_at'] != null;
+    }
+    return statusStr?.trim().toLowerCase() == 'active';
   }
 }
 

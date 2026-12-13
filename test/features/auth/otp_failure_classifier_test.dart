@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
+import 'package:m_kemet/src/features/auth/data/models/auth_response_model.dart';
+import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/otp_failure_classifier.dart';
 
 void main() {
@@ -127,6 +129,125 @@ void main() {
       expect(OtpFailureClassifier.extractCooldownSeconds(arabicSeconds), 90);
       expect(OtpFailureClassifier.extractCooldownSeconds(englishSeconds), 45);
       expect(OtpFailureClassifier.extractCooldownSeconds(unrelated), isNull);
+    });
+
+    test('distinguishes 403 userPendingVerification from 403 userSuspended', () {
+      const pendingByCode = FetchDataException(
+        403,
+        'Account pending verification',
+        null,
+        responseData: {'code': 'userPendingVerification'},
+      );
+      const pendingByIntFlag = FetchDataException(
+        403,
+        'Forbidden',
+        null,
+        responseData: {
+          'data': {
+            'is_verified': 0,
+            'user': {'is_verified': 0},
+          },
+        },
+      );
+      const suspendedByCode = FetchDataException(
+        403,
+        'Account is not active',
+        null,
+        responseData: {'code': 'userSuspended'},
+      );
+      const suspendedArabic = FetchDataException(
+        403,
+        'حسابك معطل، يرجى التواصل مع الإدارة',
+        null,
+      );
+
+      expect(
+        OtpFailureClassifier.isUnverifiedAccountError(pendingByCode),
+        isTrue,
+      );
+      expect(
+        OtpFailureClassifier.isUnverifiedAccountError(pendingByIntFlag),
+        isTrue,
+      );
+      expect(
+        OtpFailureClassifier.isUnverifiedAccountError(suspendedByCode),
+        isFalse,
+      );
+      expect(
+        OtpFailureClassifier.isUnverifiedAccountError(suspendedArabic),
+        isFalse,
+      );
+    });
+  });
+
+  group('UserModel & AuthResponseModel is_verified parsing', () {
+    test('parses integer and string is_verified values accurately', () {
+      final unverifiedInt = UserModel.fromJson({
+        'id': 1,
+        'name': 'Ahmed',
+        'email': 'ahmed@example.com',
+        'is_verified': 0,
+      });
+      final verifiedInt = UserModel.fromJson({
+        'id': 2,
+        'name': 'Sara',
+        'email': 'sara@example.com',
+        'is_verified': 1,
+      });
+      final unverifiedStr = UserModel.fromJson({
+        'id': 3,
+        'name': 'Ali',
+        'email': 'ali@example.com',
+        'is_verified': '0',
+      });
+      final verifiedByTimestamp = UserModel.fromJson({
+        'id': 4,
+        'name': 'Mona',
+        'email': 'mona@example.com',
+        'email_verified_at': '2026-01-01T10:00:00Z',
+      });
+
+      expect(unverifiedInt.isVerified, isFalse);
+      expect(verifiedInt.isVerified, isTrue);
+      expect(unverifiedStr.isVerified, isFalse);
+      expect(verifiedByTimestamp.isVerified, isTrue);
+    });
+
+    test('AuthResponseModel handles register is_verified=0 and login is_verified=1', () {
+      final registerEntity = AuthResponseModel.fromJson({
+        'status': true,
+        'message': 'يرجى تفعيل حسابك عبر رمز OTP',
+        'data': {
+          'is_verified': 0,
+          'user': {
+            'id': 10,
+            'name': 'Ahmed',
+            'email': 'ahmed@example.com',
+            'is_verified': 0,
+          },
+        },
+      });
+      final loginEntity = AuthResponseModel.fromJson({
+        'status': true,
+        'message': 'Logged in',
+        'data': {
+          'is_verified': 1,
+          'auth_token': 'tok_live',
+          'refresh_token': 'ref_live',
+          'user': {
+            'id': 10,
+            'name': 'Ahmed',
+            'email': 'ahmed@example.com',
+            'is_verified': 1,
+          },
+        },
+      });
+
+      expect(registerEntity.requiresOtp, isTrue);
+      expect(registerEntity.user?.isVerified, isFalse);
+      expect(loginEntity.requiresOtp, isFalse);
+      expect(loginEntity.user?.isVerified, isTrue);
+      expect(loginEntity.accessToken, 'tok_live');
     });
   });
 }

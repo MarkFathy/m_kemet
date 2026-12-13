@@ -11,13 +11,16 @@ import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/candidate_document_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/candidate_profile_detail_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/candidate_profile_update_request.dart';
+import 'package:m_kemet/src/features/job_seeker/data/models/company_listing_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/contact_request_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/experience_level_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/profession_model.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/qualification_model.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/paginated_companies_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/qualification_entity.dart';
 
@@ -34,6 +37,15 @@ abstract class JobSeekerRemoteDataSource {
     CandidateProfileUpdateRequest request,
   );
   Future<List<ContactRequestModel>> fetchMyContactRequests();
+  Future<PaginatedCompaniesEntity> fetchCompanies({
+    int page = 1,
+    int perPage = 10,
+    CancelToken? cancelToken,
+  });
+  Future<CompanyListingEntity> fetchCompanyDetail(
+    int id, {
+    CancelToken? cancelToken,
+  });
   Future<CandidateDocumentEntity> uploadDocument({
     required String documentType,
     required File file,
@@ -204,10 +216,14 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
     required File file,
     void Function(int sent, int total)? onSendProgress,
   }) async {
-    final fileName = file.path.split(Platform.pathSeparator).last;
+    final fileName = _extractFileName(file.path);
     final formData = FormData.fromMap({
       'document_type': documentType,
-      'file': await MultipartFile.fromFile(file.path, filename: fileName),
+      'file': await MultipartFile.fromFile(
+        file.path,
+        filename: fileName,
+        contentType: _mediaTypeForFile(fileName),
+      ),
     });
 
     final response = await _dioClient.dio.post<dynamic>(
@@ -236,9 +252,16 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
     int? durationSeconds,
     void Function(int sent, int total)? onSendProgress,
   }) async {
-    final fileName = videoFile.path.split(Platform.pathSeparator).last;
+    final fileName = _extractFileName(videoFile.path);
     final mapData = <String, dynamic>{
-      'video': await MultipartFile.fromFile(videoFile.path, filename: fileName),
+      'video': await MultipartFile.fromFile(
+        videoFile.path,
+        filename: fileName,
+        contentType: _mediaTypeForFile(
+          fileName,
+          fallback: DioMediaType('video', 'mp4'),
+        ),
+      ),
     };
     if (durationSeconds != null) {
       mapData['duration_seconds'] = durationSeconds;
@@ -279,5 +302,144 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
           .toList();
     }
     return [];
+  }
+
+  @override
+  Future<PaginatedCompaniesEntity> fetchCompanies({
+    int page = 1,
+    int perPage = 10,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.companies,
+      queryParameters: {'page': page, 'per_page': perPage},
+      cancelToken: cancelToken,
+    );
+    return _parsePaginatedCompanies(response.data, page, perPage);
+  }
+
+  @override
+  Future<CompanyListingEntity> fetchCompanyDetail(
+    int id, {
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.companyDetail(id),
+      cancelToken: cancelToken,
+    );
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      final inner = data['data'];
+      if (inner is Map<String, dynamic>) {
+        return CompanyListingModel.fromJson(inner);
+      }
+      if (data.containsKey('id') || data.containsKey('company_name')) {
+        return CompanyListingModel.fromJson(data);
+      }
+    }
+    throw const ServerException(500, 'Invalid response from server', null);
+  }
+
+  PaginatedCompaniesEntity _parsePaginatedCompanies(
+    Object? data,
+    int requestedPage,
+    int requestedPerPage,
+  ) {
+    var companies = <CompanyListingEntity>[];
+    var currentPage = requestedPage;
+    int? lastPage;
+    int? total;
+    bool? hasNextPage;
+
+    if (data is Map<String, dynamic>) {
+      final dataField = data['data'];
+      final nestedData = dataField is Map<String, dynamic> ? dataField : null;
+
+      if (dataField is List) {
+        companies = dataField
+            .whereType<Map<String, dynamic>>()
+            .map(CompanyListingModel.fromJson)
+            .toList();
+      } else if (nestedData != null && nestedData['data'] is List) {
+        companies = (nestedData['data'] as List)
+            .whereType<Map<String, dynamic>>()
+            .map(CompanyListingModel.fromJson)
+            .toList();
+      }
+
+      final pagination = data['pagination'] is Map<String, dynamic>
+          ? data['pagination'] as Map<String, dynamic>
+          : (data['meta'] is Map<String, dynamic>
+                ? data['meta'] as Map<String, dynamic>
+                : nestedData ?? data);
+
+      currentPage =
+          int.tryParse(pagination['current_page']?.toString() ?? '') ??
+          requestedPage;
+      lastPage = int.tryParse(pagination['last_page']?.toString() ?? '');
+      total = int.tryParse(pagination['total']?.toString() ?? '');
+
+      final links = data['links'];
+      if (links is Map<String, dynamic>) {
+        hasNextPage = links['next'] != null;
+      } else if (pagination['next_page_url'] != null) {
+        hasNextPage = true;
+      }
+    } else if (data is List) {
+      companies = data
+          .whereType<Map<String, dynamic>>()
+          .map(CompanyListingModel.fromJson)
+          .toList();
+    }
+
+    final bool hasMore;
+    if (hasNextPage != null) {
+      hasMore = hasNextPage;
+    } else if (lastPage != null) {
+      hasMore = currentPage < lastPage;
+    } else {
+      hasMore = companies.isNotEmpty && companies.length >= requestedPerPage;
+    }
+
+    return PaginatedCompaniesEntity(
+      companies: companies,
+      currentPage: currentPage,
+      lastPage: lastPage,
+      total: total,
+      hasMore: hasMore,
+    );
+  }
+
+  static String _extractFileName(String path) =>
+      path.split(RegExp(r'[/\\]')).last;
+
+  static DioMediaType? _mediaTypeForFile(
+    String fileName, {
+    DioMediaType? fallback,
+  }) {
+    final dot = fileName.lastIndexOf('.');
+    if (dot == -1 || dot == fileName.length - 1) return fallback;
+    final ext = fileName.substring(dot + 1).toLowerCase();
+    return switch (ext) {
+      'jpg' || 'jpeg' => DioMediaType('image', 'jpeg'),
+      'png' => DioMediaType('image', 'png'),
+      'webp' => DioMediaType('image', 'webp'),
+      'gif' => DioMediaType('image', 'gif'),
+      'heic' => DioMediaType('image', 'heic'),
+      'heif' => DioMediaType('image', 'heif'),
+      'pdf' => DioMediaType('application', 'pdf'),
+      'doc' => DioMediaType('application', 'msword'),
+      'docx' => DioMediaType(
+        'application',
+        'vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ),
+      'mp4' || 'm4v' => DioMediaType('video', 'mp4'),
+      'mov' => DioMediaType('video', 'quicktime'),
+      'avi' => DioMediaType('video', 'x-msvideo'),
+      'webm' => DioMediaType('video', 'webm'),
+      '3gp' => DioMediaType('video', '3gpp'),
+      'mkv' => DioMediaType('video', 'x-matroska'),
+      _ => fallback,
+    };
   }
 }

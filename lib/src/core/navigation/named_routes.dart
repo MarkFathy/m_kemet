@@ -14,7 +14,8 @@ enum NamedRoutes {
   candidateDetail('/candidateDetail'),
   savedCandidates('/savedCandidates'),
   notifications('/notifications'),
-  myContactRequests('/myContactRequests');
+  myContactRequests('/myContactRequests'),
+  companyDetail('/companyDetail');
 
   final String routeName;
 
