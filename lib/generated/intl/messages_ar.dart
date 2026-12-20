@@ -356,7 +356,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "24 - 48 ساعة عمل",
     ),
     "expectedSalaryAmountHint": MessageLookupByLibrary.simpleMessage(
-      "أدخل الراتب المتوقع (مثال: 8000)",
+      "مثال: 1000",
     ),
     "expectedSalaryHint": MessageLookupByLibrary.simpleMessage(
       "اختر الراتب المتوقع",

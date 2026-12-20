@@ -3835,10 +3835,10 @@ class S {
     );
   }
 
-  /// `أدخل الراتب المتوقع (مثال: 8000)`
+  /// `مثال: 1000`
   String get expectedSalaryAmountHint {
     return Intl.message(
-      'أدخل الراتب المتوقع (مثال: 8000)',
+      'مثال: 1000',
       name: 'expectedSalaryAmountHint',
       desc: '',
       args: [],

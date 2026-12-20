@@ -362,7 +362,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "24 - 48 Business Hours",
     ),
     "expectedSalaryAmountHint": MessageLookupByLibrary.simpleMessage(
-      "Enter expected salary (e.g. 8000)",
+      "ex. 1000",
     ),
     "expectedSalaryHint": MessageLookupByLibrary.simpleMessage(
       "Select expected salary range",
