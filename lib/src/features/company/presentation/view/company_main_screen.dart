@@ -126,7 +126,7 @@ class _CompanyMainScreenState extends State<CompanyMainScreen> {
           listener: (context, state) {
             // Immediately refresh candidates and saved lists when language changes
             context.read<CandidateSearchBloc>().add(
-              const CandidateSearchEvent.fetchRequested(),
+              const CandidateSearchEvent.fetchRequested(refreshLookups: true),
             );
             context.read<BookmarksBloc>().add(const BookmarksFetchRequested());
             unawaited(context.read<AuthBloc>().getProfile());

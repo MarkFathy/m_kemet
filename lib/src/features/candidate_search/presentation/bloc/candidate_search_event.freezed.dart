@@ -138,10 +138,10 @@ return bookmarksSynced(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( String query)?  queryChanged,TResult Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult Function()?  filterReset,TResult Function( String candidateId)?  bookmarkToggled,TResult Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult Function( Set<String> bookmarkedIds)?  bookmarksSynced,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  bool refreshLookups,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( String query)?  queryChanged,TResult Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult Function()?  filterReset,TResult Function( String candidateId)?  bookmarkToggled,TResult Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult Function( Set<String> bookmarkedIds)?  bookmarksSynced,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
-return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
+return fetchRequested(_that.isRefresh,_that.refreshLookups,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case QueryChanged() when queryChanged != null:
 return queryChanged(_that.query);case FilterApplied() when filterApplied != null:
 return filterApplied(_that.filter);case FilterReset() when filterReset != null:
@@ -166,10 +166,10 @@ return bookmarksSynced(_that.bookmarkedIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( String query)  queryChanged,required TResult Function( CandidateSearchFilterEntity filter)  filterApplied,required TResult Function()  filterReset,required TResult Function( String candidateId)  bookmarkToggled,required TResult Function( String candidateId,  bool isSaved)  bookmarkSynced,required TResult Function( Set<String> bookmarkedIds)  bookmarksSynced,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  bool refreshLookups,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( String query)  queryChanged,required TResult Function( CandidateSearchFilterEntity filter)  filterApplied,required TResult Function()  filterReset,required TResult Function( String candidateId)  bookmarkToggled,required TResult Function( String candidateId,  bool isSaved)  bookmarkSynced,required TResult Function( Set<String> bookmarkedIds)  bookmarksSynced,}) {final _that = this;
 switch (_that) {
 case FetchRequested():
-return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested():
+return fetchRequested(_that.isRefresh,_that.refreshLookups,_that.completion);case LoadMoreRequested():
 return loadMoreRequested();case QueryChanged():
 return queryChanged(_that.query);case FilterApplied():
 return filterApplied(_that.filter);case FilterReset():
@@ -190,10 +190,10 @@ return bookmarksSynced(_that.bookmarkedIds);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( String query)?  queryChanged,TResult? Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult? Function()?  filterReset,TResult? Function( String candidateId)?  bookmarkToggled,TResult? Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult? Function( Set<String> bookmarkedIds)?  bookmarksSynced,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  bool refreshLookups,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( String query)?  queryChanged,TResult? Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult? Function()?  filterReset,TResult? Function( String candidateId)?  bookmarkToggled,TResult? Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult? Function( Set<String> bookmarkedIds)?  bookmarksSynced,}) {final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
-return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
+return fetchRequested(_that.isRefresh,_that.refreshLookups,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case QueryChanged() when queryChanged != null:
 return queryChanged(_that.query);case FilterApplied() when filterApplied != null:
 return filterApplied(_that.filter);case FilterReset() when filterReset != null:
@@ -212,10 +212,11 @@ return bookmarksSynced(_that.bookmarkedIds);case _:
 
 
 class FetchRequested implements CandidateSearchEvent {
-  const FetchRequested({this.isRefresh = false, this.completion});
+  const FetchRequested({this.isRefresh = false, this.refreshLookups = false, this.completion});
   
 
 @JsonKey() final  bool isRefresh;
+@JsonKey() final  bool refreshLookups;
  final  Completer<void>? completion;
 
 /// Create a copy of CandidateSearchEvent
@@ -228,18 +229,18 @@ $FetchRequestedCopyWith<FetchRequested> get copyWith => _$FetchRequestedCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchRequested&&(identical(other.isRefresh, isRefresh) || other.isRefresh == isRefresh)&&(identical(other.completion, completion) || other.completion == completion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchRequested&&(identical(other.isRefresh, isRefresh) || other.isRefresh == isRefresh)&&(identical(other.refreshLookups, refreshLookups) || other.refreshLookups == refreshLookups)&&(identical(other.completion, completion) || other.completion == completion));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isRefresh,completion);
+    return Object.hash(runtimeType,isRefresh,refreshLookups,completion);
 }
 
 @override
 String toString() {
-    return 'CandidateSearchEvent.fetchRequested(isRefresh: $isRefresh, completion: $completion)';
+    return 'CandidateSearchEvent.fetchRequested(isRefresh: $isRefresh, refreshLookups: $refreshLookups, completion: $completion)';
 }
 
 
@@ -250,7 +251,7 @@ abstract mixin class $FetchRequestedCopyWith<$Res> implements $CandidateSearchEv
   factory $FetchRequestedCopyWith(FetchRequested value, $Res Function(FetchRequested) _then) = _$FetchRequestedCopyWithImpl;
 @useResult
 $Res call({
- bool isRefresh, Completer<void>? completion
+ bool isRefresh, bool refreshLookups, Completer<void>? completion
 });
 
 
@@ -267,9 +268,10 @@ class _$FetchRequestedCopyWithImpl<$Res>
 
 /// Create a copy of CandidateSearchEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? isRefresh = null,Object? completion = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? isRefresh = null,Object? refreshLookups = null,Object? completion = freezed,}) {
   return _then(FetchRequested(
 isRefresh: null == isRefresh ? _self.isRefresh : isRefresh // ignore: cast_nullable_to_non_nullable
+as bool,refreshLookups: null == refreshLookups ? _self.refreshLookups : refreshLookups // ignore: cast_nullable_to_non_nullable
 as bool,completion: freezed == completion ? _self.completion : completion // ignore: cast_nullable_to_non_nullable
 as Completer<void>?,
   ));

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
@@ -49,10 +50,24 @@ class IntroVideoUploadCard extends StatelessWidget {
       galleryIcon: Icons.video_library_rounded,
       onSourceSelected: (source) async {
         final picker = ImagePicker();
-        final picked = await picker.pickVideo(
-          source: source,
-          maxDuration: const Duration(seconds: 60),
-        );
+        XFile? picked;
+        try {
+          picked = await picker.pickVideo(
+            source: source,
+            maxDuration: const Duration(seconds: 60),
+          );
+        } on PlatformException catch (e) {
+          if (!context.mounted) return;
+          final isCameraDenied =
+              e.code == 'camera_access_denied' || source == ImageSource.camera;
+          CustomSnackBar.showError(
+            context,
+            message: isCameraDenied
+                ? S.of(context).cameraPermissionDenied
+                : S.of(context).galleryPermissionDenied,
+          );
+          return;
+        }
         if (picked == null) return;
 
         final file = File(picked.path);

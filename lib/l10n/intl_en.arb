@@ -438,5 +438,11 @@
   "applyNotesLabel": "Notes (optional)",
   "applyNotesHint": "Write a short note for the company...",
   "applicationInitiatedByCandidate": "Applied by you",
-  "applicationInitiatedByCompany": "Company request"
+  "applicationInitiatedByCompany": "Company request",
+  "expectedSalaryAmountHint": "Enter expected salary (e.g. 8000)",
+  "salaryCurrencyLabel": "Currency",
+  "salaryCurrencyHint": "Select currency",
+  "searchCurrencyHint": "Search by country or currency...",
+  "cameraPermissionDenied": "Camera access was denied. Please enable camera permission from app settings.",
+  "galleryPermissionDenied": "Photo library access was denied. Please enable permission from app settings."
 }

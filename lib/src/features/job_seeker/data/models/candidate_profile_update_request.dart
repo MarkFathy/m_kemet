@@ -8,7 +8,7 @@ class CandidateProfileUpdateRequest {
   final String? subSpecialization;
   final int? experienceYears;
   final int? experienceLevelId;
-  final num? expectedSalary;
+  final String? expectedSalary;
   final List<String>? languages;
   final List<String>? skills;
   final String? summary;
@@ -52,7 +52,9 @@ class CandidateProfileUpdateRequest {
     if (experienceLevelId != null) {
       data['experience_level_id'] = experienceLevelId;
     }
-    if (expectedSalary != null) data['expected_salary'] = expectedSalary;
+    if (expectedSalary != null && expectedSalary!.trim().isNotEmpty) {
+      data['expected_salary'] = expectedSalary!.trim();
+    }
     if (languages != null && languages!.isNotEmpty) {
       data['languages'] = languages;
     }

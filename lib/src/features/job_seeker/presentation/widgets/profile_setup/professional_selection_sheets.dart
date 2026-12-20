@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/helpers/arab_currencies.dart';
 import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
@@ -527,6 +528,144 @@ void showTargetCountriesSelectionSheet(
           );
         },
       ),
+      );
+    },
+  );
+}
+
+void showCurrencySelectionSheet(
+  BuildContext context, {
+  required ArabCurrency selectedCurrency,
+  required ValueChanged<ArabCurrency> onSelected,
+}) {
+  final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    backgroundColor: context.colors.onPrimary,
+    builder: (modalCtx) {
+      var searchQuery = '';
+      return StatefulBuilder(
+        builder: (builderCtx, setModalState) {
+          final q = searchQuery.trim().toLowerCase();
+          final filtered = ArabCurrencies.all.where((c) {
+            if (q.isEmpty) return true;
+            return c.nameAr.contains(q) ||
+                c.nameEn.toLowerCase().contains(q) ||
+                c.countryAr.contains(q) ||
+                c.countryEn.toLowerCase().contains(q) ||
+                c.code.toLowerCase().contains(q);
+          }).toList();
+
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(modalCtx).bottom,
+              ),
+              child: Container(
+                height: MediaQuery.sizeOf(modalCtx).height * 0.7,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: context.colors.outline,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    12.szH,
+                    Text(
+                      S.of(modalCtx).salaryCurrencyLabel,
+                      style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
+                    ),
+                    16.szH,
+                    DefaultTextField(
+                      hint: S.of(modalCtx).searchCurrencyHint,
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.greyColor,
+                      ),
+                      onChanged: (val) =>
+                          setModalState(() => searchQuery = val ?? ''),
+                    ),
+                    12.szH,
+                    Expanded(
+                      child: filtered.isEmpty
+                          ? Center(
+                              child: Text(
+                                S.of(modalCtx).noCountryFound,
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: filtered.length,
+                              separatorBuilder: (_, _) => const Divider(
+                                height: 1,
+                                color: AppColors.dividerGrey,
+                              ),
+                              itemBuilder: (_, index) {
+                                final item = filtered[index];
+                                final isSelected =
+                                    item.code == selectedCurrency.code;
+                                return ListTile(
+                                  leading: Text(
+                                    item.flag,
+                                    style: const TextStyle(fontSize: 22),
+                                  ),
+                                  title: Text(
+                                    item.localizedName(isArabic: isArabic),
+                                    style: isSelected
+                                        ? context.textTheme.titleMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 15,
+                                              )
+                                        : context.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 15,
+                                              ),
+                                  ),
+                                  subtitle: Text(
+                                    '${item.localizedCountry(isArabic: isArabic)} • ${item.code}',
+                                    style: context.textTheme.bodySmall
+                                        ?.copyWith(
+                                          color:
+                                              context.colors.onSurfaceVariant,
+                                        ),
+                                  ),
+                                  trailing: isSelected
+                                      ? Icon(
+                                          Icons.check_circle_rounded,
+                                          color: context.colors.primary,
+                                        )
+                                      : null,
+                                  onTap: () {
+                                    onSelected(item);
+                                    Navigator.pop(modalCtx);
+                                  },
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       );
     },
   );

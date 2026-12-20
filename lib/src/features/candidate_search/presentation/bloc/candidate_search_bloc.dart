@@ -84,7 +84,11 @@ class CandidateSearchBloc
   ) async {
     try {
       if (isClosed) return;
-      await _fetch(emit, isRefresh: event.isRefresh);
+      await _fetch(
+        emit,
+        isRefresh: event.isRefresh,
+        refreshLookups: event.refreshLookups,
+      );
     } finally {
       final completer = event.completion;
       if (completer != null && !completer.isCompleted) completer.complete();
@@ -94,6 +98,7 @@ class CandidateSearchBloc
   Future<void> _fetch(
     Emitter<CandidateSearchState> emit, {
     bool isRefresh = false,
+    bool refreshLookups = false,
   }) async {
     final generation = ++_requestGeneration;
     _cancelFetch();
@@ -112,7 +117,9 @@ class CandidateSearchBloc
     );
 
     Future<void>? lookups;
-    if (state.topCountries.isEmpty || state.popularProfessions.isEmpty) {
+    if (refreshLookups ||
+        state.topCountries.isEmpty ||
+        state.popularProfessions.isEmpty) {
       lookups = _loadLookups(emit);
     }
 

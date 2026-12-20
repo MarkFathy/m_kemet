@@ -9,6 +9,7 @@ part 'candidate_search_event.freezed.dart';
 sealed class CandidateSearchEvent with _$CandidateSearchEvent {
   const factory CandidateSearchEvent.fetchRequested({
     @Default(false) bool isRefresh,
+    @Default(false) bool refreshLookups,
     Completer<void>? completion,
   }) = FetchRequested;
 

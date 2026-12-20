@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
+import 'package:m_kemet/src/core/bloc/app_bloc.dart';
+import 'package:m_kemet/src/core/bloc/app_state.dart';
 import 'package:m_kemet/src/core/di/service_locator.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/helpers/arab_currencies.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
@@ -18,6 +21,7 @@ import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
 import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/core/widgets/sheets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_job_seeker_lookups_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/profile_setup/documents_upload_section.dart';
@@ -67,6 +71,7 @@ class _JobSeekerProfileSetupViewState
   final _expectedSalaryController = TextEditingController();
   final _targetCountriesController = TextEditingController();
 
+  ArabCurrency _selectedCurrency = ArabCurrencies.egp;
   bool _isDataPopulated = false;
 
   @override
@@ -203,7 +208,13 @@ class _JobSeekerProfileSetupViewState
       _previousExperienceController.text = profile.summary!;
     }
     if (profile.expectedSalary != null) {
-      _expectedSalaryController.text = '${profile.expectedSalary}';
+      final parsed = ArabCurrencies.parseSalary(profile.expectedSalary);
+      _expectedSalaryController.text = parsed.amount.isNotEmpty
+          ? parsed.amount
+          : profile.expectedSalary!;
+      if (parsed.currency != null) {
+        _selectedCurrency = parsed.currency!;
+      }
     }
     if (state.selectedTargetCountries.isNotEmpty) {
       _targetCountriesController.text = state.selectedTargetCountries
@@ -272,24 +283,12 @@ class _JobSeekerProfileSetupViewState
         .toList();
     cubit.setSkills(rawSkills);
 
-    // Parse salary: handle ranges like "7000 - 12000" or single numbers
-    num? parseSalary(String text) {
-      final clean = text.trim();
-      if (clean.isEmpty) return null;
-      if (clean.contains('-')) {
-        final parts = clean.split('-');
-        if (parts.length >= 2) {
-          final p1 = num.tryParse(parts[0].replaceAll(RegExp('[^0-9.]'), ''));
-          if (p1 != null) return p1;
-          final p2 = num.tryParse(parts[1].replaceAll(RegExp('[^0-9.]'), ''));
-          if (p2 != null) return p2;
-        }
-      }
-      final digits = clean.replaceAll(RegExp('[^0-9.]'), '');
-      return num.tryParse(digits);
-    }
-
-    final expectedSalary = parseSalary(_expectedSalaryController.text);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final expectedSalary = ArabCurrencies.formatSalary(
+      amount: _expectedSalaryController.text,
+      currency: _selectedCurrency,
+      isArabic: isArabic,
+    );
 
     unawaited(
       cubit.submitProfile(
@@ -312,7 +311,14 @@ class _JobSeekerProfileSetupViewState
   @override
   Widget build(
     BuildContext context,
-  ) => BlocConsumer<JobSeekerProfileBloc, JobSeekerProfileState>(
+  ) => BlocListener<AppBloc, AppState>(
+    listenWhen: (previous, current) => previous.locale != current.locale,
+    listener: (context, appState) {
+      sl<GetJobSeekerLookupsUseCase>().invalidateCache();
+      _isDataPopulated = false;
+      unawaited(context.read<JobSeekerProfileBloc>().loadInitialData());
+    },
+    child: BlocConsumer<JobSeekerProfileBloc, JobSeekerProfileState>(
     buildWhen: (previous, current) =>
         previous.lookupsStatus != current.lookupsStatus ||
         previous.profileFetchStatus != current.profileFetchStatus ||
@@ -459,6 +465,10 @@ class _JobSeekerProfileSetupViewState
                 skillsController: _skillsController,
                 previousExperienceController: _previousExperienceController,
                 expectedSalaryController: _expectedSalaryController,
+                selectedCurrency: _selectedCurrency,
+                onCurrencySelected: (currency) {
+                  setState(() => _selectedCurrency = currency);
+                },
                 targetCountriesController: _targetCountriesController,
               ),
 
@@ -494,5 +504,6 @@ class _JobSeekerProfileSetupViewState
         ),
       );
     },
+    ),
   );
 }

@@ -21,7 +21,7 @@ abstract class CandidateProfileDetailEntity
     String? subSpecialization,
     int? experienceYears,
     int? experienceLevelId,
-    num? expectedSalary,
+    String? expectedSalary,
     bool? willingToTravel,
     @Default(<String>[]) List<String> languages,
     @Default(<String>[]) List<String> skills,
@@ -59,7 +59,7 @@ abstract class CandidateProfileDetailEntity
     // Simply uploading a document or having an initial registration record does NOT count.
     final hasCompletedForm =
         professionId != null &&
-        expectedSalary != null &&
+        (expectedSalary != null && expectedSalary!.trim().isNotEmpty) &&
         (summary != null && summary!.trim().isNotEmpty) &&
         documents.isNotEmpty;
 

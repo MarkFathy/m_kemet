@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/helpers/arab_currencies.dart';
 import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
@@ -18,6 +20,8 @@ class ProfessionalDataSection extends StatelessWidget {
   final TextEditingController skillsController;
   final TextEditingController previousExperienceController;
   final TextEditingController expectedSalaryController;
+  final ArabCurrency selectedCurrency;
+  final ValueChanged<ArabCurrency> onCurrencySelected;
   final TextEditingController targetCountriesController;
 
   const ProfessionalDataSection({
@@ -30,16 +34,10 @@ class ProfessionalDataSection extends StatelessWidget {
     required this.skillsController,
     required this.previousExperienceController,
     required this.expectedSalaryController,
+    required this.selectedCurrency,
+    required this.onCurrencySelected,
     required this.targetCountriesController,
   });
-
-  static const List<String> _expectedSalaryOptions = [
-    '1000 - 2000',
-    '2000 - 4000',
-    '4000 - 7000',
-    '7000 - 12000',
-    '12000+',
-  ];
 
   @override
   Widget build(BuildContext context) =>
@@ -239,27 +237,69 @@ class ProfessionalDataSection extends StatelessWidget {
 
               16.szH,
 
-              // 8. Expected Salary
+              // 8. Expected Salary (amount input + attached currency selector)
               DefaultTextField(
                 controller: expectedSalaryController,
                 label: S.of(context).expectedSalaryLabel,
-                hint: S.of(context).expectedSalaryHint,
-                readOnly: true,
-                onTap: () => showSingleSelectionSheet(
-                  context,
-                  title: S.of(context).expectedSalaryLabel,
-                  options: _expectedSalaryOptions,
-                  controller: expectedSalaryController,
-                ),
+                hint: S.of(context).expectedSalaryAmountHint,
+                inputType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+                ],
                 prefixIcon: const Icon(
                   Icons.attach_money_rounded,
                   color: AppColors.greyColor,
                   size: 20,
                 ),
-                suffixIcon: const Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: AppColors.darkNavy,
-                  size: 24,
+                suffixIcon: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: InkWell(
+                    onTap: () => showCurrencySelectionSheet(
+                      context,
+                      selectedCurrency: selectedCurrency,
+                      onSelected: onCurrencySelected,
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.softBlueBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            selectedCurrency.flag,
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                          4.szW,
+                          Text(
+                            selectedCurrency.localizedName(
+                              isArabic:
+                                  Localizations.localeOf(
+                                    context,
+                                  ).languageCode ==
+                                  'ar',
+                            ),
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: AppColors.darkNavy,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          2.szW,
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: AppColors.darkNavy,
+                            size: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
 

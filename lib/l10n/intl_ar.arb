@@ -438,5 +438,11 @@
   "applyNotesLabel": "ملاحظات (اختياري)",
   "applyNotesHint": "اكتب رسالة قصيرة للشركة...",
   "applicationInitiatedByCandidate": "تقديم من قبلك",
-  "applicationInitiatedByCompany": "طلب من الشركة"
+  "applicationInitiatedByCompany": "طلب من الشركة",
+  "expectedSalaryAmountHint": "أدخل الراتب المتوقع (مثال: 8000)",
+  "salaryCurrencyLabel": "العملة",
+  "salaryCurrencyHint": "اختر العملة",
+  "searchCurrencyHint": "ابحث باسم الدولة أو العملة...",
+  "cameraPermissionDenied": "تم رفض إذن الكاميرا. يرجى تفعيل صلاحية الكاميرا من إعدادات التطبيق.",
+  "galleryPermissionDenied": "تم رفض إذن الوصول للمعرض. يرجى تفعيل الصلاحية من إعدادات التطبيق."
 }

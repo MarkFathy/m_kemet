@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/utils/document_filter_helper.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
 import 'package:m_kemet/src/core/widgets/media/crop_image_modal.dart';
 import 'package:m_kemet/src/core/widgets/media/image_source_selection_bottom_sheet.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
@@ -24,12 +26,26 @@ Future<void> pickAndUploadImage({
     galleryLabel: S.of(context).gallery,
     onSourceSelected: (source) async {
       final picker = ImagePicker();
-      final picked = await picker.pickImage(
-        source: source,
-        imageQuality: 85,
-        maxWidth: 1600,
-        maxHeight: 1600,
-      );
+      XFile? picked;
+      try {
+        picked = await picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 1600,
+          maxHeight: 1600,
+        );
+      } on PlatformException catch (e) {
+        if (!context.mounted) return;
+        final isCameraDenied =
+            e.code == 'camera_access_denied' || source == ImageSource.camera;
+        CustomSnackBar.showError(
+          context,
+          message: isCameraDenied
+              ? S.of(context).cameraPermissionDenied
+              : S.of(context).galleryPermissionDenied,
+        );
+        return;
+      }
       if (picked != null) {
         final originalFile = File(picked.path);
         if (!context.mounted) return;

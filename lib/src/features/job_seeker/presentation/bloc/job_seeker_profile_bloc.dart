@@ -147,7 +147,7 @@ class JobSeekerProfileBloc
     String? qualification,
     String? subSpecialization,
     int? experienceYears,
-    num? expectedSalary,
+    String? expectedSalary,
     String? summary,
   }) => _awaitCompletion(
     (completer) => ProfileSubmitRequested(

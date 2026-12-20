@@ -133,7 +133,7 @@ class ProfileSubmitRequested extends JobSeekerProfileEvent {
   final String? qualification;
   final String? subSpecialization;
   final int? experienceYears;
-  final num? expectedSalary;
+  final String? expectedSalary;
   final String? summary;
   final Completer<void>? completion;
 

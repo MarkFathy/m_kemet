@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
 import 'package:m_kemet/src/core/error/failure.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
@@ -32,12 +33,19 @@ class GetJobSeekerLookupsUseCase {
   GetJobSeekerLookupsUseCase(this.repository);
 
   JobSeekerLookupsResult? _cachedLookups;
+  String? _cachedLanguage;
 
-  void invalidateCache() => _cachedLookups = null;
+  void invalidateCache() {
+    _cachedLookups = null;
+    _cachedLanguage = null;
+  }
 
   Future<Either<Failure, JobSeekerLookupsResult>> call() async {
+    final currentLang = (CacheStorage.read('app_language') as String?) ?? 'ar';
     final cached = _cachedLookups;
-    if (cached != null) return Right(cached);
+    if (cached != null && _cachedLanguage == currentLang) {
+      return Right(cached);
+    }
 
     try {
       // Required lookups run in parallel; fail fast if any returns Left so the
@@ -89,6 +97,7 @@ class GetJobSeekerLookupsUseCase {
         genders: const [],
       );
       _cachedLookups = result;
+      _cachedLanguage = currentLang;
       return Right(result);
     } on Object catch (e) {
       return Left(ServerFailure(ServerException(500, e.toString(), null)));

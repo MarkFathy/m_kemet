@@ -69,9 +69,11 @@ abstract final class CandidateProfileDetailModel {
 
     final rawSalary =
         profileMap['expected_salary'] ?? dataMap['expected_salary'];
-    final expectedSalary = rawSalary is num
-        ? rawSalary
-        : num.tryParse(rawSalary?.toString() ?? '');
+    final expectedSalaryStr = rawSalary?.toString().trim();
+    final expectedSalary =
+        (expectedSalaryStr != null && expectedSalaryStr.isNotEmpty)
+        ? expectedSalaryStr
+        : null;
 
     final rawTravel =
         profileMap['willing_to_travel'] ?? dataMap['willing_to_travel'];

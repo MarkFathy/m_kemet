@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CandidateProfileDetailEntity {
 
- int? get id; String? get name; String? get email; String? get phone; String? get birthDate; int? get genderId; int? get currentCountryId; int? get qualificationId; String? get qualification; String? get subSpecialization; int? get experienceYears; int? get experienceLevelId; num? get expectedSalary; bool? get willingToTravel; List<String> get languages; List<String> get skills; String? get summary; int? get professionId; List<int> get targetCountryIds; List<CandidateDocumentEntity> get documents; String? get videoUrl; num? get completionPercentage; String? get status; bool? get canApply; String? get rejectionReason;
+ int? get id; String? get name; String? get email; String? get phone; String? get birthDate; int? get genderId; int? get currentCountryId; int? get qualificationId; String? get qualification; String? get subSpecialization; int? get experienceYears; int? get experienceLevelId; String? get expectedSalary; bool? get willingToTravel; List<String> get languages; List<String> get skills; String? get summary; int? get professionId; List<int> get targetCountryIds; List<CandidateDocumentEntity> get documents; String? get videoUrl; num? get completionPercentage; String? get status; bool? get canApply; String? get rejectionReason;
 /// Create a copy of CandidateProfileDetailEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $CandidateProfileDetailEntityCopyWith<$Res>  {
   factory $CandidateProfileDetailEntityCopyWith(CandidateProfileDetailEntity value, $Res Function(CandidateProfileDetailEntity) _then) = _$CandidateProfileDetailEntityCopyWithImpl;
 @useResult
 $Res call({
- int? id, String? name, String? email, String? phone, String? birthDate, int? genderId, int? currentCountryId, int? qualificationId, String? qualification, String? subSpecialization, int? experienceYears, int? experienceLevelId, num? expectedSalary, bool? willingToTravel, List<String> languages, List<String> skills, String? summary, int? professionId, List<int> targetCountryIds, List<CandidateDocumentEntity> documents, String? videoUrl, num? completionPercentage, String? status, bool? canApply, String? rejectionReason
+ int? id, String? name, String? email, String? phone, String? birthDate, int? genderId, int? currentCountryId, int? qualificationId, String? qualification, String? subSpecialization, int? experienceYears, int? experienceLevelId, String? expectedSalary, bool? willingToTravel, List<String> languages, List<String> skills, String? summary, int? professionId, List<int> targetCountryIds, List<CandidateDocumentEntity> documents, String? videoUrl, num? completionPercentage, String? status, bool? canApply, String? rejectionReason
 });
 
 
@@ -83,7 +83,7 @@ as String?,subSpecialization: freezed == subSpecialization ? _self.subSpecializa
 as String?,experienceYears: freezed == experienceYears ? _self.experienceYears : experienceYears // ignore: cast_nullable_to_non_nullable
 as int?,experienceLevelId: freezed == experienceLevelId ? _self.experienceLevelId : experienceLevelId // ignore: cast_nullable_to_non_nullable
 as int?,expectedSalary: freezed == expectedSalary ? _self.expectedSalary : expectedSalary // ignore: cast_nullable_to_non_nullable
-as num?,willingToTravel: freezed == willingToTravel ? _self.willingToTravel : willingToTravel // ignore: cast_nullable_to_non_nullable
+as String?,willingToTravel: freezed == willingToTravel ? _self.willingToTravel : willingToTravel // ignore: cast_nullable_to_non_nullable
 as bool?,languages: null == languages ? _self.languages : languages // ignore: cast_nullable_to_non_nullable
 as List<String>,skills: null == skills ? _self.skills : skills // ignore: cast_nullable_to_non_nullable
 as List<String>,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
@@ -180,7 +180,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  num? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  String? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CandidateProfileDetailEntity() when $default != null:
 return $default(_that.id,_that.name,_that.email,_that.phone,_that.birthDate,_that.genderId,_that.currentCountryId,_that.qualificationId,_that.qualification,_that.subSpecialization,_that.experienceYears,_that.experienceLevelId,_that.expectedSalary,_that.willingToTravel,_that.languages,_that.skills,_that.summary,_that.professionId,_that.targetCountryIds,_that.documents,_that.videoUrl,_that.completionPercentage,_that.status,_that.canApply,_that.rejectionReason);case _:
@@ -201,7 +201,7 @@ return $default(_that.id,_that.name,_that.email,_that.phone,_that.birthDate,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  num? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  String? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)  $default,) {final _that = this;
 switch (_that) {
 case _CandidateProfileDetailEntity():
 return $default(_that.id,_that.name,_that.email,_that.phone,_that.birthDate,_that.genderId,_that.currentCountryId,_that.qualificationId,_that.qualification,_that.subSpecialization,_that.experienceYears,_that.experienceLevelId,_that.expectedSalary,_that.willingToTravel,_that.languages,_that.skills,_that.summary,_that.professionId,_that.targetCountryIds,_that.documents,_that.videoUrl,_that.completionPercentage,_that.status,_that.canApply,_that.rejectionReason);case _:
@@ -221,7 +221,7 @@ return $default(_that.id,_that.name,_that.email,_that.phone,_that.birthDate,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  num? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? name,  String? email,  String? phone,  String? birthDate,  int? genderId,  int? currentCountryId,  int? qualificationId,  String? qualification,  String? subSpecialization,  int? experienceYears,  int? experienceLevelId,  String? expectedSalary,  bool? willingToTravel,  List<String> languages,  List<String> skills,  String? summary,  int? professionId,  List<int> targetCountryIds,  List<CandidateDocumentEntity> documents,  String? videoUrl,  num? completionPercentage,  String? status,  bool? canApply,  String? rejectionReason)?  $default,) {final _that = this;
 switch (_that) {
 case _CandidateProfileDetailEntity() when $default != null:
 return $default(_that.id,_that.name,_that.email,_that.phone,_that.birthDate,_that.genderId,_that.currentCountryId,_that.qualificationId,_that.qualification,_that.subSpecialization,_that.experienceYears,_that.experienceLevelId,_that.expectedSalary,_that.willingToTravel,_that.languages,_that.skills,_that.summary,_that.professionId,_that.targetCountryIds,_that.documents,_that.videoUrl,_that.completionPercentage,_that.status,_that.canApply,_that.rejectionReason);case _:
@@ -251,7 +251,7 @@ class _CandidateProfileDetailEntity extends CandidateProfileDetailEntity {
 @override final  String? subSpecialization;
 @override final  int? experienceYears;
 @override final  int? experienceLevelId;
-@override final  num? expectedSalary;
+@override final  String? expectedSalary;
 @override final  bool? willingToTravel;
  final  List<String> _languages;
 @override@JsonKey() List<String> get languages {
@@ -321,7 +321,7 @@ abstract mixin class _$CandidateProfileDetailEntityCopyWith<$Res> implements $Ca
   factory _$CandidateProfileDetailEntityCopyWith(_CandidateProfileDetailEntity value, $Res Function(_CandidateProfileDetailEntity) _then) = __$CandidateProfileDetailEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int? id, String? name, String? email, String? phone, String? birthDate, int? genderId, int? currentCountryId, int? qualificationId, String? qualification, String? subSpecialization, int? experienceYears, int? experienceLevelId, num? expectedSalary, bool? willingToTravel, List<String> languages, List<String> skills, String? summary, int? professionId, List<int> targetCountryIds, List<CandidateDocumentEntity> documents, String? videoUrl, num? completionPercentage, String? status, bool? canApply, String? rejectionReason
+ int? id, String? name, String? email, String? phone, String? birthDate, int? genderId, int? currentCountryId, int? qualificationId, String? qualification, String? subSpecialization, int? experienceYears, int? experienceLevelId, String? expectedSalary, bool? willingToTravel, List<String> languages, List<String> skills, String? summary, int? professionId, List<int> targetCountryIds, List<CandidateDocumentEntity> documents, String? videoUrl, num? completionPercentage, String? status, bool? canApply, String? rejectionReason
 });
 
 
@@ -353,7 +353,7 @@ as String?,subSpecialization: freezed == subSpecialization ? _self.subSpecializa
 as String?,experienceYears: freezed == experienceYears ? _self.experienceYears : experienceYears // ignore: cast_nullable_to_non_nullable
 as int?,experienceLevelId: freezed == experienceLevelId ? _self.experienceLevelId : experienceLevelId // ignore: cast_nullable_to_non_nullable
 as int?,expectedSalary: freezed == expectedSalary ? _self.expectedSalary : expectedSalary // ignore: cast_nullable_to_non_nullable
-as num?,willingToTravel: freezed == willingToTravel ? _self.willingToTravel : willingToTravel // ignore: cast_nullable_to_non_nullable
+as String?,willingToTravel: freezed == willingToTravel ? _self.willingToTravel : willingToTravel // ignore: cast_nullable_to_non_nullable
 as bool?,languages: null == languages ? _self._languages : languages // ignore: cast_nullable_to_non_nullable
 as List<String>,skills: null == skills ? _self._skills : skills // ignore: cast_nullable_to_non_nullable
 as List<String>,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
