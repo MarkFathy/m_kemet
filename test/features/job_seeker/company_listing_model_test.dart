@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/src/features/job_seeker/data/models/company_listing_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/company_listing_model.dart';
 
 void main() {
   group('CompanyListingModel.fromJson', () {

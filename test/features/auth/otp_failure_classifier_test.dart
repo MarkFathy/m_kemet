@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/src/core/error/exceptions.dart';
-import 'package:m_kemet/src/features/auth/data/models/auth_response_model.dart';
-import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
-import 'package:m_kemet/src/features/auth/presentation/bloc/otp_failure_classifier.dart';
+import 'package:m_kemet/core/error/exceptions.dart';
+import 'package:m_kemet/features/auth/data/models/auth_response_model.dart';
+import 'package:m_kemet/features/auth/data/models/user_model.dart';
+import 'package:m_kemet/features/auth/presentation/bloc/otp_failure_classifier.dart';
 
 void main() {
   group('OtpFailureClassifier', () {

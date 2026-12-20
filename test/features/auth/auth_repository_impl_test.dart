@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/src/core/error/exceptions.dart';
-import 'package:m_kemet/src/features/auth/data/datasources/auth_local_data_source.dart';
-import 'package:m_kemet/src/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:m_kemet/src/features/auth/data/repositories/auth_repository_impl.dart';
-import 'package:m_kemet/src/features/auth/domain/entities/auth_entity.dart';
-import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
-import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
-import 'package:m_kemet/src/features/auth/domain/entities/term_entity.dart';
-import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
-import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:m_kemet/core/error/exceptions.dart';
+import 'package:m_kemet/features/auth/data/datasources/auth_local_data_source.dart';
+import 'package:m_kemet/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:m_kemet/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/gender_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/term_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/user_entity.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:m_kemet/shared/domain/entities/country_entity.dart';
 
 class _FakeAuthLocalDataSource implements AuthLocalDataSource {
   String? savedToken;

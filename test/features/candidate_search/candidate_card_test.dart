@@ -3,9 +3,9 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:m_kemet/features/candidate_search/presentation/widgets/candidate_card.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_card.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) => MaterialApp(

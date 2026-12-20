@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:m_kemet/src/core/error/exceptions.dart';
-import 'package:m_kemet/src/core/error/failure.dart';
-import 'package:m_kemet/src/features/job_seeker/domain/repositories/job_seeker_repository.dart';
-import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_job_seeker_lookups_usecase.dart';
+import 'package:m_kemet/core/error/exceptions.dart';
+import 'package:m_kemet/core/error/failure.dart';
+import 'package:m_kemet/features/job_seeker/domain/repositories/job_seeker_repository.dart';
+import 'package:m_kemet/features/job_seeker/domain/usecases/get_job_seeker_lookups_usecase.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockJobSeekerRepository extends Mock implements JobSeekerRepository {}

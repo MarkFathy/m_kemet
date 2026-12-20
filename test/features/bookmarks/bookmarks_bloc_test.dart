@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:m_kemet/core/error/exceptions.dart';
+import 'package:m_kemet/core/error/failure.dart';
+import 'package:m_kemet/features/bookmarks/domain/repositories/bookmarks_repository.dart';
+import 'package:m_kemet/features/bookmarks/domain/usecases/get_bookmarks_usecase.dart';
+import 'package:m_kemet/features/bookmarks/domain/usecases/toggle_bookmark_usecase.dart';
+import 'package:m_kemet/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
+import 'package:m_kemet/features/bookmarks/presentation/bloc/bookmarks_event.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/core/error/exceptions.dart';
-import 'package:m_kemet/src/core/error/failure.dart';
-import 'package:m_kemet/src/features/bookmarks/domain/repositories/bookmarks_repository.dart';
-import 'package:m_kemet/src/features/bookmarks/domain/usecases/get_bookmarks_usecase.dart';
-import 'package:m_kemet/src/features/bookmarks/domain/usecases/toggle_bookmark_usecase.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
-import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 
 class _FakeBookmarksRepository implements BookmarksRepository {
   _FakeBookmarksRepository(this.onToggle);

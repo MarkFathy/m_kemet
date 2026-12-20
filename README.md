@@ -117,14 +117,25 @@ lib/
    flutter pub run intl_utils:generate
    ```
 
-4. **تشغيل التطبيق في وضع التطوير (Debug Mode):**
+4. **إعداد متغيرات البيئة (`.env`):**
+   انسخ ملف `.env.example` إلى `.env` وحدّد قيمة `BASE_URL`:
    ```bash
-   flutter run
+   cp .env.example .env
    ```
 
-5. **بناء نسخة APK نهائية:**
+5. **تشغيل التطبيق في وضع التطوير (Debug Mode):**
    ```bash
-   flutter build apk --release
+   flutter run --dart-define-from-file=.env
+   ```
+
+6. **تشغيل الاختبارات:**
+   ```bash
+   flutter test --dart-define-from-file=.env
+   ```
+
+7. **بناء نسخة APK نهائية (مع التشويش Obfuscation):**
+   ```bash
+   flutter build apk --release --dart-define-from-file=.env --obfuscate --split-debug-info=build/symbols
    ```
 
 ---

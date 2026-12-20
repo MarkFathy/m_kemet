@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/src/core/services/media_compression_service.dart';
-import 'package:m_kemet/src/features/job_seeker/data/datasources/job_seeker_remote_data_source.dart';
-import 'package:m_kemet/src/features/job_seeker/data/repositories/job_seeker_repository_impl.dart';
+import 'package:m_kemet/core/services/media_compression_service.dart';
+import 'package:m_kemet/features/job_seeker/data/datasources/job_seeker_remote_data_source.dart';
+import 'package:m_kemet/features/job_seeker/data/repositories/job_seeker_repository_impl.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRemote extends Mock implements JobSeekerRemoteDataSource {}

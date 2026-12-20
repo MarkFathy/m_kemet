@@ -2,11 +2,11 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:m_kemet/core/theme/app_theme.dart';
+import 'package:m_kemet/core/theme/color_manager.dart';
+import 'package:m_kemet/core/widgets/skeleton/skeleton_dummies.dart';
+import 'package:m_kemet/features/candidate_search/presentation/widgets/candidate_card.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/core/theme/app_theme.dart';
-import 'package:m_kemet/src/core/theme/color_manager.dart';
-import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
-import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

@@ -4,16 +4,16 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
+import 'package:m_kemet/core/bloc/app_bloc.dart';
+import 'package:m_kemet/core/bloc/app_state.dart';
+import 'package:m_kemet/core/di/service_locator.dart';
+import 'package:m_kemet/core/navigation/named_routes.dart';
+import 'package:m_kemet/core/navigation/navigator.dart';
+import 'package:m_kemet/core/navigation/route_generator.dart';
+import 'package:m_kemet/core/theme/app_theme.dart';
+import 'package:m_kemet/core/widgets/connectivity/internet_connection_wrapper.dart';
+import 'package:m_kemet/core/widgets/layout/app_upgrade_alert.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/core/bloc/app_bloc.dart';
-import 'package:m_kemet/src/core/bloc/app_state.dart';
-import 'package:m_kemet/src/core/di/service_locator.dart';
-import 'package:m_kemet/src/core/navigation/named_routes.dart';
-import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/navigation/route_generator.dart';
-import 'package:m_kemet/src/core/theme/app_theme.dart';
-import 'package:m_kemet/src/core/widgets/connectivity/internet_connection_wrapper.dart';
-import 'package:m_kemet/src/core/widgets/layout/app_upgrade_alert.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
