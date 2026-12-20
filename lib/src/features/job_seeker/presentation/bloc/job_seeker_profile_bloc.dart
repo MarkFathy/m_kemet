@@ -9,6 +9,7 @@ import 'package:m_kemet/src/core/services/session_manager.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/candidate_profile_update_request.dart';
+import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
@@ -188,7 +189,10 @@ class JobSeekerProfileBloc
         ),
       );
 
-      final lookupsResult = await getJobSeekerLookupsUseCase();
+      final (lookupsResult, profileResult) = await (
+        getJobSeekerLookupsUseCase(),
+        getCandidateProfileUseCase(cancelToken: cancelToken),
+      ).wait;
       if (emit.isDone) return;
       lookupsResult.fold(
         (failure) {
@@ -217,17 +221,22 @@ class JobSeekerProfileBloc
         },
       );
 
-      final profileResult = await getCandidateProfileUseCase(
-        cancelToken: cancelToken,
-      );
       if (emit.isDone || cancelToken != _profileCancelToken) return;
       profileResult.fold((failure) {
         if (failure.serverException is CancelledException) return;
-        if (!emit.isDone) {
+        if (emit.isDone) return;
+        if (failure.serverException.statusCode == 404) {
           emit(
             state.copyWith(
               profileFetchStatus: LoadingStatus.success,
               profileDetail: null,
+            ),
+          );
+        } else {
+          emit(
+            state.copyWith(
+              profileFetchStatus: LoadingStatus.failure,
+              errorMessage: failure.serverException.message,
             ),
           );
         }
@@ -370,101 +379,109 @@ class JobSeekerProfileBloc
     emit(state.copyWith(selectedTargetCountries: updated));
   }
 
-  Future<void> _onPersonalPhotoUpload(
-    PersonalPhotoUploadRequested event,
-    Emitter<JobSeekerProfileState> emit,
-  ) async {
+  Future<void> _uploadDocument({
+    required String documentType,
+    required File file,
+    required Completer<void>? completion,
+    required String successMessage,
+    required Emitter<JobSeekerProfileState> emit,
+    required JobSeekerProfileState Function(
+      JobSeekerProfileState s,
+      DocumentUploadStatus status, {
+      String? localPath,
+      CandidateDocumentEntity? doc,
+      String? errorMessage,
+      String? successMessage,
+    })
+    updateState,
+  }) async {
     try {
       if (isClosed) return;
       emit(
-        state.copyWith(
-          personalPhotoStatus: DocumentUploadStatus.uploading,
-          localPersonalPhotoPath: event.file.path,
-          errorMessage: null,
-          successMessage: null,
+        updateState(
+          state,
+          DocumentUploadStatus.uploading,
         ),
       );
 
       final result = await uploadCandidateDocumentUseCase(
-        documentType: 'personal_photo',
-        file: event.file,
+        documentType: documentType,
+        file: file,
       );
       if (emit.isDone) return;
 
       result.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              personalPhotoStatus: DocumentUploadStatus.failure,
-              uploadedPersonalPhoto: null,
-              errorMessage: failure.serverException.message,
-              successMessage: null,
-            ),
-          );
-        },
-        (doc) {
-          emit(
-            state.copyWith(
-              personalPhotoStatus: DocumentUploadStatus.success,
-              uploadedPersonalPhoto: doc,
-              errorMessage: null,
-              successMessage: S.current.uploadPersonalPhotoSuccess,
-            ),
-          );
-        },
+        (failure) => emit(
+          updateState(
+            state,
+            DocumentUploadStatus.failure,
+            errorMessage: failure.serverException.message,
+          ),
+        ),
+        (doc) => emit(
+          updateState(
+            state,
+            DocumentUploadStatus.success,
+            localPath: file.path,
+            doc: doc,
+            successMessage: successMessage,
+          ),
+        ),
       );
     } finally {
-      _complete(event.completion);
+      _complete(completion);
     }
   }
+
+  Future<void> _onPersonalPhotoUpload(
+    PersonalPhotoUploadRequested event,
+    Emitter<JobSeekerProfileState> emit,
+  ) => _uploadDocument(
+    documentType: 'personal_photo',
+    file: event.file,
+    completion: event.completion,
+    successMessage: S.current.uploadPersonalPhotoSuccess,
+    emit: emit,
+    updateState: (
+      s,
+      status, {
+      localPath,
+      doc,
+      errorMessage,
+      successMessage,
+    }) => s.copyWith(
+      personalPhotoStatus: status,
+      localPersonalPhotoPath: localPath ?? s.localPersonalPhotoPath,
+      uploadedPersonalPhoto: doc ?? s.uploadedPersonalPhoto,
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    ),
+  );
 
   Future<void> _onNationalIdUpload(
     NationalIdUploadRequested event,
     Emitter<JobSeekerProfileState> emit,
-  ) async {
-    try {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          nationalIdStatus: DocumentUploadStatus.uploading,
-          localNationalIdPath: event.file.path,
-          errorMessage: null,
-          successMessage: null,
-        ),
-      );
-
-      final result = await uploadCandidateDocumentUseCase(
-        documentType: 'national_id',
-        file: event.file,
-      );
-      if (emit.isDone) return;
-
-      result.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              nationalIdStatus: DocumentUploadStatus.failure,
-              uploadedNationalId: null,
-              errorMessage: failure.serverException.message,
-              successMessage: null,
-            ),
-          );
-        },
-        (doc) {
-          emit(
-            state.copyWith(
-              nationalIdStatus: DocumentUploadStatus.success,
-              uploadedNationalId: doc,
-              errorMessage: null,
-              successMessage: S.current.uploadNationalIdSuccess,
-            ),
-          );
-        },
-      );
-    } finally {
-      _complete(event.completion);
-    }
-  }
+  ) => _uploadDocument(
+    documentType: 'national_id',
+    file: event.file,
+    completion: event.completion,
+    successMessage: S.current.uploadNationalIdSuccess,
+    emit: emit,
+    updateState: (
+      s,
+      status, {
+      localPath,
+      doc,
+      errorMessage,
+      successMessage,
+    }) => s.copyWith(
+      nationalIdStatus: status,
+      localNationalIdPath: localPath ?? s.localNationalIdPath,
+      uploadedNationalId: doc ?? s.uploadedNationalId,
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    ),
+  );
 
   void _onPassportStatusReset(
     PassportStatusResetRequested event,
@@ -482,98 +499,52 @@ class JobSeekerProfileBloc
   Future<void> _onPassportUpload(
     PassportUploadRequested event,
     Emitter<JobSeekerProfileState> emit,
-  ) async {
-    try {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          passportStatus: DocumentUploadStatus.uploading,
-          localPassportPath: event.file.path,
-          errorMessage: null,
-          successMessage: null,
-        ),
-      );
-
-      final result = await uploadCandidateDocumentUseCase(
-        documentType: 'passport',
-        file: event.file,
-      );
-      if (emit.isDone) return;
-
-      result.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              passportStatus: DocumentUploadStatus.failure,
-              uploadedPassport: null,
-              errorMessage: failure.serverException.message,
-              successMessage: null,
-            ),
-          );
-        },
-        (doc) {
-          emit(
-            state.copyWith(
-              passportStatus: DocumentUploadStatus.success,
-              uploadedPassport: doc,
-              errorMessage: null,
-              successMessage: S.current.uploadPassportSuccess,
-            ),
-          );
-        },
-      );
-    } finally {
-      _complete(event.completion);
-    }
-  }
+  ) => _uploadDocument(
+    documentType: 'passport',
+    file: event.file,
+    completion: event.completion,
+    successMessage: S.current.uploadPassportSuccess,
+    emit: emit,
+    updateState: (
+      s,
+      status, {
+      localPath,
+      doc,
+      errorMessage,
+      successMessage,
+    }) => s.copyWith(
+      passportStatus: status,
+      localPassportPath: localPath ?? s.localPassportPath,
+      uploadedPassport: doc ?? s.uploadedPassport,
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    ),
+  );
 
   Future<void> _onCvUpload(
     CvUploadRequested event,
     Emitter<JobSeekerProfileState> emit,
-  ) async {
-    try {
-      if (isClosed) return;
-      emit(
-        state.copyWith(
-          cvStatus: DocumentUploadStatus.uploading,
-          localCvPath: event.file.path,
-          errorMessage: null,
-          successMessage: null,
-        ),
-      );
-
-      final result = await uploadCandidateDocumentUseCase(
-        documentType: 'cv',
-        file: event.file,
-      );
-      if (emit.isDone) return;
-
-      result.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              cvStatus: DocumentUploadStatus.failure,
-              uploadedCv: null,
-              errorMessage: failure.serverException.message,
-              successMessage: null,
-            ),
-          );
-        },
-        (doc) {
-          emit(
-            state.copyWith(
-              cvStatus: DocumentUploadStatus.success,
-              uploadedCv: doc,
-              errorMessage: null,
-              successMessage: S.current.uploadCvSuccess,
-            ),
-          );
-        },
-      );
-    } finally {
-      _complete(event.completion);
-    }
-  }
+  ) => _uploadDocument(
+    documentType: 'cv',
+    file: event.file,
+    completion: event.completion,
+    successMessage: S.current.uploadCvSuccess,
+    emit: emit,
+    updateState: (
+      s,
+      status, {
+      localPath,
+      doc,
+      errorMessage,
+      successMessage,
+    }) => s.copyWith(
+      cvStatus: status,
+      localCvPath: localPath ?? s.localCvPath,
+      uploadedCv: doc ?? s.uploadedCv,
+      errorMessage: errorMessage,
+      successMessage: successMessage,
+    ),
+  );
 
   Future<void> _onIntroVideoUpload(
     IntroVideoUploadRequested event,
@@ -585,7 +556,6 @@ class JobSeekerProfileBloc
         state.copyWith(
           videoStatus: DocumentUploadStatus.uploading,
           videoUploadProgress: 0.0,
-          localVideoPath: event.file.path,
           errorMessage: null,
           successMessage: null,
         ),
@@ -608,7 +578,6 @@ class JobSeekerProfileBloc
             state.copyWith(
               videoStatus: DocumentUploadStatus.failure,
               videoUploadProgress: 0.0,
-              uploadedVideo: null,
               errorMessage: failure.serverException.message,
               successMessage: null,
             ),
@@ -619,6 +588,7 @@ class JobSeekerProfileBloc
             state.copyWith(
               videoStatus: DocumentUploadStatus.success,
               videoUploadProgress: 1.0,
+              localVideoPath: event.file.path,
               uploadedVideo: doc,
               errorMessage: null,
               successMessage: S.current.uploadVideoSuccess,

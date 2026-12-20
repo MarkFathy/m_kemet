@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JobSeekerNotificationToggleTile extends StatelessWidget {
@@ -19,16 +18,16 @@ class JobSeekerNotificationToggleTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.softBlueBg,
+            color: context.colors.secondaryContainer,
             borderRadius: BorderRadius.circular(8),
           ),
           child: const Icon(
@@ -44,12 +43,12 @@ class JobSeekerNotificationToggleTile extends StatelessWidget {
             children: [
               Text(
                 S.of(context).notificationsToggleTitle,
-                style: getTextStyle().darkNavy.w600.s16,
+                style: context.textTheme.titleMedium,
               ),
               4.szH,
               Text(
                 S.of(context).notificationsToggleSub,
-                style: getTextStyle().greyColor.w400.s13,
+                style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
               ),
             ],
           ),
@@ -57,7 +56,7 @@ class JobSeekerNotificationToggleTile extends StatelessWidget {
         Switch(
           value: value,
           activeTrackColor: AppColors.switchActiveTrack,
-          activeThumbColor: AppColors.darkNavy,
+          activeThumbColor: context.colors.primary,
           inactiveTrackColor: AppColors.switchInactiveTrack,
           inactiveThumbColor: AppColors.switchInactiveThumb,
           onChanged: onChanged,

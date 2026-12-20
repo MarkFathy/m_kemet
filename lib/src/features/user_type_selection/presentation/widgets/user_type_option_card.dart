@@ -1,8 +1,7 @@
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserTypeOptionCard extends StatelessWidget {
@@ -35,10 +34,10 @@ class UserTypeOptionCard extends StatelessWidget {
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(AppCircular.r12),
         border: Border.all(
-          color: isSelected ? AppColors.darkNavy : AppColors.borderGrey,
+          color: isSelected ? context.colors.primary : context.colors.outline,
           width: isSelected ? 2 : 1,
         ),
       ),
@@ -49,7 +48,7 @@ class UserTypeOptionCard extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: AppColors.softBlueBg,
+              color: context.colors.secondaryContainer,
               borderRadius: BorderRadius.circular(AppCircular.r8),
             ),
             child: Center(child: iconWidget),
@@ -64,7 +63,7 @@ class UserTypeOptionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         title,
-                        style: getTextStyle().darkNavy.w700.s16,
+                        style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     Container(
@@ -74,7 +73,7 @@ class UserTypeOptionCard extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isSelected
-                              ? AppColors.darkNavy
+                              ? context.colors.primary
                               : AppColors.lightGrey,
                           width: isSelected ? 5.5 : 1.5,
                         ),
@@ -85,7 +84,7 @@ class UserTypeOptionCard extends StatelessWidget {
                 4.szH,
                 Text(
                   description,
-                  style: getTextStyle().greyColor.w400.s13.copyWith(
+                  style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400, 
                     height: 1.45,
                   ),
                 ),
@@ -93,7 +92,7 @@ class UserTypeOptionCard extends StatelessWidget {
                   8.szH,
                   Text(
                     features.join(' · '),
-                    style: getTextStyle().greyColor.w400.s12.copyWith(
+                    style: context.textTheme.bodySmall?.copyWith(
                       height: 1.4,
                     ),
                   ),

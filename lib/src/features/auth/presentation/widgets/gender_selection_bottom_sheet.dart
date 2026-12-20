@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/gender_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,14 +53,14 @@ class GenderSelectionBottomSheet extends StatelessWidget {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFCBD5E1),
+              color: AppColors.switchActiveTrack,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           16.szH,
           Text(
             S.of(context).genderLabel,
-            style: getTextStyle().darkNavy.w700.s18,
+            style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
           ),
           20.szH,
           if (isLoading)
@@ -81,11 +80,11 @@ class GenderSelectionBottomSheet extends StatelessWidget {
                             gender.name.contains('ذكر') || gender.id == 1;
                         final isSelected = selectedGenderId == gender.id;
                         final activeColor = isMale
-                            ? AppColors.darkNavy
-                            : const Color(0xFFDB2777);
+                            ? context.colors.primary
+                            : AppColors.femaleAccent;
                         final activeBg = isMale
-                            ? const Color(0xFFD0E8FF)
-                            : const Color(0xFFFCE7F3);
+                            ? AppColors.maleBg
+                            : AppColors.femaleBg;
 
                         return InkWell(
                           onTap: () {
@@ -98,12 +97,12 @@ class GenderSelectionBottomSheet extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? activeBg
-                                  : const Color(0xFFF8FAFC),
+                                  : context.colors.surface,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: isSelected
                                     ? activeColor
-                                    : const Color(0xFFE2E8F0),
+                                    : context.colors.outline,
                                 width: 1.5,
                               ),
                             ),
@@ -120,7 +119,7 @@ class GenderSelectionBottomSheet extends StatelessWidget {
                                 6.szH,
                                 Text(
                                   gender.name,
-                                  style: getTextStyle().w700.s16.copyWith(
+                                  style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, 
                                     color: activeColor,
                                   ),
                                 ),

@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
+import 'package:m_kemet/src/core/responsive/responsive.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/company/presentation/bloc/company_requests_bloc.dart';
 import 'package:m_kemet/src/features/company/presentation/bloc/company_requests_event.dart';
 import 'package:m_kemet/src/features/company/presentation/bloc/company_requests_state.dart';
 import 'package:m_kemet/src/features/company/presentation/widgets/requests/company_contact_request_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class RequestsTab extends StatelessWidget {
   const RequestsTab({super.key});
@@ -30,7 +30,7 @@ class RequestsTab extends StatelessWidget {
         builder: (context, state) => RefreshIndicator(
           onRefresh: () =>
               context.read<CompanyRequestsBloc>().fetch(isRefresh: true),
-          color: AppColors.darkNavy,
+          color: context.colors.primary,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(
               parent: BouncingScrollPhysics(),
@@ -50,7 +50,7 @@ class RequestsTab extends StatelessWidget {
                             child: Text(
                               S.of(context).requestsTitle,
                               overflow: TextOverflow.ellipsis,
-                              style: getTextStyle().darkNavy.w700.s20,
+                              style: context.textTheme.titleLarge,
                             ),
                           ),
                           if (state.requests.isNotEmpty) ...[
@@ -61,14 +61,14 @@ class RequestsTab extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.softBlueBg,
+                                color: context.colors.secondaryContainer,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 S
                                     .of(context)
                                     .requestsCountBadge(state.requests.length),
-                                style: getTextStyle().darkNavy.w600.s12,
+                                style: context.textTheme.labelMedium,
                               ),
                             ),
                           ],
@@ -91,17 +91,11 @@ class RequestsTab extends StatelessWidget {
       );
 
   Widget _buildBody(BuildContext context, CompanyRequestsState state) {
-    if (state.status == CompanyRequestsStatus.loading &&
-        state.requests.isEmpty) {
-      return const SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: CandidateListShimmer(),
-        ),
-      );
-    }
+    final isLoading =
+        state.status == CompanyRequestsStatus.loading && state.requests.isEmpty;
 
-    if (state.status == CompanyRequestsStatus.failure &&
+    if (!isLoading &&
+        state.status == CompanyRequestsStatus.failure &&
         state.requests.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
@@ -116,7 +110,7 @@ class RequestsTab extends StatelessWidget {
       );
     }
 
-    if (state.requests.isEmpty) {
+    if (!isLoading && state.requests.isEmpty) {
       return SliverFillRemaining(
         hasScrollBody: false,
         child: Padding(
@@ -130,28 +124,62 @@ class RequestsTab extends StatelessWidget {
       );
     }
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final request = state.requests[index];
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: index == state.requests.length - 1 ? 0 : 14,
-          ),
-          child: CompanyContactRequestCard(
-            request: request,
-            onViewProfile: request.candidate != null
-                ? () {
-                    unawaited(
-                      Go.toNamed(
-                        NamedRoutes.candidateDetail,
-                        arguments: request.candidate,
-                      ),
-                    );
-                  }
-                : null,
-          ),
-        );
-      }, childCount: state.requests.length),
+    final requests = isLoading
+        ? SkeletonDummies.contactRequestList()
+        : state.requests;
+    final isTablet = Responsive.isTabletOrWider(
+      MediaQuery.sizeOf(context).width,
+    );
+    final rowCount = isTablet ? (requests.length + 1) ~/ 2 : requests.length;
+
+    Widget buildCard(int idx) {
+      final request = requests[idx];
+      return CompanyContactRequestCard(
+        request: request,
+        onViewProfile: request.candidate != null
+            ? () {
+                unawaited(
+                  Go.toNamed(
+                    NamedRoutes.candidateDetail,
+                    arguments: request.candidate,
+                  ),
+                );
+              }
+            : null,
+      );
+    }
+
+    return Skeletonizer.sliver(
+      enabled: isLoading,
+      child: SliverList(
+        delegate: SliverChildBuilderDelegate((context, index) {
+          final bottomGap = index == rowCount - 1 ? 0.0 : 14.0;
+          if (!isTablet) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: bottomGap),
+              child: buildCard(index),
+            );
+          }
+
+          final firstIndex = index * 2;
+          final secondIndex = firstIndex + 1;
+          return Padding(
+            padding: EdgeInsets.only(bottom: bottomGap),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: buildCard(firstIndex)),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: secondIndex < requests.length
+                      ? buildCard(secondIndex)
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          );
+        }, childCount: rowCount),
+      ),
     );
   }
 }

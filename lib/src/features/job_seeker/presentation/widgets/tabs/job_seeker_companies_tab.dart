@@ -2,17 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_event.dart';
@@ -20,6 +19,7 @@ import 'package:m_kemet/src/features/job_seeker/presentation/bloc/companies_stat
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_card.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class JobSeekerCompaniesTab extends StatefulWidget {
   const JobSeekerCompaniesTab({super.key});
@@ -83,8 +83,11 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
   }
 
   Future<void> _openCompanyDetail(CompanyListingEntity company) async {
-    await Go.toNamed(NamedRoutes.companyDetail, arguments: company);
-    if (mounted) {
+    final result = await Go.toNamed(
+      NamedRoutes.companyDetail,
+      arguments: company,
+    );
+    if (mounted && result == true) {
       unawaited(context.read<CompaniesBloc>().fetch(isRefresh: true));
     }
   }
@@ -94,7 +97,7 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
     children: [
       RefreshIndicator(
         onRefresh: () => context.read<CompaniesBloc>().fetch(isRefresh: true),
-        color: AppColors.darkNavy,
+        color: context.colors.primary,
         child: CustomScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(
@@ -132,7 +135,7 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
                 child: Text(
                   S.of(context).companiesTitle,
                   overflow: TextOverflow.ellipsis,
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                 ),
               ),
               if (totalCount != null && totalCount > 0) ...[
@@ -143,12 +146,12 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlueBg,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     S.of(context).companiesCountBadge(totalCount),
-                    style: getTextStyle().darkNavy.w600.s12,
+                    style: context.textTheme.labelMedium,
                   ),
                 ),
               ],
@@ -168,13 +171,14 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
         prev.isLoadingMore != curr.isLoadingMore ||
         !identical(prev.companies, curr.companies),
     builder: (context, state) {
-      if ((state.status == CompaniesStatus.initial ||
+      final isLoading =
+          (state.status == CompaniesStatus.initial ||
               state.status == CompaniesStatus.loading) &&
-          state.companies.isEmpty) {
-        return const SliverToBoxAdapter(child: CompanyListShimmer());
-      }
+          state.companies.isEmpty;
 
-      if (state.status == CompaniesStatus.failure && state.companies.isEmpty) {
+      if (!isLoading &&
+          state.status == CompaniesStatus.failure &&
+          state.companies.isEmpty) {
         return SliverFillRemaining(
           hasScrollBody: false,
           child: NetworkErrorWidget(
@@ -185,7 +189,7 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
         );
       }
 
-      if (state.companies.isEmpty) {
+      if (!isLoading && state.companies.isEmpty) {
         return SliverFillRemaining(
           hasScrollBody: false,
           child: EmptyState(
@@ -196,111 +200,119 @@ class _JobSeekerCompaniesTabState extends State<JobSeekerCompaniesTab> {
         );
       }
 
-      final companies = state.companies;
+      final companies = isLoading
+          ? SkeletonDummies.companyList()
+          : state.companies;
       final isTablet = Responsive.isTabletOrWider(
         MediaQuery.sizeOf(context).width,
       );
       final rowCount = isTablet ? (companies.length + 1) ~/ 2 : companies.length;
-      final showFooter = state.isLoadingMore;
+      final showFooter = !isLoading && state.isLoadingMore;
 
-      return SliverList(
-        delegate: SliverChildBuilderDelegate((context, index) {
-          if (index >= rowCount) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Center(
-                child: SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.darkNavy,
+      return Skeletonizer.sliver(
+        enabled: isLoading,
+        child: SliverList(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            if (index >= rowCount) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.darkNavy,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          }
+              );
+            }
 
-          final bottomGap = index == rowCount - 1 ? 0.0 : 14.0;
+            final bottomGap = index == rowCount - 1 ? 0.0 : 14.0;
 
-          if (!isTablet) {
-            final company = companies[index];
+            if (!isTablet) {
+              final company = companies[index];
+              return Padding(
+                padding: EdgeInsets.only(bottom: bottomGap),
+                child: CompanyCard(
+                  company: company,
+                  onTap: () => _openCompanyDetail(company),
+                ),
+              );
+            }
+
+            final firstIndex = index * 2;
+            final secondIndex = firstIndex + 1;
             return Padding(
               padding: EdgeInsets.only(bottom: bottomGap),
-              child: CompanyCard(
-                company: company,
-                onTap: () => _openCompanyDetail(company),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: CompanyCard(
+                      company: companies[firstIndex],
+                      onTap: () => _openCompanyDetail(companies[firstIndex]),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: secondIndex < companies.length
+                        ? CompanyCard(
+                            company: companies[secondIndex],
+                            onTap: () =>
+                                _openCompanyDetail(companies[secondIndex]),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
               ),
             );
-          }
-
-          final firstIndex = index * 2;
-          final secondIndex = firstIndex + 1;
-          return Padding(
-            padding: EdgeInsets.only(bottom: bottomGap),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: CompanyCard(
-                    company: companies[firstIndex],
-                    onTap: () => _openCompanyDetail(companies[firstIndex]),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: secondIndex < companies.length
-                      ? CompanyCard(
-                          company: companies[secondIndex],
-                          onTap: () =>
-                              _openCompanyDetail(companies[secondIndex]),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          );
-        }, childCount: rowCount + (showFooter ? 1 : 0)),
+          }, childCount: rowCount + (showFooter ? 1 : 0)),
+        ),
       );
     },
   );
 
   Widget _buildScrollToTopButton() => ValueListenableBuilder<bool>(
     valueListenable: _showBackToTop,
-    builder: (context, show, child) => PositionedDirectional(
-      bottom: 85,
-      end: 16,
-      child: AnimatedScale(
-        scale: show ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutBack,
-        child: AnimatedOpacity(
-          opacity: show ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 200),
-          child: Material(
-            color: AppColors.transparentColor,
-            child: InkWell(
-              onTap: show ? _scrollToTop : null,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 46,
-                height: 46,
-                decoration: const BoxDecoration(
-                  color: AppColors.darkNavy,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.keyboard_arrow_up_rounded,
-                  color: AppColors.whiteColor,
-                  size: 28,
+    builder: (context, show, child) {
+      final bottomInset = MediaQuery.paddingOf(context).bottom;
+      return PositionedDirectional(
+        bottom: bottomInset > 0 ? bottomInset : 12,
+        end: 16,
+        child: AnimatedScale(
+          scale: show ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutBack,
+          child: AnimatedOpacity(
+            opacity: show ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 200),
+            child: Material(
+              color: AppColors.transparentColor,
+              child: InkWell(
+                onTap: show ? _scrollToTop : null,
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  decoration: const BoxDecoration(
+                    color: AppColors.darkNavy,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.keyboard_arrow_up_rounded,
+                    color: AppColors.whiteColor,
+                    size: 28,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

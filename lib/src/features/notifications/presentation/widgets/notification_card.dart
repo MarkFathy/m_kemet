@@ -1,8 +1,7 @@
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,10 +66,10 @@ class NotificationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(
-        color: notification.isRead ? AppColors.borderGrey : AppColors.skyBlue,
+        color: notification.isRead ? context.colors.outline : context.colors.tertiary,
         width: notification.isRead ? 1 : 1.5,
       ),
     ),
@@ -109,7 +108,7 @@ class NotificationCard extends StatelessWidget {
                             notification.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.s15.copyWith(
+                            style: context.textTheme.titleMedium?.copyWith(fontSize: 15, 
                               fontWeight: notification.isRead
                                   ? FontWeight.w600
                                   : FontWeight.w700,
@@ -136,7 +135,7 @@ class NotificationCard extends StatelessWidget {
                       notification.body,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: getTextStyle().greyColor.w400.s13.copyWith(
+                      style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400, 
                         height: 1.4,
                       ),
                     ),
@@ -155,7 +154,7 @@ class NotificationCard extends StatelessWidget {
                           4.szW,
                           Text(
                             notification.timeAgo!,
-                            style: getTextStyle().greyColor.w400.s12,
+                            style: context.textTheme.bodySmall,
                           ),
                         ],
                       ),

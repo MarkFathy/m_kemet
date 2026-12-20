@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/error/exceptions.dart';
-import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/services/notification_service.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 import 'package:m_kemet/src/features/notifications/domain/usecases/delete_all_notifications_usecase.dart';
 import 'package:m_kemet/src/features/notifications/domain/usecases/delete_notification_usecase.dart';
@@ -42,6 +42,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<NotificationsMarkReadRequested>(_onMarkReadRequested);
     on<NotificationsMarkAllReadRequested>(_onMarkAllReadRequested);
     on<NotificationsDeleteRequested>(_onDeleteRequested);
+    on<NotificationsLocalRemoved>(_onLocalRemoved);
     on<NotificationsRestoreRequested>(_onRestoreRequested);
     on<NotificationsDeleteAllRequested>(_onDeleteAllRequested);
     on<NotificationsSessionReset>(_onSessionReset);
@@ -130,41 +131,38 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) async {
     if (isClosed) return;
-    // Local preference: unless explicitly disabled, default to ENABLED.
     final localVal = CacheStorage.read(
       NotificationService.notificationSettingKey,
     );
-    final isExplicitlyDisabled = localVal == false;
+    final hasLocalPreference = localVal is bool;
 
-    if (isExplicitlyDisabled) {
-      emit(state.copyWith(notificationsEnabled: false));
-    } else {
-      emit(state.copyWith(notificationsEnabled: true));
-      if (localVal == null) {
-        await CacheStorage.write(
-          NotificationService.notificationSettingKey,
-          true,
-        );
-      }
+    if (hasLocalPreference) {
+      emit(state.copyWith(notificationsEnabled: localVal));
     }
 
     final result = await getNotificationStatusUseCase();
     if (isClosed) return;
 
-    result.fold((_) {}, (backendEnabled) {
+    await result.fold((_) async {}, (backendEnabled) async {
       final currentLocal = CacheStorage.read(
         NotificationService.notificationSettingKey,
       );
-      if (currentLocal == false) {
-        emit(state.copyWith(notificationsEnabled: false));
-        if (backendEnabled) {
-          unawaited(setNotificationStatusUseCase(false));
+      if (currentLocal is! bool) {
+        // No local preference yet on this device: adopt backend value instead
+        // of overwriting a user's opt-out with true.
+        await CacheStorage.write(
+          NotificationService.notificationSettingKey,
+          backendEnabled,
+        );
+        if (!isClosed) {
+          emit(state.copyWith(notificationsEnabled: backendEnabled));
         }
-      } else {
-        emit(state.copyWith(notificationsEnabled: true));
-        if (!backendEnabled) {
-          unawaited(setNotificationStatusUseCase(true));
-        }
+        return;
+      }
+
+      emit(state.copyWith(notificationsEnabled: currentLocal));
+      if (currentLocal != backendEnabled) {
+        unawaited(setNotificationStatusUseCase(currentLocal));
       }
     });
   }
@@ -225,12 +223,23 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) async {
     if (isClosed) return;
-    final updated = state.notifications.map((n) {
+    final previous = state.notifications;
+    final updated = previous.map((n) {
       if (n.id == event.id && !n.isRead) return n.copyWith(isRead: true);
       return n;
     }).toList();
-    emit(state.copyWith(notifications: updated));
-    await markNotificationAsReadUseCase(event.id);
+    emit(state.copyWith(notifications: updated, errorMessage: null));
+    final result = await markNotificationAsReadUseCase(event.id);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          notifications: previous,
+          errorMessage: failure.serverException.message,
+        ),
+      ),
+      (_) {},
+    );
   }
 
   Future<void> _onMarkAllReadRequested(
@@ -238,16 +247,42 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) async {
     if (isClosed) return;
-    final updated = state.notifications
-        .map((n) => n.copyWith(isRead: true))
-        .toList();
+    final previous = state.notifications;
+    final updated = previous.map((n) => n.copyWith(isRead: true)).toList();
     emit(
       state.copyWith(
         notifications: updated,
-        successMessage: S.current.notificationsMarkAllSuccess,
+        errorMessage: null,
+        successMessage: null,
       ),
     );
-    await markAllNotificationsAsReadUseCase();
+    final result = await markAllNotificationsAsReadUseCase();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          notifications: previous,
+          errorMessage: failure.serverException.message,
+          successMessage: null,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          errorMessage: null,
+          successMessage: S.current.notificationsMarkAllSuccess,
+        ),
+      ),
+    );
+  }
+
+  void _onLocalRemoved(
+    NotificationsLocalRemoved event,
+    Emitter<NotificationsState> emit,
+  ) {
+    if (isClosed) return;
+    final updated = List<NotificationEntity>.from(state.notifications)
+      ..removeWhere((n) => n.id == event.id);
+    emit(state.copyWith(notifications: updated));
   }
 
   Future<void> _onDeleteRequested(
@@ -255,10 +290,21 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) async {
     if (isClosed) return;
-    final updated = List<NotificationEntity>.from(state.notifications)
+    final previous = state.notifications;
+    final updated = List<NotificationEntity>.from(previous)
       ..removeWhere((n) => n.id == event.id);
-    emit(state.copyWith(notifications: updated));
-    await deleteNotificationUseCase(event.id);
+    emit(state.copyWith(notifications: updated, errorMessage: null));
+    final result = await deleteNotificationUseCase(event.id);
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          notifications: previous,
+          errorMessage: failure.serverException.message,
+        ),
+      ),
+      (_) {},
+    );
   }
 
   void _onRestoreRequested(
@@ -267,6 +313,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   ) {
     if (isClosed) return;
     final updated = List<NotificationEntity>.from(state.notifications);
+    if (updated.any((n) => n.id == event.item.id)) return;
     if (event.index >= 0 && event.index <= updated.length) {
       updated.insert(event.index, event.item);
     } else {
@@ -280,13 +327,31 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     Emitter<NotificationsState> emit,
   ) async {
     if (isClosed) return;
+    final previous = state.notifications;
     emit(
       state.copyWith(
         notifications: const [],
-        successMessage: S.current.notificationsDeleteAllSuccess,
+        errorMessage: null,
+        successMessage: null,
       ),
     );
-    await deleteAllNotificationsUseCase();
+    final result = await deleteAllNotificationsUseCase();
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          notifications: previous,
+          errorMessage: failure.serverException.message,
+          successMessage: null,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          errorMessage: null,
+          successMessage: S.current.notificationsDeleteAllSuccess,
+        ),
+      ),
+    );
   }
 
   void _onSessionReset(

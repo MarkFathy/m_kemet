@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/company/data/models/company_contact_request_model.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,9 +33,9 @@ class CompanyContactRequestCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.whiteColor,
+          color: context.colors.onPrimary,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.borderGrey),
+          border: Border.all(color: context.colors.outline),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +53,7 @@ class CompanyContactRequestCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlueBg,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -66,7 +65,7 @@ class CompanyContactRequestCard extends StatelessWidget {
                         color: AppColors.darkNavy,
                       ),
                       4.szW,
-                      Text(codeText, style: getTextStyle().darkNavy.w600.s12),
+                      Text(codeText, style: context.textTheme.labelMedium),
                     ],
                   ),
                 ),
@@ -79,7 +78,7 @@ class CompanyContactRequestCard extends StatelessWidget {
             // Candidate Name
             Text(
               request.name,
-              style: getTextStyle().darkNavy.w600.s16,
+              style: context.textTheme.titleMedium,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -89,7 +88,7 @@ class CompanyContactRequestCard extends StatelessWidget {
             // Profession
             Text(
               request.profession,
-              style: getTextStyle().steelBlue.w600.s13,
+              style: context.textTheme.labelLarge?.copyWith(color: context.colors.secondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -108,7 +107,7 @@ class CompanyContactRequestCard extends StatelessWidget {
                     color: AppColors.greyColor,
                   ),
                   6.szW,
-                  Text(dateText, style: getTextStyle().greyColor.w500.s12),
+                  Text(dateText, style: context.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500)),
                 ],
               ),
           ],
@@ -119,19 +118,19 @@ class CompanyContactRequestCard extends StatelessWidget {
 
   Widget _buildStatusBadge(BuildContext context) {
     final status = request.status.toLowerCase();
-    var bg = AppColors.warningBg;
-    var color = AppColors.warningAmber;
+    var bg = context.statusColors.warningContainer;
+    var color = context.statusColors.warning;
     var icon = Icons.hourglass_empty_rounded;
 
     if (status == 'accepted' || status == 'approved') {
-      bg = AppColors.successBg;
-      color = AppColors.successGreen;
+      bg = context.statusColors.successContainer;
+      color = context.statusColors.success;
       icon = Icons.check_circle_rounded;
     } else if (status == 'rejected' ||
         status == 'declined' ||
         status == 'refused') {
-      bg = AppColors.errorBg;
-      color = AppColors.errorRed;
+      bg = context.colors.errorContainer;
+      color = context.colors.error;
       icon = Icons.cancel_rounded;
     }
 
@@ -154,7 +153,7 @@ class CompanyContactRequestCard extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: color),
           5.szW,
-          Text(label, style: getTextStyle().w600.s11.copyWith(color: color)),
+          Text(label, style: context.textTheme.labelSmall?.copyWith(color: color)),
         ],
       ),
     );

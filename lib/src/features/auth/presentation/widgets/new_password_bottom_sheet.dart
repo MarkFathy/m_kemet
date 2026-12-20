@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/utils/validators.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
@@ -55,11 +54,15 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
   final _formKey = GlobalKey<FormState>();
   final _passCtrl = TextEditingController();
   final _confirmPassCtrl = TextEditingController();
+  final _passFocus = FocusNode();
+  final _confirmPassFocus = FocusNode();
 
   @override
   void dispose() {
     _passCtrl.dispose();
     _confirmPassCtrl.dispose();
+    _passFocus.dispose();
+    _confirmPassFocus.dispose();
     super.dispose();
   }
 
@@ -104,7 +107,7 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
+                      color: AppColors.switchActiveTrack,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -112,17 +115,19 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                 16.szH,
                 Text(
                   S.of(context).setNewPasswordTitle,
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                 ),
                 6.szH,
                 Text(
                   S.of(context).setNewPasswordSub,
-                  style: getTextStyle().greyColor.w400.s14,
+                  style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
                 20.szH,
 
                 DefaultTextField(
                   controller: _passCtrl,
+                  focusNode: _passFocus,
+                  onSubmitted: (_) => _confirmPassFocus.requestFocus(),
                   label: S.of(context).passwordLabel,
                   hint: S.of(context).passwordHint,
                   isPassword: true,
@@ -142,6 +147,14 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
 
                 DefaultTextField(
                   controller: _confirmPassCtrl,
+                  focusNode: _confirmPassFocus,
+                  action: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!isResetLoading &&
+                        (_formKey.currentState?.validate() ?? false)) {
+                      widget.onConfirm(_passCtrl.text, _confirmPassCtrl.text);
+                    }
+                  },
                   label: S.of(context).confirmPasswordLabel,
                   hint: S.of(context).confirmPasswordHint,
                   isPassword: true,
@@ -173,8 +186,8 @@ class _NewPasswordBottomSheetState extends State<NewPasswordBottomSheet> {
                             );
                           }
                         },
-                  backgroundColor: AppColors.darkNavy,
-                  textStyle: getTextStyle().whiteColor.w700.s16,
+                  backgroundColor: context.colors.primary,
+                  textStyle: context.textTheme.titleMedium?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                 ),
               ],
             ),

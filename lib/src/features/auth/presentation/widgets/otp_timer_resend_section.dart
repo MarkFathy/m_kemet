@@ -1,8 +1,6 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OtpTimerResendSection extends StatelessWidget {
@@ -31,7 +29,7 @@ class OtpTimerResendSection extends StatelessWidget {
             child: AppProgressIndicator.small(
               size: 22,
               strokeWidth: 2.5,
-              color: AppColors.darkNavy,
+              color: context.colors.primary,
             ),
           )
         : secondsRemaining > 0
@@ -42,11 +40,11 @@ class OtpTimerResendSection extends StatelessWidget {
             children: [
               Text(
                 S.of(context).resendIn,
-                style: getTextStyle().greyColor.w400.s14,
+                style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
               ),
               Text(
                 _formatTimer(secondsRemaining),
-                style: getTextStyle().darkNavy.w700.s14,
+                style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           )
@@ -56,13 +54,13 @@ class OtpTimerResendSection extends StatelessWidget {
             children: [
               Text(
                 S.of(context).didNotReceiveCode,
-                style: getTextStyle().greyColor.w400.s14,
+                style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
               ),
               TextButton(
                 onPressed: onResend,
                 child: Text(
                   S.of(context).resendCode,
-                  style: getTextStyle().darkNavy.w700.s14,
+                  style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],

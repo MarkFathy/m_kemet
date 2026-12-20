@@ -2,11 +2,10 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/image_widgets/full_screen_image_viewer.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/media/full_screen_image_viewer.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,9 +24,9 @@ class CandidateDetailSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Row(
       children: [
@@ -44,25 +43,39 @@ class CandidateDetailSummaryCard extends StatelessWidget {
             child: Container(
               width: 72,
               height: 72,
-              color: AppColors.softBlueBg,
+              color: context.colors.secondaryContainer,
               child: candidate.photoUrl.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: candidate.photoUrl,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => const Center(
-                        child: Icon(
-                          Icons.person_rounded,
-                          size: 36,
-                          color: AppColors.darkNavy,
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => const Center(
-                        child: Icon(
-                          Icons.person_rounded,
-                          size: 36,
-                          color: AppColors.darkNavy,
-                        ),
-                      ),
+                  ? Builder(
+                      builder: (context) {
+                        final cacheSize =
+                            (72 * MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(72, 320);
+                        return CachedNetworkImage(
+                          imageUrl: candidate.photoUrl,
+                          width: 72,
+                          height: 72,
+                          memCacheWidth: cacheSize,
+                          memCacheHeight: cacheSize,
+                          maxWidthDiskCache: cacheSize,
+                          maxHeightDiskCache: cacheSize,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => const Center(
+                            child: Icon(
+                              Icons.person_rounded,
+                              size: 36,
+                              color: AppColors.darkNavy,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => const Center(
+                            child: Icon(
+                              Icons.person_rounded,
+                              size: 36,
+                              color: AppColors.darkNavy,
+                            ),
+                          ),
+                        );
+                      },
                     )
                   : const Center(
                       child: Icon(
@@ -84,7 +97,7 @@ class CandidateDetailSummaryCard extends StatelessWidget {
                   Flexible(
                     child: Text(
                       candidate.name,
-                      style: getTextStyle().darkNavy.w600.s18,
+                      style: context.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600, fontSize: 18),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -102,7 +115,7 @@ class CandidateDetailSummaryCard extends StatelessWidget {
               4.szH,
               Text(
                 candidate.profession,
-                style: getTextStyle().steelBlue.w600.s13,
+                style: context.textTheme.labelLarge?.copyWith(color: context.colors.secondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -110,7 +123,7 @@ class CandidateDetailSummaryCard extends StatelessWidget {
                 6.szH,
                 Text(
                   '${S.of(context).experienceLabel}: ${_experienceText(context)}',
-                  style: getTextStyle().greyColor.w400.s12,
+                  style: context.textTheme.bodySmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

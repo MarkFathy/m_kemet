@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/utils/validators.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/register_candidate_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/register_company_usecase.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
@@ -67,6 +66,11 @@ class _RegisterViewState extends State<_RegisterView> {
   final _genderController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _phoneFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _confirmPasswordFocus = FocusNode();
 
   DateTime? _selectedDob;
   int? _selectedCountryId;
@@ -84,6 +88,11 @@ class _RegisterViewState extends State<_RegisterView> {
     _genderController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _nameFocus.dispose();
+    _emailFocus.dispose();
+    _phoneFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmPasswordFocus.dispose();
     super.dispose();
   }
 
@@ -146,18 +155,33 @@ class _RegisterViewState extends State<_RegisterView> {
       unawaited(bloc.fetchCountries());
     }
     unawaited(
-      CountrySelectionBottomSheet.show(
-        context,
-        countries: bloc.state.countries,
-        isLoading: bloc.state.countriesLoading,
-        selectedCountryId: _selectedCountryId,
-        onSelect: (country) {
-          setState(() {
-            _selectedCountryId = country.id;
-            _countryController.text =
-                '${country.flag ?? ''} ${country.name}'.trim();
-          });
-        },
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        backgroundColor: Colors.white,
+        builder: (modalCtx) => BlocProvider<AuthBloc>.value(
+          value: bloc,
+          child: BlocBuilder<AuthBloc, AuthState>(
+            buildWhen: (prev, curr) =>
+                prev.countries != curr.countries ||
+                prev.countriesLoading != curr.countriesLoading,
+            builder: (_, state) => CountrySelectionBottomSheet(
+              countries: state.countries,
+              isLoading: state.countriesLoading,
+              selectedCountryId: _selectedCountryId,
+              onSelect: (country) {
+                setState(() {
+                  _selectedCountryId = country.id;
+                  _countryController.text =
+                      '${country.flag ?? ''} ${country.name}'.trim();
+                });
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -185,17 +209,32 @@ class _RegisterViewState extends State<_RegisterView> {
       unawaited(bloc.fetchGenders());
     }
     unawaited(
-      GenderSelectionBottomSheet.show(
-        context,
-        genders: bloc.state.genders,
-        isLoading: bloc.state.gendersLoading,
-        selectedGenderId: _selectedGenderId,
-        onSelect: (gender) {
-          setState(() {
-            _selectedGenderId = gender.id;
-            _genderController.text = gender.name;
-          });
-        },
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        backgroundColor: Colors.white,
+        builder: (modalCtx) => BlocProvider<AuthBloc>.value(
+          value: bloc,
+          child: BlocBuilder<AuthBloc, AuthState>(
+            buildWhen: (prev, curr) =>
+                prev.genders != curr.genders ||
+                prev.gendersLoading != curr.gendersLoading,
+            builder: (_, state) => GenderSelectionBottomSheet(
+              genders: state.genders,
+              isLoading: state.gendersLoading,
+              selectedGenderId: _selectedGenderId,
+              onSelect: (gender) {
+                setState(() {
+                  _selectedGenderId = gender.id;
+                  _genderController.text = gender.name;
+                });
+              },
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -250,7 +289,7 @@ class _RegisterViewState extends State<_RegisterView> {
         return AppScaffold(
           safeTop: true,
           maxContentWidth: Responsive.formMaxWidth,
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: context.colors.surface,
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(vertical: AppPadding.pH16),
@@ -284,6 +323,8 @@ class _RegisterViewState extends State<_RegisterView> {
                   // Name / Company Field
                   DefaultTextField(
                     controller: _nameController,
+                    focusNode: _nameFocus,
+                    onSubmitted: (_) => _emailFocus.requestFocus(),
                     label: isEmployer
                         ? S.of(context).companyNameLabel
                         : S.of(context).fullNameLabel,
@@ -294,7 +335,7 @@ class _RegisterViewState extends State<_RegisterView> {
                       isEmployer
                           ? Icons.business_outlined
                           : Icons.person_outline_rounded,
-                      color: AppColors.greyColor,
+                      color: context.colors.onSurfaceVariant,
                       size: 20,
                     ),
                     validator: (value) => Validators.validateName(
@@ -313,6 +354,8 @@ class _RegisterViewState extends State<_RegisterView> {
                   // Primary Email Input
                   DefaultTextField(
                     controller: _emailController,
+                    focusNode: _emailFocus,
+                    onSubmitted: (_) => _phoneFocus.requestFocus(),
                     label: S.of(context).emailLabel,
                     hint: S.of(context).emailHint,
                     inputType: TextInputType.emailAddress,
@@ -333,6 +376,8 @@ class _RegisterViewState extends State<_RegisterView> {
                   // Phone Input (additional profile contact data)
                   DefaultTextField(
                     controller: _phoneController,
+                    focusNode: _phoneFocus,
+                    onSubmitted: (_) => _passwordFocus.requestFocus(),
                     label: S.of(context).phoneLabel,
                     hint: S.of(context).phoneHint,
                     isPhone: true,
@@ -364,6 +409,8 @@ class _RegisterViewState extends State<_RegisterView> {
                   // Password Input
                   DefaultTextField(
                     controller: _passwordController,
+                    focusNode: _passwordFocus,
+                    onSubmitted: (_) => _confirmPasswordFocus.requestFocus(),
                     label: S.of(context).passwordLabel,
                     hint: S.of(context).passwordHint,
                     isPassword: true,
@@ -384,10 +431,12 @@ class _RegisterViewState extends State<_RegisterView> {
                   // Confirm Password Input
                   DefaultTextField(
                     controller: _confirmPasswordController,
+                    focusNode: _confirmPasswordFocus,
                     label: S.of(context).confirmPasswordLabel,
                     hint: S.of(context).confirmPasswordHint,
                     isPassword: true,
                     action: TextInputAction.done,
+                    onSubmitted: (_) => _onRegisterPressed(),
                     prefixIcon: const Icon(
                       Icons.lock_reset_rounded,
                       color: AppColors.greyColor,
@@ -417,8 +466,8 @@ class _RegisterViewState extends State<_RegisterView> {
                     text: S.of(context).registerAction,
                     isLoading: isLoading,
                     onPressed: _onRegisterPressed,
-                    backgroundColor: AppColors.darkNavy,
-                    textStyle: getTextStyle().whiteColor.w700.s18,
+                    backgroundColor: context.colors.primary,
+                    textStyle: context.textTheme.titleLarge?.copyWith(color: context.colors.onPrimary, fontSize: 18),
                   ),
 
                   32.szH,

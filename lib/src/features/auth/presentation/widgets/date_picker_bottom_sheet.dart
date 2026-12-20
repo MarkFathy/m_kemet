@@ -1,8 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DatePickerBottomSheet extends StatelessWidget {
@@ -56,7 +55,9 @@ class DatePickerBottomSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+                border: Border(
+                  bottom: BorderSide(color: AppColors.borderGrey),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -65,14 +66,14 @@ class DatePickerBottomSheet extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       S.of(context).skip,
-                      style: getTextStyle().greyColor.w600.s14,
+                      style: context.textTheme.titleSmall?.copyWith(color: context.colors.onSurfaceVariant),
                     ),
                   ),
                   Flexible(
                     child: Text(
                       S.of(context).dateOfBirthLabel,
                       overflow: TextOverflow.ellipsis,
-                      style: getTextStyle().darkNavy.w700.s16,
+                      style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   TextButton(
@@ -82,7 +83,7 @@ class DatePickerBottomSheet extends StatelessWidget {
                     },
                     child: Text(
                       S.of(context).continueAction,
-                      style: getTextStyle().darkNavy.w700.s14,
+                      style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
@@ -95,13 +96,13 @@ class DatePickerBottomSheet extends StatelessWidget {
                   primaryColor: AppColors.darkNavy,
                   textTheme: CupertinoTextThemeData(
                     dateTimePickerTextStyle: TextStyle(
-                      color: Color(0xFF073B62),
+                      color: AppColors.darkNavy,
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
                       fontFamily: 'Cairo',
                     ),
                     pickerTextStyle: TextStyle(
-                      color: Color(0xFF073B62),
+                      color: AppColors.darkNavy,
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       fontFamily: 'Cairo',

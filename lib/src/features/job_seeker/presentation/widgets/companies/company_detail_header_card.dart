@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,9 +19,9 @@ class CompanyDetailHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Row(
         children: [
@@ -30,7 +29,7 @@ class CompanyDetailHeaderCard extends StatelessWidget {
             width: 60,
             height: 60,
             decoration: BoxDecoration(
-              color: AppColors.softBlueBg,
+              color: context.colors.secondaryContainer,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -48,7 +47,7 @@ class CompanyDetailHeaderCard extends StatelessWidget {
                   company.companyName.isNotEmpty
                       ? company.companyName
                       : s.companyAccount,
-                  style: getTextStyle().darkNavy.w700.s18,
+                  style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -56,7 +55,7 @@ class CompanyDetailHeaderCard extends StatelessWidget {
                   4.szH,
                   Text(
                     industry,
-                    style: getTextStyle().steelBlue.w600.s13,
+                    style: context.textTheme.labelLarge?.copyWith(color: context.colors.secondary),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -75,7 +74,7 @@ class CompanyDetailHeaderCard extends StatelessWidget {
                       Flexible(
                         child: Text(
                           '${s.companyPostedAtLabel}: $createdDate',
-                          style: getTextStyle().greyColor.w400.s12,
+                          style: context.textTheme.bodySmall,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

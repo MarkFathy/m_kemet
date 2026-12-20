@@ -71,4 +71,16 @@ void main() {
     );
     verifyZeroInteractions(remote);
   });
+
+  test('uploadDocument returns Left(ServerFailure) when file does not exist', () async {
+    final missing = File('${tempDir.path}/does_not_exist.jpg');
+
+    final result = await repository.uploadDocument(
+      documentType: 'passport',
+      file: missing,
+    );
+
+    expect(result.isLeft(), isTrue);
+    verifyZeroInteractions(remote);
+  });
 }

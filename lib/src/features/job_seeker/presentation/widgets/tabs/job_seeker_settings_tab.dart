@@ -1,16 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/confirm_action_bottom_sheet.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/setting_action_tile.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/setting_action_tile.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/sheets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/settings/job_seeker_language_tile.dart';
@@ -27,13 +26,13 @@ class JobSeekerSettingsTab extends StatelessWidget {
     showConfirmActionBottomSheet(
       context,
       icon: Icons.logout_rounded,
-      iconBgColor: AppColors.softBlueBg,
-      iconColor: AppColors.darkNavy,
+      iconBgColor: context.colors.secondaryContainer,
+      iconColor: context.colors.primary,
       title: S.of(context).logoutConfirmTitle,
       message: S.of(context).jobSeekerLogoutConfirmMsg,
       cancelLabel: S.of(context).cancel,
       confirmLabel: S.of(context).logout,
-      confirmColor: AppColors.darkNavy,
+      confirmColor: context.colors.primary,
       onConfirm: () async {
         showDialog<void>(
           context: context,
@@ -61,13 +60,13 @@ class JobSeekerSettingsTab extends StatelessWidget {
     showConfirmActionBottomSheet(
       context,
       icon: Icons.warning_amber_rounded,
-      iconBgColor: AppColors.errorBg,
-      iconColor: AppColors.errorRed,
+      iconBgColor: context.colors.errorContainer,
+      iconColor: context.colors.error,
       title: S.of(context).jobSeekerDeleteAccountConfirmTitle,
       message: S.of(context).jobSeekerDeleteAccountConfirmMsg,
       cancelLabel: S.of(context).cancel,
       confirmLabel: S.of(context).confirmDeleteAction,
-      confirmColor: AppColors.errorRed,
+      confirmColor: context.colors.error,
       onConfirm: () async {
         showDialog<void>(
           context: context,
@@ -108,8 +107,8 @@ class JobSeekerSettingsTab extends StatelessWidget {
     onRefresh: () async {
       await context.read<JobSeekerProfileBloc>().refreshProfile();
     },
-    color: AppColors.darkNavy,
-    backgroundColor: AppColors.whiteColor,
+    color: context.colors.primary,
+    backgroundColor: context.colors.onPrimary,
     child: SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(
         parent: BouncingScrollPhysics(),
@@ -120,7 +119,7 @@ class JobSeekerSettingsTab extends StatelessWidget {
         children: [
           Text(
             S.of(context).navSettings,
-            style: getTextStyle().darkNavy.w700.s20,
+            style: context.textTheme.titleLarge,
           ),
 
           20.szH,
@@ -162,8 +161,8 @@ class JobSeekerSettingsTab extends StatelessWidget {
           // 6. Logout
           SettingActionTile(
             icon: Icons.logout_rounded,
-            iconBgColor: AppColors.softBlueBg,
-            iconColor: AppColors.darkNavy,
+            iconBgColor: context.colors.secondaryContainer,
+            iconColor: context.colors.primary,
             title: S.of(context).logout,
             subtitle: S.of(context).logoutSub,
             onTap: () => _showLogoutWarningSheet(context),
@@ -174,8 +173,8 @@ class JobSeekerSettingsTab extends StatelessWidget {
           // 7. Delete Account
           SettingActionTile(
             icon: Icons.delete_outline_rounded,
-            iconBgColor: AppColors.errorBg,
-            iconColor: AppColors.errorRed,
+            iconBgColor: context.colors.errorContainer,
+            iconColor: context.colors.error,
             title: S.of(context).deleteAccount,
             subtitle: S.of(context).jobSeekerDeleteAccountSub,
             onTap: () => _showDeleteAccountWarningSheet(context),

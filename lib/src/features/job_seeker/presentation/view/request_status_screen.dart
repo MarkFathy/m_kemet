@@ -1,20 +1,19 @@
 import 'dart:async';
 
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_candidate_profile_usecase.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/request_status/approved_status_card.dart';
@@ -93,11 +92,11 @@ class _RequestStatusScreenState extends State<RequestStatusScreen>
   @override
   Widget build(BuildContext context) => AppScaffold(
     safeTop: true,
-    backgroundColor: AppColors.pageBg,
+    backgroundColor: context.colors.surface,
     body: RefreshIndicator(
       onRefresh: _onRefresh,
-      color: AppColors.darkNavy,
-      backgroundColor: AppColors.whiteColor,
+      color: context.colors.primary,
+      backgroundColor: context.colors.onPrimary,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -122,7 +121,7 @@ class _RequestStatusScreenState extends State<RequestStatusScreen>
                 Expanded(
                   child: Text(
                     S.of(context).requestStatusScreenTitle,
-                    style: getTextStyle().darkNavy.w700.s20,
+                    style: context.textTheme.titleLarge,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),

@@ -39,6 +39,11 @@ class NotificationsDeleteRequested extends NotificationsEvent {
   final String id;
 }
 
+class NotificationsLocalRemoved extends NotificationsEvent {
+  const NotificationsLocalRemoved(this.id);
+  final String id;
+}
+
 class NotificationsRestoreRequested extends NotificationsEvent {
   const NotificationsRestoreRequested(this.index, this.item);
   final int index;

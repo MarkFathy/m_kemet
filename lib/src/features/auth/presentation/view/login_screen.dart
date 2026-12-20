@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/utils/validators.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
@@ -63,6 +62,8 @@ class _LoginViewState extends State<_LoginView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _emailController;
   final _passwordController = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   bool _isCheckingProfile = false;
 
   @override
@@ -73,6 +74,8 @@ class _LoginViewState extends State<_LoginView> {
 
   @override
   void dispose() {
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -148,7 +151,7 @@ class _LoginViewState extends State<_LoginView> {
         return AppScaffold(
           safeTop: true,
           maxContentWidth: Responsive.formMaxWidth,
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: context.colors.surface,
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(vertical: AppPadding.pH16),
@@ -179,6 +182,8 @@ class _LoginViewState extends State<_LoginView> {
                   // Email Input (Primary login identifier)
                   DefaultTextField(
                     controller: _emailController,
+                    focusNode: _emailFocus,
+                    onSubmitted: (_) => _passwordFocus.requestFocus(),
                     label: S.of(context).emailLabel,
                     hint: S.of(context).emailHint,
                     inputType: TextInputType.emailAddress,
@@ -199,10 +204,14 @@ class _LoginViewState extends State<_LoginView> {
                   // Password Input
                   DefaultTextField(
                     controller: _passwordController,
+                    focusNode: _passwordFocus,
                     label: S.of(context).passwordLabel,
                     hint: S.of(context).passwordHint,
                     isPassword: true,
                     action: TextInputAction.done,
+                    onSubmitted: (_) {
+                      if (!_isCheckingProfile) _onLoginPressed();
+                    },
                     prefixIcon: const Icon(
                       Icons.lock_outline_rounded,
                       color: AppColors.greyColor,
@@ -229,7 +238,7 @@ class _LoginViewState extends State<_LoginView> {
                       ),
                       child: Text(
                         S.of(context).forgotPassword,
-                        style: getTextStyle().darkNavy.w600.s14,
+                        style: context.textTheme.titleSmall,
                       ),
                     ),
                   ),

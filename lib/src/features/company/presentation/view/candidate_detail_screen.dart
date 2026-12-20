@@ -1,15 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/candidate_profile_shimmer.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_state.dart';
@@ -21,6 +19,7 @@ import 'package:m_kemet/src/features/company/presentation/widgets/candidate_deta
 import 'package:m_kemet/src/features/company/presentation/widgets/candidate_detail/candidate_qualifications_card.dart';
 import 'package:m_kemet/src/features/company/presentation/widgets/candidate_detail/candidate_video_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class CandidateDetailScreen extends StatelessWidget {
   final CandidateEntity candidate;
@@ -83,10 +82,13 @@ class CandidateDetailScreen extends StatelessWidget {
         builder: (context, state) {
           final currentCandidate = state.candidate;
           final isLoading = state.status == CandidateDetailStatus.loading;
+          final displayCandidate = isLoading
+              ? SkeletonDummies.candidate
+              : currentCandidate;
 
           return AppScaffold(
             safeTop: true,
-            backgroundColor: AppColors.pageBg,
+            backgroundColor: context.colors.surface,
             body: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(
@@ -103,7 +105,7 @@ class CandidateDetailScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           S.of(context).candidateProfileTitle,
-                          style: getTextStyle().darkNavy.w700.s20,
+                          style: context.textTheme.titleLarge,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -122,8 +124,8 @@ class CandidateDetailScreen extends StatelessWidget {
                               ? Icons.bookmark_rounded
                               : Icons.bookmark_border_rounded,
                           color: currentCandidate.isSaved
-                              ? AppColors.warningAmber
-                              : AppColors.darkNavy,
+                              ? context.statusColors.warning
+                              : context.colors.primary,
                           size: 24,
                         ),
                       ),
@@ -132,24 +134,30 @@ class CandidateDetailScreen extends StatelessWidget {
 
                   20.szH,
 
-                  if (isLoading)
-                    const CandidateProfileShimmer()
-                  else ...[
-                    CandidateDetailSummaryCard(candidate: currentCandidate),
+                  Skeletonizer(
+                    enabled: isLoading,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CandidateDetailSummaryCard(candidate: displayCandidate),
 
-                    16.szH,
+                        16.szH,
 
-                    CandidateVideoCard(
-                      videoUrl: currentCandidate.introVideoUrl,
-                      thumbnailUrl: currentCandidate.videoThumbnailUrl,
+                        CandidateVideoCard(
+                          videoUrl: displayCandidate.introVideoUrl,
+                          thumbnailUrl: displayCandidate.videoThumbnailUrl,
+                        ),
+
+                        CandidateQualificationsCard(
+                          candidate: displayCandidate,
+                        ),
+
+                        24.szH,
+
+                        const CandidateDetailActionBar(),
+                      ],
                     ),
-
-                    CandidateQualificationsCard(candidate: currentCandidate),
-
-                    24.szH,
-
-                    const CandidateDetailActionBar(),
-                  ],
+                  ),
 
                   20.szH,
                 ],

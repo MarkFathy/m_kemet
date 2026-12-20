@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/profile_detail_row.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/profile_detail_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CompanyProfileDetailsCard extends StatelessWidget {
@@ -26,23 +25,23 @@ class CompanyProfileDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           S.of(context).companyInfoTitle,
-          style: getTextStyle().darkNavy.w600.s16,
+          style: context.textTheme.titleMedium,
         ),
         if (companyName.trim().isNotEmpty) ...[
           14.szH,
           ProfileDetailRow(
             icon: Icons.business_outlined,
-            iconColor: AppColors.darkNavy,
-            bgColor: AppColors.softBlueBg,
+            iconColor: context.colors.primary,
+            bgColor: context.colors.secondaryContainer,
             label: S.of(context).companyNameField,
             value: companyName,
           ),
@@ -53,8 +52,8 @@ class CompanyProfileDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.phone_outlined,
-            iconColor: AppColors.successGreen,
-            bgColor: AppColors.successBg,
+            iconColor: context.statusColors.success,
+            bgColor: context.statusColors.successContainer,
             label: S.of(context).companyPhoneField,
             value: phone,
           ),
@@ -66,8 +65,8 @@ class CompanyProfileDetailsCard extends StatelessWidget {
             12.szH,
             ProfileDetailRow(
               icon: Icons.email_outlined,
-              iconColor: AppColors.warningAmber,
-              bgColor: AppColors.warningBg,
+              iconColor: context.statusColors.warning,
+              bgColor: context.statusColors.warningContainer,
               label: S.of(context).companyEmailField,
               value: email,
             ),
@@ -79,8 +78,8 @@ class CompanyProfileDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.badge_outlined,
-            iconColor: AppColors.darkNavy,
-            bgColor: AppColors.chipBg,
+            iconColor: context.colors.primary,
+            bgColor: context.colors.surfaceContainerLow,
             label: S.of(context).companyCrField,
             value: crNumber!,
           ),
@@ -91,8 +90,8 @@ class CompanyProfileDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.location_on_outlined,
-            iconColor: AppColors.steelBlue,
-            bgColor: AppColors.softBlueBg,
+            iconColor: context.colors.secondary,
+            bgColor: context.colors.secondaryContainer,
             label: S.of(context).companyLocationField,
             value: location!,
           ),

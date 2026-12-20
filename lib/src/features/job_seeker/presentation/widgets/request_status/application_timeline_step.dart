@@ -1,7 +1,6 @@
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ApplicationTimelineStep extends StatelessWidget {
@@ -23,10 +22,10 @@ class ApplicationTimelineStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final circleBg = isCompleted
-        ? AppColors.successGreen
+        ? context.statusColors.success
         : isActive
-        ? AppColors.warningAmber
-        : AppColors.borderGrey;
+        ? context.statusColors.warning
+        : context.colors.outline;
 
     final Widget innerWidget = isCompleted
         ? const Icon(Icons.check_rounded, color: AppColors.whiteColor, size: 14)
@@ -55,13 +54,13 @@ class ApplicationTimelineStep extends StatelessWidget {
               Text(
                 title,
                 style: isActive
-                    ? getTextStyle().darkNavy.w700.s14
+                    ? context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)
                     : isCompleted
-                    ? getTextStyle().darkNavy.w600.s14
-                    : getTextStyle().greyColor.w500.s14,
+                    ? context.textTheme.titleSmall
+                    : context.textTheme.titleSmall?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w500),
               ),
               2.szH,
-              Text(subtitle, style: getTextStyle().greyColor.w400.s12),
+              Text(subtitle, style: context.textTheme.bodySmall),
             ],
           ),
         ),
@@ -82,7 +81,7 @@ class ApplicationTimelineDivider extends StatelessWidget {
     height: 20,
     child: VerticalDivider(
       thickness: 2,
-      color: isCompleted ? AppColors.successGreen : AppColors.borderGrey,
+      color: isCompleted ? context.statusColors.success : context.colors.outline,
     ),
   );
 }

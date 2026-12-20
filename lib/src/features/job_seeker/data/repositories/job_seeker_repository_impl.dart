@@ -70,9 +70,15 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
     required File file,
     void Function(int sent, int total)? onSendProgress,
   }) async {
-    if (file.lengthSync() > _maxImageUploadBytes) {
+    final int fileLength;
+    try {
+      fileLength = await file.length();
+    } on Object catch (e) {
+      return Left(ServerFailure(ServerException(400, e.toString(), null)));
+    }
+    if (fileLength > _maxImageUploadBytes) {
       return const Left(
-        ServerFailure(ServerException(400, 'Image is larger than 25 MB', null)),
+        ServerFailure(ServerException(400, 'File is larger than 25 MB', null)),
       );
     }
     final uploadFile = await mediaCompressionService.compressImageForUpload(
@@ -97,7 +103,13 @@ class JobSeekerRepositoryImpl implements JobSeekerRepository {
     int? durationSeconds,
     void Function(int sent, int total)? onSendProgress,
   }) async {
-    if (videoFile.lengthSync() > _maxVideoUploadBytes) {
+    final int videoLength;
+    try {
+      videoLength = await videoFile.length();
+    } on Object catch (e) {
+      return Left(ServerFailure(ServerException(400, e.toString(), null)));
+    }
+    if (videoLength > _maxVideoUploadBytes) {
       return const Left(
         ServerFailure(
           ServerException(400, 'Video is larger than 100 MB', null),

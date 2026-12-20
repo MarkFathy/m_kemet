@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/candidate_search/domain/entities/candidate_search_filter_entity.dart';
@@ -127,7 +126,7 @@ class _CandidateFilterBottomSheetState
                         8.szW,
                         Text(
                           S.of(context).filterTitle,
-                          style: getTextStyle().darkNavy.w700.s18,
+                          style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
                         ),
                       ],
                     ),
@@ -135,7 +134,7 @@ class _CandidateFilterBottomSheetState
                       onPressed: _reset,
                       child: Text(
                         S.of(context).resetFilters,
-                        style: getTextStyle().greyColor.w600.s14,
+                        style: context.textTheme.titleSmall?.copyWith(color: context.colors.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -259,5 +258,5 @@ class _CandidateFilterBottomSheetState
   }
 
   Widget _buildSectionTitle(String title) =>
-      Text(title, style: getTextStyle().darkNavy.w600.s13);
+      Text(title, style: context.textTheme.labelLarge);
 }

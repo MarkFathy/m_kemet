@@ -1,7 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_event.dart';
@@ -30,10 +28,10 @@ class NotificationFilterChip extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.darkNavy : AppColors.whiteColor,
+        color: isSelected ? context.colors.primary : context.colors.onPrimary,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: isSelected ? AppColors.darkNavy : AppColors.borderGrey,
+          color: isSelected ? context.colors.primary : context.colors.outline,
           width: 1,
         ),
       ),
@@ -43,8 +41,8 @@ class NotificationFilterChip extends StatelessWidget {
           Text(
             label,
             style: isSelected
-                ? getTextStyle().whiteColor.w600.s13
-                : getTextStyle().darkNavy.w500.s13,
+                ? context.textTheme.labelLarge?.copyWith(color: context.colors.onPrimary)
+                : context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
           ),
           if (count > 0) ...[
             6.szW,
@@ -52,15 +50,15 @@ class NotificationFilterChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.whiteColor.withValues(alpha: 0.22)
-                    : AppColors.softBlueBg,
+                    ? context.colors.onPrimary.withValues(alpha: 0.22)
+                    : context.colors.secondaryContainer,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 count > 99 ? '99+' : count.toString(),
                 style: isSelected
-                    ? getTextStyle().whiteColor.w700.s11
-                    : getTextStyle().darkNavy.w700.s11,
+                    ? context.textTheme.labelSmall?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700)
+                    : context.textTheme.labelSmall?.copyWith(color: context.colors.primary, fontWeight: FontWeight.w700),
               ),
             ),
           ],

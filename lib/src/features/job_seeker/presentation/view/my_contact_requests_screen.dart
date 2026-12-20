@@ -1,18 +1,18 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
-import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/job_seeker/data/models/contact_request_model.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/usecases/get_my_contact_requests_usecase.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,7 +66,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
   @override
   Widget build(BuildContext context) => AppScaffold(
     safeTop: true,
-    backgroundColor: AppColors.pageBg,
+    backgroundColor: context.colors.surface,
     body: Column(
       children: [
         // Header
@@ -82,7 +82,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
               Expanded(
                 child: Text(
                   S.of(context).companyContactRequestsTitle,
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -108,7 +108,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
     if (_requests.isEmpty) {
       return RefreshIndicator(
         onRefresh: _fetchRequests,
-        color: AppColors.darkNavy,
+        color: context.colors.primary,
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(
@@ -129,7 +129,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
 
     return RefreshIndicator(
       onRefresh: _fetchRequests,
-      color: AppColors.darkNavy,
+      color: context.colors.primary,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -151,9 +151,9 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
   Widget _buildRequestCard(ContactRequestModel item) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,22 +164,40 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: AppColors.softBlueBg,
+                color: context.colors.secondaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: item.employerLogo != null && item.employerLogo!.isNotEmpty
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        item.employerLogo!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(
+                  ? Builder(
+                      builder: (context) {
+                        final cacheSize =
+                            (44 * MediaQuery.devicePixelRatioOf(context))
+                                .round()
+                                .clamp(44, 256);
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: CachedNetworkImage(
+                            imageUrl: item.employerLogo!,
+                            width: 44,
+                            height: 44,
+                            memCacheWidth: cacheSize,
+                            memCacheHeight: cacheSize,
+                            maxWidthDiskCache: cacheSize,
+                            maxHeightDiskCache: cacheSize,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => const Icon(
                               Icons.business_rounded,
                               color: AppColors.darkNavy,
                               size: 22,
                             ),
-                      ),
+                            errorWidget: (context, url, error) => const Icon(
+                              Icons.business_rounded,
+                              color: AppColors.darkNavy,
+                              size: 22,
+                            ),
+                          ),
+                        );
+                      },
                     )
                   : const Icon(
                       Icons.business_rounded,
@@ -195,7 +213,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
                   Text(
                     item.employerName ??
                         S.of(context).companyContactRequestFallback,
-                    style: getTextStyle().darkNavy.w600.s16,
+                    style: context.textTheme.titleMedium,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -206,12 +224,12 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
                         if (item.createdAt != null)
                           Text(
                             item.createdAt!.split('T').first,
-                            style: getTextStyle().greyColor.w400.s12,
+                            style: context.textTheme.bodySmall,
                           ),
                         if (item.createdAt != null && item.initiatedBy != null)
                           Text(
                             ' • ',
-                            style: getTextStyle().greyColor.w400.s12,
+                            style: context.textTheme.bodySmall,
                           ),
                         if (item.initiatedBy != null)
                           Flexible(
@@ -219,7 +237,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
                               item.initiatedBy == 'candidate'
                                   ? S.of(context).applicationInitiatedByCandidate
                                   : S.of(context).applicationInitiatedByCompany,
-                              style: getTextStyle().steelBlue.w500.s12,
+                              style: context.textTheme.bodySmall?.copyWith(color: context.colors.secondary, fontWeight: FontWeight.w500),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -239,12 +257,12 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
             width: double.infinity,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.pageBg,
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               item.message!,
-              style: getTextStyle().darkNavy.w400.s13.copyWith(height: 1.4),
+              style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w400, height: 1.4),
             ),
           ),
         ],
@@ -254,17 +272,17 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
 
   Widget _buildStatusBadge(String? status) {
     final cleanStatus = (status ?? 'pending').toLowerCase();
-    var bg = AppColors.warningBg;
-    var color = AppColors.warningAmber;
+    var bg = context.statusColors.warningContainer;
+    var color = context.statusColors.warning;
     var label = S.of(context).statusPending;
 
     if (cleanStatus == 'accepted' || cleanStatus == 'approved') {
-      bg = AppColors.successBg;
-      color = AppColors.successGreen;
+      bg = context.statusColors.successContainer;
+      color = context.statusColors.success;
       label = S.of(context).statusApproved;
     } else if (cleanStatus == 'rejected') {
-      bg = AppColors.errorBg;
-      color = AppColors.errorRed;
+      bg = context.colors.errorContainer;
+      color = context.colors.error;
       label = S.of(context).statusRejected;
     }
 
@@ -274,7 +292,7 @@ class _MyContactRequestsScreenState extends State<MyContactRequestsScreen>
         color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(label, style: getTextStyle().w600.s12.copyWith(color: color)),
+      child: Text(label, style: context.textTheme.labelMedium?.copyWith(color: color)),
     );
   }
 }

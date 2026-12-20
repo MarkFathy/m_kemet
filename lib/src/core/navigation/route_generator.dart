@@ -1,8 +1,4 @@
-import 'package:m_kemet/src/core/navigation/constants/imports_constants.dart';
-import 'package:m_kemet/src/core/navigation/helper/Interfaces/helper_imports.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
-import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/navigation/page_router/imports_page_router_builder.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/forgot_password_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/login_screen.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
@@ -28,170 +24,148 @@ import 'package:material_ui/material_ui.dart';
 class RouterGenerator {
   RouterGenerator._();
 
-  static final PageRouterBuilder _pageRouter = PageRouterBuilder();
+  static const Duration _transitionDuration = Duration(milliseconds: 320);
+  static const Duration _reverseTransitionDuration = Duration(
+    milliseconds: 260,
+  );
+  static const Curve _transitionCurve = Curves.easeOutCubic;
+
+  static Route<dynamic> _buildRoute(Widget page, RouteSettings settings) =>
+      PageRouteBuilder<dynamic>(
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        settings: settings,
+        transitionDuration: _transitionDuration,
+        reverseTransitionDuration: _reverseTransitionDuration,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Unified RTL-aware transition: fade + subtle directional slide
+          // with a gentle parallax exit for the page beneath.
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final enterOffset = Offset(isRtl ? -0.06 : 0.06, 0);
+          final exitOffset = Offset(isRtl ? 0.04 : -0.04, 0);
+          final curve = CurveTween(curve: _transitionCurve);
+
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: Offset.zero,
+              end: exitOffset,
+            ).chain(curve).animate(secondaryAnimation),
+            child: FadeTransition(
+              opacity: Tween<double>(
+                begin: 1.0,
+                end: 0.92,
+              ).chain(curve).animate(secondaryAnimation),
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: enterOffset,
+                  end: Offset.zero,
+                ).chain(curve).animate(animation),
+                child: FadeTransition(
+                  opacity: Tween<double>(
+                    begin: 0.0,
+                    end: 1.0,
+                  ).chain(curve).animate(animation),
+                  child: child,
+                ),
+              ),
+            ),
+          );
+        },
+      );
 
   static Route<dynamic> getRoute(RouteSettings settings) {
-    var realArguments = settings.arguments;
-    TransitionType? transition;
-    AnimationOption? options;
-
-    if (settings.arguments is NamedRouteArgs) {
-      final args = settings.arguments! as NamedRouteArgs;
-      realArguments = args.arguments;
-      transition = args.transition;
-      options = args.options;
-    }
-
-    final actualSettings = RouteSettings(
-      name: settings.name,
-      arguments: realArguments,
-    );
+    final arguments = settings.arguments;
 
     final namedRoute = NamedRoutes.values.cast<NamedRoutes?>().firstWhere(
-      (e) => e?.routeName == actualSettings.name,
+      (e) => e?.routeName == settings.name,
       orElse: () => null,
     );
 
     if (namedRoute == null) return undefineRoute();
 
     return switch (namedRoute) {
-      NamedRoutes.splash => _pageRouter.build(
-        const SplashScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
-      ),
-      NamedRoutes.onboarding => _pageRouter.build(
-        const OnboardingScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
-      ),
-      NamedRoutes.userTypeSelection => _pageRouter.build(
+      NamedRoutes.splash => _buildRoute(const SplashScreen(), settings),
+      NamedRoutes.onboarding => _buildRoute(const OnboardingScreen(), settings),
+      NamedRoutes.userTypeSelection => _buildRoute(
         const UserTypeSelectionScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.login => _pageRouter.build(
+      NamedRoutes.login => _buildRoute(
         LoginScreen(
-          userType: realArguments is LoginScreenArgs
-              ? realArguments.userType
-              : (realArguments is UserType ? realArguments : null),
-          initialEmail: realArguments is LoginScreenArgs
-              ? realArguments.initialEmail
+          userType: arguments is LoginScreenArgs
+              ? arguments.userType
+              : (arguments is UserType ? arguments : null),
+          initialEmail: arguments is LoginScreenArgs
+              ? arguments.initialEmail
               : null,
         ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.register => _pageRouter.build(
-        RegisterScreen(
-          userType: realArguments is UserType ? realArguments : null,
-        ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+      NamedRoutes.register => _buildRoute(
+        RegisterScreen(userType: arguments is UserType ? arguments : null),
+        settings,
       ),
-      NamedRoutes.forgotPassword => _pageRouter.build(
+      NamedRoutes.forgotPassword => _buildRoute(
         ForgotPasswordScreen(
-          userType: realArguments is UserType ? realArguments : null,
+          userType: arguments is UserType ? arguments : null,
         ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.otpVerification => _pageRouter.build(
+      NamedRoutes.otpVerification => _buildRoute(
         OtpVerificationScreen(
-          args: realArguments is OtpScreenArgs ? realArguments : null,
-          userType: realArguments is UserType
-              ? realArguments
-              : (realArguments is OtpScreenArgs
-                    ? realArguments.userType
-                    : null),
+          args: arguments is OtpScreenArgs ? arguments : null,
+          userType: arguments is UserType
+              ? arguments
+              : (arguments is OtpScreenArgs ? arguments.userType : null),
         ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.termsAndConditions => _pageRouter.build(
+      NamedRoutes.termsAndConditions => _buildRoute(
         const TermsAndConditionsScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.jobSeekerProfileSetup => _pageRouter.build(
+      NamedRoutes.jobSeekerProfileSetup => _buildRoute(
         const JobSeekerProfileSetupScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.jobSeekerMain => _pageRouter.build(
-        JobSeekerMainScreen(
-          initialIndex: realArguments is int ? realArguments : 0,
-        ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+      NamedRoutes.jobSeekerMain => _buildRoute(
+        JobSeekerMainScreen(initialIndex: arguments is int ? arguments : 0),
+        settings,
       ),
-      NamedRoutes.requestStatus => _pageRouter.build(
+      NamedRoutes.requestStatus => _buildRoute(
         RequestStatusScreen(
-          initialStatus: realArguments is RequestApprovalStatus
-              ? realArguments
+          initialStatus: arguments is RequestApprovalStatus
+              ? arguments
               : RequestApprovalStatus.pending,
         ),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.companyMain => _pageRouter.build(
+      NamedRoutes.companyMain => _buildRoute(
         const CompanyMainScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
       NamedRoutes.candidateDetail =>
-        realArguments is CandidateEntity
-            ? _pageRouter.build(
-                CandidateDetailScreen(candidate: realArguments),
-                settings: actualSettings,
-                transition: transition,
-                options: options,
-              )
+        arguments is CandidateEntity
+            ? _buildRoute(CandidateDetailScreen(candidate: arguments), settings)
             : undefineRoute(),
-      NamedRoutes.savedCandidates => _pageRouter.build(
+      NamedRoutes.savedCandidates => _buildRoute(
         const SavedCandidatesScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.notifications => _pageRouter.build(
+      NamedRoutes.notifications => _buildRoute(
         const NotificationsScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
-      NamedRoutes.myContactRequests => _pageRouter.build(
+      NamedRoutes.myContactRequests => _buildRoute(
         const MyContactRequestsScreen(),
-        settings: actualSettings,
-        transition: transition,
-        options: options,
+        settings,
       ),
       NamedRoutes.companyDetail =>
-        realArguments is CompanyListingEntity
-            ? _pageRouter.build(
-                CompanyDetailScreen(company: realArguments),
-                settings: actualSettings,
-                transition: transition,
-                options: options,
-              )
-            : (realArguments is int
-                  ? _pageRouter.build(
-                      CompanyDetailScreen.byId(companyId: realArguments),
-                      settings: actualSettings,
-                      transition: transition,
-                      options: options,
+        arguments is CompanyListingEntity
+            ? _buildRoute(CompanyDetailScreen(company: arguments), settings)
+            : (arguments is int
+                  ? _buildRoute(
+                      CompanyDetailScreen.byId(companyId: arguments),
+                      settings,
                     )
                   : undefineRoute()),
     };

@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/info_chip.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/info_chip.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +20,7 @@ class CompanyCard extends StatelessWidget {
     final createdDate = company.formattedCreatedDate;
 
     return Material(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -40,7 +39,7 @@ class CompanyCard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: AppColors.softBlueBg,
+                      color: context.colors.secondaryContainer,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
@@ -61,7 +60,7 @@ class CompanyCard extends StatelessWidget {
                                 company.companyName.isNotEmpty
                                     ? company.companyName
                                     : s.companyAccount,
-                                style: getTextStyle().darkNavy.w700.s16,
+                                style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -74,13 +73,13 @@ class CompanyCard extends StatelessWidget {
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.successBg,
+                                  color: context.statusColors.successContainer,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
                                   s.appliedBadgeLabel,
-                                  style: getTextStyle().w600.s11.copyWith(
-                                    color: AppColors.successGreen,
+                                  style: context.textTheme.labelSmall?.copyWith(
+                                    color: context.statusColors.success,
                                   ),
                                 ),
                               ),
@@ -91,7 +90,7 @@ class CompanyCard extends StatelessWidget {
                           4.szH,
                           Text(
                             subtitle,
-                            style: getTextStyle().steelBlue.w500.s13,
+                            style: context.textTheme.labelLarge?.copyWith(color: context.colors.secondary, fontWeight: FontWeight.w500),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -127,7 +126,7 @@ class CompanyCard extends StatelessWidget {
                               createdDate,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: getTextStyle().greyColor.w400.s12,
+                              style: context.textTheme.bodySmall,
                             ),
                           ),
                         ],
@@ -146,7 +145,7 @@ class CompanyCard extends StatelessWidget {
                             s.viewCompanyDetails,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.w600.s13,
+                            style: context.textTheme.labelLarge,
                           ),
                         ),
                         6.szW,
@@ -186,8 +185,8 @@ class CompanyCard extends StatelessWidget {
         InfoChip(
           icon: Icons.work_outline_rounded,
           label: professionName,
-          bgColor: AppColors.softBlueBg,
-          textColor: AppColors.darkNavy,
+          bgColor: context.colors.secondaryContainer,
+          textColor: context.colors.primary,
         ),
       );
     }
@@ -198,8 +197,8 @@ class CompanyCard extends StatelessWidget {
         InfoChip(
           icon: Icons.location_on_outlined,
           label: location,
-          bgColor: AppColors.chipBg,
-          textColor: AppColors.darkNavy,
+          bgColor: context.colors.surfaceContainerLow,
+          textColor: context.colors.primary,
         ),
       );
     }
@@ -210,8 +209,8 @@ class CompanyCard extends StatelessWidget {
         InfoChip(
           icon: Icons.payments_outlined,
           label: '${s.companySalaryLabel}: $salary',
-          bgColor: AppColors.successBg,
-          textColor: AppColors.successGreen,
+          bgColor: context.statusColors.successContainer,
+          textColor: context.statusColors.success,
         ),
       );
     }
@@ -222,8 +221,8 @@ class CompanyCard extends StatelessWidget {
         InfoChip(
           icon: Icons.person_outline_rounded,
           label: '${s.companyRequiredAgeLabel}: $age',
-          bgColor: AppColors.warningBg,
-          textColor: AppColors.warningAmber,
+          bgColor: context.statusColors.warningContainer,
+          textColor: context.statusColors.warning,
         ),
       );
     }

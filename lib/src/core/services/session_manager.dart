@@ -1,7 +1,7 @@
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:m_kemet/src/core/helpers/cache_service.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
 import 'package:m_kemet/src/features/bookmarks/data/datasources/bookmarks_local_data_source.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
@@ -135,36 +135,6 @@ class SessionManager {
       return completed
           ? (route: NamedRoutes.jobSeekerMain, tabIndex: 0)
           : (route: NamedRoutes.jobSeekerProfileSetup, tabIndex: null);
-    }
-  }
-
-  /// Checks both local cache and backend server to see if the candidate has
-  /// already submitted their documents, video, or request.
-  /// Returns false only for candidates that have never submitted (empty profile).
-  static Future<bool> checkAndSyncJobSeekerProfileCompleted() async {
-    try {
-      final result = await sl<GetCandidateProfileUseCase>()();
-      return await result.fold(
-        (failure) async {
-          if (failure.serverException.statusCode == 404) {
-            await setJobSeekerProfileCompleted(false);
-            return false;
-          }
-          return isJobSeekerProfileCompleted();
-        },
-        (profile) async {
-          final isSubmitted = profile.isFormSubmitted;
-
-          if (isSubmitted) {
-            await setJobSeekerProfileCompleted(true);
-            return true;
-          }
-          await setJobSeekerProfileCompleted(false);
-          return false;
-        },
-      );
-    } on Object catch (_) {
-      return isJobSeekerProfileCompleted();
     }
   }
 

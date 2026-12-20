@@ -1,9 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
-import 'package:m_kemet/src/core/widgets/confirm_action_bottom_sheet.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/sheets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/features/company/presentation/bloc/candidate_detail_bloc.dart';
 import 'package:m_kemet/src/features/company/presentation/bloc/candidate_detail_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,13 +14,13 @@ class CandidateDetailActionBar extends StatelessWidget {
     showConfirmActionBottomSheet(
       context,
       icon: Icons.person_add_alt_1_rounded,
-      iconBgColor: AppColors.softBlueBg,
-      iconColor: AppColors.darkNavy,
+      iconBgColor: context.colors.secondaryContainer,
+      iconColor: context.colors.primary,
       title: S.of(context).confirmContactRequestTitle,
       message: S.of(context).confirmContactRequestMsg,
       cancelLabel: S.of(context).cancel,
       confirmLabel: S.of(context).confirmSendAction,
-      confirmColor: AppColors.darkNavy,
+      confirmColor: context.colors.primary,
       onConfirm: () {
         context.read<CandidateDetailBloc>().sendContactRequest();
       },
@@ -50,12 +49,12 @@ class CandidateDetailActionBar extends StatelessWidget {
                   ? null
                   : () => _showConfirmContactRequestSheet(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.darkNavy,
-                foregroundColor: AppColors.whiteColor,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.onPrimary,
                 disabledBackgroundColor: isSending
-                    ? AppColors.softBlueBg
-                    : AppColors.borderGrey,
-                disabledForegroundColor: AppColors.darkNavy,
+                    ? context.colors.secondaryContainer
+                    : context.colors.outline,
+                disabledForegroundColor: context.colors.primary,
                 padding: const EdgeInsets.symmetric(
                   vertical: 14,
                   horizontal: 12,
@@ -65,12 +64,12 @@ class CandidateDetailActionBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   side: isSending
                       ? BorderSide(
-                          color: AppColors.darkNavy.withValues(alpha: 0.2),
+                          color: context.colors.primary.withValues(alpha: 0.2),
                           width: 1.2,
                         )
                       : (isSent
                             ? BorderSide(
-                                color: AppColors.warningAmber.withValues(
+                                color: context.statusColors.warning.withValues(
                                   alpha: 0.5,
                                 ),
                                 width: 1.2,
@@ -91,7 +90,7 @@ class CandidateDetailActionBar extends StatelessWidget {
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               AppColors.darkNavy,
                             ),
-                            backgroundColor: AppColors.skyBlue.withValues(
+                            backgroundColor: context.colors.tertiary.withValues(
                               alpha: 0.35,
                             ),
                           ),
@@ -101,7 +100,7 @@ class CandidateDetailActionBar extends StatelessWidget {
                           child: Text(
                             S.of(context).sendingContactRequest,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.w700.s14,
+                            style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -127,15 +126,15 @@ class CandidateDetailActionBar extends StatelessWidget {
                                               'approved',
                                             ) ??
                                             false))
-                                    ? AppColors.successGreen
-                                    : AppColors.warningAmber,
+                                    ? context.statusColors.success
+                                    : context.statusColors.warning,
                               ),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
                                   statusLabel ??
                                       S.of(context).contactRequestPending,
-                                  style: getTextStyle().darkNavy.w600.s14,
+                                  style: context.textTheme.titleSmall,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -156,7 +155,7 @@ class CandidateDetailActionBar extends StatelessWidget {
                                 child: Text(
                                   S.of(context).requestContact,
                                   overflow: TextOverflow.ellipsis,
-                                  style: getTextStyle().whiteColor.w700.s14,
+                                  style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                                 ),
                               ),
                             ],

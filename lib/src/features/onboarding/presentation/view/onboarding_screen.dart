@@ -2,17 +2,16 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 import 'package:m_kemet/src/features/onboarding/presentation/bloc/onboarding_event.dart';
 import 'package:m_kemet/src/features/onboarding/presentation/bloc/onboarding_state.dart';
@@ -68,7 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
         return AppScaffold(
           safeTop: true,
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: context.colors.surface,
           body: Column(
             children: [
               // Top Bar with "Skip" button on Page 1 & Page 2
@@ -85,11 +84,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             cubit.add(const OnboardingFinished());
                           },
                           style: TextButton.styleFrom(
-                            foregroundColor: AppColors.darkNavy,
+                            foregroundColor: context.colors.primary,
                           ),
                           child: Text(
                             S.of(context).skip,
-                            style: getTextStyle().darkNavy.w600.s16,
+                            style: context.textTheme.titleMedium,
                           ),
                         ),
                     ],

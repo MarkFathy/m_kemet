@@ -17,6 +17,7 @@ import 'package:m_kemet/src/features/candidate_search/domain/usecases/get_top_co
 import 'package:m_kemet/src/features/candidate_search/domain/usecases/search_candidates_usecase.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_event.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_state.dart';
+import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
 
 class CandidateSearchBloc
@@ -35,6 +36,7 @@ class CandidateSearchBloc
     on<FilterReset>(_onFilterReset);
     on<BookmarkToggled>(_onBookmarkToggled);
     on<BookmarkSynced>(_onBookmarkSynced);
+    on<BookmarksSynced>(_onBookmarksSynced);
   }
 
   final GetInitialCandidatesUseCase getInitialCandidatesUseCase;
@@ -178,7 +180,7 @@ class CandidateSearchBloc
     if (isClosed ||
         state.isLoadingMore ||
         !state.hasMore ||
-        state.status == CandidateSearchStatus.loading) {
+        state.status != CandidateSearchStatus.success) {
       return;
     }
 
@@ -347,6 +349,26 @@ class CandidateSearchBloc
             .toList(),
       ),
     );
+  }
+
+  void _onBookmarksSynced(
+    BookmarksSynced event,
+    Emitter<CandidateSearchState> emit,
+  ) {
+    if (isClosed) return;
+    var changed = false;
+    final updated = <CandidateEntity>[];
+    for (final c in state.candidates) {
+      final serverSaved = event.bookmarkedIds.contains(c.id);
+      if (c.isSaved != serverSaved) {
+        changed = true;
+        updated.add(c.copyWith(isSaved: serverSaved));
+      } else {
+        updated.add(c);
+      }
+    }
+    if (!changed) return;
+    emit(state.copyWith(candidates: updated));
   }
 
   @override

@@ -4,9 +4,6 @@ import 'package:m_kemet/src/features/company/data/models/company_contact_request
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
 abstract class CandidateRepository {
-  Future<Either<Failure, CandidateEntity>> toggleSaveCandidate(
-    String candidateId,
-  );
   Future<Either<Failure, CandidateEntity>> getCandidateDetail(
     String candidateId,
   );

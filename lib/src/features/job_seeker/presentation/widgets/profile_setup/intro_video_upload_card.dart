@@ -4,13 +4,12 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/image_source_selection_bottom_sheet.dart';
-import 'package:m_kemet/src/core/widgets/video_preview_modal.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/media/image_source_selection_bottom_sheet.dart';
+import 'package:m_kemet/src/core/widgets/media/video_preview_modal.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,10 +106,10 @@ class IntroVideoUploadCard extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.whiteColor,
+          color: context.colors.onPrimary,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isUploaded ? AppColors.successGreen : AppColors.borderGrey,
+            color: isUploaded ? context.statusColors.success : context.colors.outline,
           ),
         ),
         child: Column(
@@ -122,8 +121,8 @@ class IntroVideoUploadCard extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: isUploaded
-                        ? AppColors.successBg
-                        : AppColors.softBlueBg,
+                        ? context.statusColors.successContainer
+                        : context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -131,8 +130,8 @@ class IntroVideoUploadCard extends StatelessWidget {
                         ? Icons.check_circle_outline_rounded
                         : Icons.videocam_rounded,
                     color: isUploaded
-                        ? AppColors.successGreen
-                        : AppColors.warningAmber,
+                        ? context.statusColors.success
+                        : context.statusColors.warning,
                     size: 22,
                   ),
                 ),
@@ -143,12 +142,12 @@ class IntroVideoUploadCard extends StatelessWidget {
                     children: [
                       Text(
                         S.of(context).introVideoTitle,
-                        style: getTextStyle().darkNavy.w600.s16,
+                        style: context.textTheme.titleMedium,
                       ),
                       4.szH,
                       Text(
                         S.of(context).introVideoDurationLimit,
-                        style: getTextStyle().greyColor.w400.s13,
+                        style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
                       ),
                     ],
                   ),
@@ -160,13 +159,13 @@ class IntroVideoUploadCard extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.successBg,
+                      color: context.statusColors.successContainer,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       S.of(context).uploadedBadge,
-                      style: getTextStyle().w600.s12.copyWith(
-                        color: AppColors.successGreen,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.statusColors.success,
                       ),
                     ),
                   )
@@ -177,13 +176,13 @@ class IntroVideoUploadCard extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.errorBg,
+                      color: context.colors.errorContainer,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       S.of(context).requiredBadge,
-                      style: getTextStyle().w600.s12.copyWith(
-                        color: AppColors.errorRed,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.colors.error,
                       ),
                     ),
                   ),
@@ -196,10 +195,10 @@ class IntroVideoUploadCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.pageBg,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: AppColors.warningAmber.withValues(alpha: 0.4),
+                  color: context.statusColors.warning.withValues(alpha: 0.4),
                 ),
               ),
               child: Row(
@@ -213,7 +212,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       S.of(context).introVideoDesc,
-                      style: getTextStyle().darkNavy.w500.s13.copyWith(
+                      style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500, 
                         height: 1.4,
                       ),
                     ),
@@ -236,7 +235,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                             ? state.videoUploadProgress
                             : null,
                         minHeight: 8,
-                        backgroundColor: AppColors.borderGrey,
+                        backgroundColor: context.colors.outline,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                           AppColors.darkNavy,
                         ),
@@ -251,7 +250,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                                   (state.videoUploadProgress * 100).toInt(),
                                 )
                           : S.of(context).uploadingIntroVideo,
-                      style: getTextStyle().darkNavy.w500.s13,
+                      style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ],
                 ),
@@ -271,10 +270,10 @@ class IntroVideoUploadCard extends StatelessWidget {
                       ),
                       label: Text(
                         S.of(context).watchVideo,
-                        style: getTextStyle().whiteColor.w700.s14,
+                        style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.darkNavy,
+                        backgroundColor: context.colors.primary,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -296,7 +295,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                       ),
                       label: Text(
                         S.of(context).changeMedia,
-                        style: getTextStyle().darkNavy.w600.s13,
+                        style: context.textTheme.labelLarge,
                       ),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: AppColors.borderGrey),
@@ -322,7 +321,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       fileName,
-                      style: getTextStyle().greyColor.w500.s12,
+                      style: context.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -341,9 +340,9 @@ class IntroVideoUploadCard extends StatelessWidget {
                     horizontal: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlueBg,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.borderGrey),
+                    border: Border.all(color: context.colors.outline),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -358,7 +357,7 @@ class IntroVideoUploadCard extends StatelessWidget {
                         child: Text(
                           S.of(context).chooseVideoOrRecord,
                           textAlign: TextAlign.center,
-                          style: getTextStyle().darkNavy.w600.s14,
+                          style: context.textTheme.titleSmall,
                         ),
                       ),
                     ],

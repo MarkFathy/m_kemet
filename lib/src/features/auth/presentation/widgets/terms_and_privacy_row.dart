@@ -1,7 +1,5 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +19,7 @@ class TermsAndPrivacyRow extends StatelessWidget {
     children: [
       Checkbox(
         value: value,
-        activeColor: AppColors.darkNavy,
+        activeColor: context.colors.primary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
         onChanged: onChanged,
       ),
@@ -36,11 +34,11 @@ class TermsAndPrivacyRow extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               text: S.of(context).agreeToTermsPrefix,
-              style: getTextStyle().greyColor.w400.s13,
+              style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
               children: [
                 TextSpan(
                   text: S.of(context).termsAndConditions,
-                  style: getTextStyle().darkNavy.w700.s13,
+                  style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),

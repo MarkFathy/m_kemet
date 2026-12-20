@@ -2,18 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
-import 'package:m_kemet/src/core/widgets/confirm_action_bottom_sheet.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/sheets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_event.dart';
@@ -56,13 +55,13 @@ class _NotificationsView extends StatelessWidget {
     showConfirmActionBottomSheet(
       context,
       icon: Icons.delete_sweep_rounded,
-      iconBgColor: AppColors.errorBg,
-      iconColor: AppColors.errorRed,
+      iconBgColor: context.colors.errorContainer,
+      iconColor: context.colors.error,
       title: S.of(context).notificationsDeleteAllTitle,
       message: S.of(context).notificationsDeleteAllMsg,
       cancelLabel: S.of(context).cancel,
       confirmLabel: S.of(context).notificationsDeleteAllConfirm,
-      confirmColor: AppColors.errorRed,
+      confirmColor: context.colors.error,
       onConfirm: () {
         context.read<NotificationsBloc>().add(
           const NotificationsDeleteAllRequested(),
@@ -87,12 +86,15 @@ class _NotificationsView extends StatelessWidget {
     int index,
     NotificationEntity item,
   ) {
-    context.read<NotificationsBloc>().add(
-      NotificationsDeleteRequested(item.id),
+    final bloc = context.read<NotificationsBloc>();
+    final realIndex = bloc.state.notifications.indexWhere(
+      (n) => n.id == item.id,
     );
+    final restoreIndex = realIndex >= 0 ? realIndex : index;
+    bloc.add(NotificationsLocalRemoved(item.id));
 
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
+    final controller = messenger.showSnackBar(
       SnackBar(
         backgroundColor: AppColors.midnightNavy,
         content: Text(
@@ -101,15 +103,21 @@ class _NotificationsView extends StatelessWidget {
         ),
         action: SnackBarAction(
           label: S.of(context).notificationsUndo,
-          textColor: AppColors.skyBlue,
+          textColor: context.colors.tertiary,
           onPressed: () {
-            context.read<NotificationsBloc>().add(
-              NotificationsRestoreRequested(index, item),
-            );
+            bloc.add(NotificationsRestoreRequested(restoreIndex, item));
           },
         ),
         duration: const Duration(seconds: 3),
       ),
+    );
+
+    unawaited(
+      controller.closed.then((reason) {
+        if (reason != SnackBarClosedReason.action) {
+          bloc.add(NotificationsDeleteRequested(item.id));
+        }
+      }),
     );
   }
 
@@ -137,7 +145,7 @@ class _NotificationsView extends StatelessWidget {
 
           return AppScaffold(
             safeTop: true,
-            backgroundColor: AppColors.pageBg,
+            backgroundColor: context.colors.surface,
             body: Column(
               children: [
                 // ── Header Bar ─────────────────────────────────────────────
@@ -153,7 +161,7 @@ class _NotificationsView extends StatelessWidget {
                         child: Text(
                           S.of(context).notificationsTitle,
                           overflow: TextOverflow.ellipsis,
-                          style: getTextStyle().darkNavy.w700.s20,
+                          style: context.textTheme.titleLarge,
                         ),
                       ),
 
@@ -179,7 +187,7 @@ class _NotificationsView extends StatelessWidget {
                                 4.szW,
                                 Text(
                                   S.of(context).notificationsMarkAllAsRead,
-                                  style: getTextStyle().steelBlue.w600.s12,
+                                  style: context.textTheme.labelMedium?.copyWith(color: context.colors.secondary),
                                 ),
                               ],
                             ),
@@ -201,7 +209,7 @@ class _NotificationsView extends StatelessWidget {
                             child: Icon(
                               Icons.delete_outline_rounded,
                               size: 20,
-                              color: AppColors.errorRed.withValues(alpha: 0.8),
+                              color: context.colors.error.withValues(alpha: 0.8),
                             ),
                           ),
                         ),
@@ -264,8 +272,8 @@ class _NotificationsView extends StatelessWidget {
     if (displayList.isEmpty) {
       return RefreshIndicator(
         onRefresh: () => context.read<NotificationsBloc>().loadNotifications(),
-        color: AppColors.darkNavy,
-        backgroundColor: AppColors.whiteColor,
+        color: context.colors.primary,
+        backgroundColor: context.colors.onPrimary,
         child: const SingleChildScrollView(
           physics: AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
@@ -278,8 +286,8 @@ class _NotificationsView extends StatelessWidget {
 
     return RefreshIndicator(
       onRefresh: () => context.read<NotificationsBloc>().loadNotifications(),
-      color: AppColors.darkNavy,
-      backgroundColor: AppColors.whiteColor,
+      color: context.colors.primary,
+      backgroundColor: context.colors.onPrimary,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
@@ -297,7 +305,7 @@ class _NotificationsView extends StatelessWidget {
               alignment: AlignmentDirectional.centerEnd,
               padding: const EdgeInsetsDirectional.only(end: 20),
               decoration: BoxDecoration(
-                color: AppColors.errorRed,
+                color: context.colors.error,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -311,7 +319,7 @@ class _NotificationsView extends StatelessWidget {
                   8.szW,
                   Text(
                     S.of(context).notificationsSwipeDelete,
-                    style: getTextStyle().whiteColor.w600.s14,
+                    style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary),
                   ),
                 ],
               ),

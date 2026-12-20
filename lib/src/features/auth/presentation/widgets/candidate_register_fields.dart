@@ -1,8 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/helpers/validators.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/utils/validators.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CandidateRegisterFields extends StatelessWidget {

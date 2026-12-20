@@ -2,21 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/helpers/validators.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/utils/validators.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/auth/presentation/view/otp_verification_screen.dart';
@@ -98,7 +97,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
         return AppScaffold(
           safeTop: true,
           maxContentWidth: Responsive.formMaxWidth,
-          backgroundColor: const Color(0xFFF7F9FC),
+          backgroundColor: context.colors.surface,
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(
@@ -135,6 +134,8 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                     label: S.of(context).emailLabel,
                     hint: S.of(context).emailHint,
                     inputType: TextInputType.emailAddress,
+                    action: TextInputAction.done,
+                    onSubmitted: (_) => _onSendResetCodePressed(),
                     prefixIcon: const Icon(
                       Icons.email_outlined,
                       color: AppColors.greyColor,
@@ -154,8 +155,8 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                     text: S.of(context).sendResetCode,
                     isLoading: isLoading,
                     onPressed: _onSendResetCodePressed,
-                    backgroundColor: AppColors.darkNavy,
-                    textStyle: getTextStyle().whiteColor.w700.s18,
+                    backgroundColor: context.colors.primary,
+                    textStyle: context.textTheme.titleLarge?.copyWith(color: context.colors.onPrimary, fontSize: 18),
                   ),
 
                   32.szH,
@@ -171,7 +172,7 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
                       ),
                       label: Text(
                         S.of(context).signInNow,
-                        style: getTextStyle().darkNavy.w600.s14,
+                        style: context.textTheme.titleSmall,
                       ),
                     ),
                   ),

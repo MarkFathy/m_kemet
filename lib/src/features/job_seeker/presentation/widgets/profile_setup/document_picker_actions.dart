@@ -4,12 +4,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
-import 'package:m_kemet/src/core/helpers/document_filter_helper.dart';
-import 'package:m_kemet/src/core/widgets/crop_image_modal.dart';
-import 'package:m_kemet/src/core/widgets/image_source_selection_bottom_sheet.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
+import 'package:m_kemet/src/core/utils/document_filter_helper.dart';
+import 'package:m_kemet/src/core/widgets/media/crop_image_modal.dart';
+import 'package:m_kemet/src/core/widgets/media/image_source_selection_bottom_sheet.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,9 +101,9 @@ Future<void> scanAndUploadPassport({
         SnackBar(
           content: Text(
             S.of(context).passportScanError,
-            style: getTextStyle().whiteColor.w500.s14,
+            style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w500),
           ),
-          backgroundColor: AppColors.errorRed,
+          backgroundColor: context.colors.error,
         ),
       );
     }

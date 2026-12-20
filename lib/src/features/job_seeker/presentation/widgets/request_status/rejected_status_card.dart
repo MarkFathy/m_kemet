@@ -1,13 +1,12 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/status_badge.dart';
+import 'package:m_kemet/src/core/widgets/display/status_badge.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/candidate_document_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,9 +61,9 @@ class RejectedStatusCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.35)),
+        border: Border.all(color: context.colors.error.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
@@ -84,20 +83,20 @@ class RejectedStatusCard extends StatelessWidget {
           14.szH,
           StatusBadge(
             label: S.of(context).statusRejected,
-            color: AppColors.errorRed,
-            bgColor: AppColors.errorBg,
+            color: context.colors.error,
+            bgColor: context.colors.errorContainer,
           ),
           14.szH,
           Text(
             S.of(context).rejectedHeaderTitle,
             textAlign: TextAlign.center,
-            style: getTextStyle().darkNavy.w700.s18,
+            style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
           ),
           6.szH,
           Text(
             S.of(context).rejectedHeaderDesc,
             textAlign: TextAlign.center,
-            style: getTextStyle().greyColor.w400.s13.copyWith(height: 1.5),
+            style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400, height: 1.5),
           ),
           20.szH,
           if (rejectedDocs.isNotEmpty) ...[
@@ -105,10 +104,10 @@ class RejectedStatusCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.errorBg,
+                color: context.colors.errorContainer,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.errorRed.withValues(alpha: 0.3),
+                  color: context.colors.error.withValues(alpha: 0.3),
                 ),
               ),
               child: Column(
@@ -125,8 +124,8 @@ class RejectedStatusCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           S.of(context).rejectionReasonTitle,
-                          style: getTextStyle().w700.s14.copyWith(
-                            color: AppColors.errorRed,
+                          style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, 
+                            color: context.colors.error,
                           ),
                         ),
                       ),
@@ -145,10 +144,10 @@ class RejectedStatusCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.errorBg,
+                color: context.colors.errorContainer,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.errorRed.withValues(alpha: 0.3),
+                  color: context.colors.error.withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
@@ -162,8 +161,8 @@ class RejectedStatusCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       S.of(context).rejectionReasonSample,
-                      style: getTextStyle().w500.s13.copyWith(
-                        color: AppColors.errorRed,
+                      style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500, 
+                        color: context.colors.error,
                         height: 1.5,
                       ),
                     ),
@@ -179,7 +178,7 @@ class RejectedStatusCard extends StatelessWidget {
               await SessionManager.setJobSeekerProfileCompleted(false);
               await Go.offAllNamed(NamedRoutes.jobSeekerProfileSetup);
             },
-            backgroundColor: AppColors.errorRed,
+            backgroundColor: context.colors.error,
           ),
         ],
       ),
@@ -194,9 +193,9 @@ class RejectedStatusCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.2)),
+        border: Border.all(color: context.colors.error.withValues(alpha: 0.2)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,12 +203,12 @@ class RejectedStatusCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppColors.errorBg,
+              color: context.colors.errorContainer,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               _docIcon(doc.documentType),
-              color: AppColors.errorRed,
+              color: context.colors.error,
               size: 16,
             ),
           ),
@@ -220,15 +219,15 @@ class RejectedStatusCard extends StatelessWidget {
               children: [
                 Text(
                   _docLabel(context, doc.documentType),
-                  style: getTextStyle().w700.s13.copyWith(
-                    color: AppColors.darkNavy,
+                  style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700, 
+                    color: context.colors.primary,
                   ),
                 ),
                 4.szH,
                 Text(
                   doc.rejectionReason!,
-                  style: getTextStyle().w400.s12.copyWith(
-                    color: AppColors.errorRed,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colors.error,
                     height: 1.4,
                   ),
                 ),

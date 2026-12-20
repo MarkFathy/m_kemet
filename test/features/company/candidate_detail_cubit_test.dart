@@ -30,19 +30,17 @@ class _FakeCandidateLocalDataSource implements CandidateLocalDataSource {
 
   @override
   Future<void> clearAllContactRequestCaches() async {}
-
-  @override
-  Future<CandidateEntity> toggleSaveCandidate(String candidateId) =>
-      throw UnimplementedError();
 }
 
 class _FakeCandidateRepository implements CandidateRepository {
   final CandidateEntity detailedCandidate;
   final bool failRequests;
+  final List<CompanyContactRequestModel> requests;
 
   _FakeCandidateRepository({
     required this.detailedCandidate,
     required this.failRequests,
+    this.requests = const [],
   });
 
   @override
@@ -58,18 +56,13 @@ class _FakeCandidateRepository implements CandidateRepository {
         ServerFailure(ServerException(500, 'Requests failed', null)),
       );
     }
-    return const Right([]);
+    return Right(requests);
   }
 
   @override
   Future<Either<Failure, Map<String, dynamic>>> sendContactRequest(
     String candidateId,
   ) async => const Right({'message': 'Sent'});
-
-  @override
-  Future<Either<Failure, CandidateEntity>> toggleSaveCandidate(
-    String candidateId,
-  ) => throw UnimplementedError();
 }
 
 void main() {
@@ -105,6 +98,102 @@ void main() {
       expect(cubit.state.status, CandidateDetailStatus.success);
       expect(cubit.state.candidate.id, '42');
       await cubit.close();
+    },
+  );
+
+  test(
+    'does NOT mark candidate #5 as contact-requested when request #5 belongs to candidate #42',
+    () async {
+      const candidate5 = CandidateEntity(
+        id: '5',
+        name: 'Candidate Five',
+        profession: 'Driver',
+      );
+      const reqFor42 = CompanyContactRequestModel(
+        id: 5,
+        name: 'Other Person',
+        profession: 'Engineer',
+        status: 'pending',
+        statusLabel: 'Pending',
+        createdAt: '',
+        candidate: CandidateEntity(
+          id: '42',
+          name: 'Other Person',
+          profession: 'Engineer',
+        ),
+      );
+      final repo = _FakeCandidateRepository(
+        detailedCandidate: candidate5,
+        failRequests: false,
+        requests: [reqFor42],
+      );
+
+      final bloc = CandidateDetailBloc(
+        getCandidateDetailUseCase: GetCandidateDetailUseCase(repo),
+        sendContactRequestUseCase: SendContactRequestUseCase(repo),
+        getCompanyContactRequestsUseCase: GetCompanyContactRequestsUseCase(
+          repo,
+        ),
+        localDataSource: _FakeCandidateLocalDataSource(),
+        initialCandidate: candidate5,
+      );
+
+      final done = bloc.stream.firstWhere(
+        (s) => s.status != CandidateDetailStatus.loading,
+      );
+      bloc.fetchCandidateDetail();
+      await done;
+
+      expect(bloc.state.isContactRequestSent, isFalse);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'does NOT mark candidate #99 as contact-requested when candidate #10 shares the same Arabic name',
+    () async {
+      const candidate99 = CandidateEntity(
+        id: '99',
+        name: 'أحمد محمد',
+        profession: 'Driver',
+      );
+      const reqFor10 = CompanyContactRequestModel(
+        id: 1,
+        name: 'أحمد محمد',
+        profession: 'Engineer',
+        status: 'pending',
+        statusLabel: 'Pending',
+        createdAt: '',
+        candidate: CandidateEntity(
+          id: '10',
+          name: 'أحمد محمد',
+          profession: 'Engineer',
+        ),
+      );
+      final repo = _FakeCandidateRepository(
+        detailedCandidate: candidate99,
+        failRequests: false,
+        requests: [reqFor10],
+      );
+
+      final bloc = CandidateDetailBloc(
+        getCandidateDetailUseCase: GetCandidateDetailUseCase(repo),
+        sendContactRequestUseCase: SendContactRequestUseCase(repo),
+        getCompanyContactRequestsUseCase: GetCompanyContactRequestsUseCase(
+          repo,
+        ),
+        localDataSource: _FakeCandidateLocalDataSource(),
+        initialCandidate: candidate99,
+      );
+
+      final done = bloc.stream.firstWhere(
+        (s) => s.status != CandidateDetailStatus.loading,
+      );
+      bloc.fetchCandidateDetail();
+      await done;
+
+      expect(bloc.state.isContactRequestSent, isFalse);
+      await bloc.close();
     },
   );
 }

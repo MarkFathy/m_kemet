@@ -1,9 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/candidate_search/domain/entities/candidate_search_filter_entity.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_bloc.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_event.dart';
@@ -113,7 +112,9 @@ class CandidateActiveFiltersBar extends StatelessWidget {
                   ),
                   child: Text(
                     S.of(context).resetFilters,
-                    style: getTextStyle().greyColor.w600.s12,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -134,13 +135,13 @@ class _ActiveFilterChip extends StatelessWidget {
     margin: const EdgeInsetsDirectional.only(end: 6),
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
-      color: AppColors.softBlueBg,
+      color: context.colors.secondaryContainer,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: getTextStyle().darkNavy.w600.s12),
+        Text(label, style: context.textTheme.labelMedium),
         4.szW,
         InkWell(
           onTap: onRemove,

@@ -6,7 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/src/core/services/internet_connection_service.dart';
-import 'package:m_kemet/src/core/widgets/internet_connection_wrapper.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_connection_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _noInterfaceMsg = 'لا يوجد اتصال بالإنترنت — حاول مرة أخرى';
@@ -206,6 +206,7 @@ void main() {
 
   testWidgets('child state survives the banner appearing', (tester) async {
     await tester.pumpWidget(buildApp(const _Counter()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('count:0'));
     await tester.pump();

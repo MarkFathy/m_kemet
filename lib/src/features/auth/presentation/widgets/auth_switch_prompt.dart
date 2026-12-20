@@ -1,5 +1,4 @@
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AuthSwitchPrompt extends StatelessWidget {
@@ -18,10 +17,10 @@ class AuthSwitchPrompt extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      Text(promptText, style: getTextStyle().greyColor.w400.s14),
+      Text(promptText, style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
       TextButton(
         onPressed: onAction,
-        child: Text(actionText, style: getTextStyle().darkNavy.w700.s14),
+        child: Text(actionText, style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
       ),
     ],
   );

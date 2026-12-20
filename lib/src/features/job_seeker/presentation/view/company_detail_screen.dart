@@ -2,18 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_state.dart';
@@ -22,6 +21,7 @@ import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/c
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_info_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_location_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class CompanyDetailScreen extends StatefulWidget {
   final int companyId;
@@ -66,7 +66,7 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
     value: _detailBloc,
     child: AppScaffold(
       safeTop: true,
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: context.colors.surface,
       body: Column(
         children: [
           Padding(
@@ -78,7 +78,7 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
                 Expanded(
                   child: Text(
                     S.of(context).companyDetailsTitle,
-                    style: getTextStyle().darkNavy.w700.s20,
+                    style: context.textTheme.titleLarge,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -126,60 +126,62 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
               ],
               child: BlocBuilder<CompanyDetailBloc, CompanyDetailState>(
                 builder: (context, state) {
-                if (state.status == CompanyDetailStatus.loading ||
-                    state.status == CompanyDetailStatus.initial) {
-                  return const SingleChildScrollView(
-                    physics: BouncingScrollPhysics(),
-                    child: CompanyDetailShimmer(),
-                  );
-                }
+                  final isLoading =
+                      state.status == CompanyDetailStatus.loading ||
+                      state.status == CompanyDetailStatus.initial;
 
-                if (state.status == CompanyDetailStatus.failure &&
-                    state.company == null) {
-                  return NetworkErrorWidget(
-                    onRetry: () => unawaited(_detailBloc.fetchDetail()),
-                  );
-                }
+                  if (!isLoading &&
+                      state.status == CompanyDetailStatus.failure &&
+                      state.company == null) {
+                    return NetworkErrorWidget(
+                      onRetry: () => unawaited(_detailBloc.fetchDetail()),
+                    );
+                  }
 
-                final company = state.company;
-                if (company == null) {
-                  return NetworkErrorWidget(
-                    onRetry: () => unawaited(_detailBloc.fetchDetail()),
-                  );
-                }
+                  final company = isLoading
+                      ? SkeletonDummies.company
+                      : state.company;
+                  if (company == null) {
+                    return NetworkErrorWidget(
+                      onRetry: () => unawaited(_detailBloc.fetchDetail()),
+                    );
+                  }
 
-                return RefreshIndicator(
-                  onRefresh: () => _detailBloc.fetchDetail(isRefresh: true),
-                  color: AppColors.darkNavy,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
+                  return RefreshIndicator(
+                    onRefresh: () => _detailBloc.fetchDetail(isRefresh: true),
+                    color: context.colors.primary,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
+                      padding: const EdgeInsets.only(bottom: 24),
+                      child: Skeletonizer(
+                        enabled: isLoading,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CompanyDetailHeaderCard(company: company),
+                            if (company.hasOpportunityDetails) ...[
+                              16.szH,
+                              CompanyDetailInfoCard(company: company),
+                            ],
+                            if (company.hasLocationDetails) ...[
+                              16.szH,
+                              CompanyDetailLocationCard(company: company),
+                            ],
+                            if (!company.hasOpportunityDetails &&
+                                !company.hasLocationDetails) ...[
+                              16.szH,
+                              _buildNoAdditionalDetailsCard(context),
+                            ],
+                            24.szH,
+                            const CompanyDetailActionBar(),
+                          ],
+                        ),
+                      ),
                     ),
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CompanyDetailHeaderCard(company: company),
-                        if (company.hasOpportunityDetails) ...[
-                          16.szH,
-                          CompanyDetailInfoCard(company: company),
-                        ],
-                        if (company.hasLocationDetails) ...[
-                          16.szH,
-                          CompanyDetailLocationCard(company: company),
-                        ],
-                        if (!company.hasOpportunityDetails &&
-                            !company.hasLocationDetails) ...[
-                          16.szH,
-                          _buildNoAdditionalDetailsCard(context),
-                        ],
-                        24.szH,
-                        const CompanyDetailActionBar(),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
             ),
             ),
           ),
@@ -192,16 +194,16 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
     width: double.infinity,
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.chipBg,
+            color: context.colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(10),
           ),
           child: const Icon(
@@ -214,7 +216,7 @@ class _CompanyDetailScreenState extends State<CompanyDetailScreen>
         Expanded(
           child: Text(
             S.of(context).companyNoAdditionalDetails,
-            style: getTextStyle().greyColor.w500.s13.copyWith(height: 1.4),
+            style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w500, height: 1.4),
           ),
         ),
       ],

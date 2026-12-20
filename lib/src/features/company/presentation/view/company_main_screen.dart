@@ -1,17 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/core/app_cubit/app_bloc.dart';
-import 'package:m_kemet/src/core/app_cubit/app_state.dart';
+import 'package:m_kemet/src/core/bloc/app_bloc.dart';
+import 'package:m_kemet/src/core/bloc/app_state.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/internet_connection_service.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/floating_bottom_nav_bar.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/layout/floating_bottom_nav_bar.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
@@ -36,12 +37,19 @@ class CompanyMainScreen extends StatefulWidget {
 
 class _CompanyMainScreenState extends State<CompanyMainScreen> {
   int _currentIndex = 0;
+  final Set<int> _visitedTabs = <int>{0};
   final TextEditingController _searchController = TextEditingController();
+  late final CandidateSearchBloc _searchBloc;
+  late final AuthBloc _authBloc;
   StreamSubscription<void>? _networkRestoreSubscription;
 
   @override
   void initState() {
     super.initState();
+    _searchBloc = sl<CandidateSearchBloc>()
+      ..add(const CandidateSearchEvent.fetchRequested());
+    _authBloc = sl<AuthBloc>();
+    unawaited(_authBloc.getProfile());
     sl<BookmarksBloc>().add(const BookmarksFetchRequested());
     sl<CompanyRequestsBloc>().add(const CompanyRequestsFetchRequested());
     _networkRestoreSubscription = sl<IInternetConnectionService>()
@@ -51,11 +59,9 @@ class _CompanyMainScreenState extends State<CompanyMainScreen> {
 
   void _reloadData() {
     if (!mounted) return;
-    // The State's context is above this screen's local providers, so resolve
-    // the shared singletons directly instead of using context.read.
-    sl<CandidateSearchBloc>().add(const CandidateSearchEvent.fetchRequested());
+    _searchBloc.add(const CandidateSearchEvent.fetchRequested());
     sl<BookmarksBloc>().add(const BookmarksFetchRequested());
-    unawaited(sl<AuthBloc>().getProfile());
+    unawaited(_authBloc.getProfile());
     sl<CompanyRequestsBloc>().add(
       const CompanyRequestsFetchRequested(isRefresh: true),
     );
@@ -65,6 +71,8 @@ class _CompanyMainScreenState extends State<CompanyMainScreen> {
   void dispose() {
     unawaited(_networkRestoreSubscription?.cancel());
     _searchController.dispose();
+    unawaited(_searchBloc.close());
+    unawaited(_authBloc.close());
     super.dispose();
   }
 
@@ -75,41 +83,24 @@ class _CompanyMainScreenState extends State<CompanyMainScreen> {
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
     providers: [
-      BlocProvider<CandidateSearchBloc>(
-        create: (context) =>
-            sl<CandidateSearchBloc>()
-              ..add(const CandidateSearchEvent.fetchRequested()),
-      ),
+      BlocProvider<CandidateSearchBloc>.value(value: _searchBloc),
       // Expose the global BookmarksBloc singleton — same instance reused in all routes
       BlocProvider<BookmarksBloc>.value(value: sl<BookmarksBloc>()),
-      BlocProvider<AuthBloc>(
-        create: (context) {
-          final bloc = sl<AuthBloc>();
-          unawaited(bloc.getProfile());
-          return bloc;
-        },
-      ),
+      BlocProvider<AuthBloc>.value(value: _authBloc),
       BlocProvider<CompanyRequestsBloc>.value(value: sl<CompanyRequestsBloc>()),
     ],
     child: MultiBlocListener(
       listeners: [
         BlocListener<BookmarksBloc, BookmarksState>(
-          // Sync CandidateSearchBloc whenever BookmarksBloc changes (rollbacks, confirmations)
+          listenWhen: (previous, current) =>
+              !setEquals(previous.bookmarkedIds, current.bookmarkedIds),
+          // Sync CandidateSearchBloc in a single batch whenever BookmarksBloc changes
           listener: (context, bookmarksState) {
-            final searchBloc = context.read<CandidateSearchBloc>();
-            for (final candidate in searchBloc.state.candidates) {
-              final serverSaved = bookmarksState.bookmarkedIds.contains(
-                candidate.id,
-              );
-              if (candidate.isSaved != serverSaved) {
-                searchBloc.add(
-                  CandidateSearchEvent.bookmarkSynced(
-                    candidateId: candidate.id,
-                    isSaved: serverSaved,
-                  ),
-                );
-              }
-            }
+            context.read<CandidateSearchBloc>().add(
+              CandidateSearchEvent.bookmarksSynced(
+                bookmarksState.bookmarkedIds,
+              ),
+            );
           },
         ),
         BlocListener<BookmarksBloc, BookmarksState>(
@@ -148,22 +139,43 @@ class _CompanyMainScreenState extends State<CompanyMainScreen> {
       child: AppScaffold(
         safeTop: true,
         extendBody: true,
-        backgroundColor: AppColors.pageBg,
+        backgroundColor: context.colors.surface,
         body: IndexedStack(
           index: _currentIndex,
           children: [
-            CandidateSearchTab(
-              searchController: _searchController,
-              onViewCandidateProfile: _onViewCandidateProfile,
+            TickerMode(
+              enabled: _currentIndex == 0,
+              child: CandidateSearchTab(
+                searchController: _searchController,
+                onViewCandidateProfile: _onViewCandidateProfile,
+              ),
             ),
-            const RequestsTab(),
-            const ProfileTab(),
-            const SettingsTab(),
+            TickerMode(
+              enabled: _currentIndex == 1,
+              child: _visitedTabs.contains(1)
+                  ? const RequestsTab()
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(
+              enabled: _currentIndex == 2,
+              child: _visitedTabs.contains(2)
+                  ? const ProfileTab()
+                  : const SizedBox.shrink(),
+            ),
+            TickerMode(
+              enabled: _currentIndex == 3,
+              child: _visitedTabs.contains(3)
+                  ? const SettingsTab()
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
         bottomNavigationBar: FloatingBottomNavBar(
           currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
+          onTap: (index) => setState(() {
+            _currentIndex = index;
+            _visitedTabs.add(index);
+          }),
           items: [
             FloatingNavItem(
               icon: Icons.person_search_outlined,

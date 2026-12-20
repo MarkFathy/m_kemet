@@ -33,45 +33,60 @@ class GetJobSeekerLookupsUseCase {
 
   JobSeekerLookupsResult? _cachedLookups;
 
+  void invalidateCache() => _cachedLookups = null;
+
   Future<Either<Failure, JobSeekerLookupsResult>> call() async {
     final cached = _cachedLookups;
     if (cached != null) return Right(cached);
 
     try {
-      // Lookups are independent; run them in parallel instead of five
-      // sequential round-trips.
+      // Required lookups run in parallel; fail fast if any returns Left so the
+      // UI shows a retry screen instead of an empty broken form.
       final (
         professionsRes,
         expLevelsRes,
         qualificationsRes,
         countriesRes,
-        gendersRes,
       ) = await (
         repository.getProfessions(),
         repository.getExperienceLevels(),
         repository.getQualifications(),
         repository.getCountries(),
-        repository.getGenders(),
       ).wait;
 
+      Failure? firstFailure;
       var professions = <ProfessionEntity>[];
       var expLevels = <ExperienceLevelEntity>[];
       var qualifications = <QualificationEntity>[];
       var countries = <CountryEntity>[];
-      var genders = <GenderEntity>[];
 
-      professionsRes.fold((_) => null, (data) => professions = data);
-      expLevelsRes.fold((_) => null, (data) => expLevels = data);
-      qualificationsRes.fold((_) => null, (data) => qualifications = data);
-      countriesRes.fold((_) => null, (data) => countries = data);
-      gendersRes.fold((_) => null, (data) => genders = data);
+      professionsRes.fold(
+        (f) => firstFailure ??= f,
+        (data) => professions = data,
+      );
+      expLevelsRes.fold(
+        (f) => firstFailure ??= f,
+        (data) => expLevels = data,
+      );
+      qualificationsRes.fold(
+        (f) => firstFailure ??= f,
+        (data) => qualifications = data,
+      );
+      countriesRes.fold(
+        (f) => firstFailure ??= f,
+        (data) => countries = data,
+      );
+
+      if (firstFailure != null) {
+        return Left(firstFailure!);
+      }
 
       final result = JobSeekerLookupsResult(
         professions: professions,
         experienceLevels: expLevels,
         qualifications: qualifications,
         countries: countries,
-        genders: genders,
+        genders: const [],
       );
       _cachedLookups = result;
       return Right(result);

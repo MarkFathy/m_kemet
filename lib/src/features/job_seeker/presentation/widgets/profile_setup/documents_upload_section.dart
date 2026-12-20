@@ -3,11 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/image_preview_modal.dart';
+import 'package:m_kemet/src/core/widgets/media/image_preview_modal.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/profile_setup/document_picker_actions.dart';
@@ -59,7 +57,7 @@ class DocumentsUploadSection extends StatelessWidget {
         children: [
           Text(
             S.of(context).documentsSectionTitle,
-            style: getTextStyle().darkNavy.w600.s16,
+            style: context.textTheme.titleMedium,
           ),
 
           12.szH,
@@ -70,7 +68,7 @@ class DocumentsUploadSection extends StatelessWidget {
             title: S.of(context).personalPhotoTitle,
             subtitle: S.of(context).personalPhotoSubtitle,
             icon: Icons.add_a_photo_outlined,
-            iconBgColor: AppColors.softBlueBg,
+            iconBgColor: context.colors.secondaryContainer,
             isUploaded: isPersonalPhotoUploaded,
             isUploading: isPersonalPhotoUploading,
             fileName:
@@ -127,7 +125,7 @@ class DocumentsUploadSection extends StatelessWidget {
               title: S.of(context).idCardTitle,
               subtitle: S.of(context).idCardSubtitle,
               icon: Icons.credit_card_rounded,
-              iconBgColor: AppColors.softBlueBg,
+              iconBgColor: context.colors.secondaryContainer,
               isUploaded: isNationalIdUploaded,
               isUploading: isNationalIdUploading,
               fileName:
@@ -172,7 +170,7 @@ class DocumentsUploadSection extends StatelessWidget {
               context: context,
               title: S.of(context).passportCopyTitle,
               icon: Icons.badge_outlined,
-              iconBgColor: AppColors.softBlueBg,
+              iconBgColor: context.colors.secondaryContainer,
               isUploaded: isPassportUploaded,
               isUploading: isPassportUploading,
               fileName:

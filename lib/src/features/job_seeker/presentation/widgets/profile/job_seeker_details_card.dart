@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/profile_detail_row.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/profile_detail_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JobSeekerDetailsCard extends StatelessWidget {
@@ -28,9 +27,9 @@ class JobSeekerDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +52,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
             Expanded(
               child: Text(
                 S.of(context).accountAndProfileDetailsTitle,
-                style: getTextStyle().darkNavy.w700.s16,
+                style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -61,7 +60,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
         14.szH,
         ProfileDetailRow(
           icon: Icons.person_outline_rounded,
-          iconColor: AppColors.darkNavy,
+          iconColor: context.colors.primary,
           bgColor: _lightBlueBg,
           label: S.of(context).fullNameLabel,
           value: name.isNotEmpty ? name : '—',
@@ -71,7 +70,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
         12.szH,
         ProfileDetailRow(
           icon: Icons.phone_outlined,
-          iconColor: AppColors.darkNavy,
+          iconColor: context.colors.primary,
           bgColor: _lightBlueBg,
           label: S.of(context).phoneLabel,
           value: phone.isNotEmpty ? phone : '—',
@@ -82,7 +81,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.email_outlined,
-            iconColor: AppColors.darkNavy,
+            iconColor: context.colors.primary,
             bgColor: _lightBlueBg,
             label: S.of(context).emailLabel,
             value: email.isNotEmpty ? email : '—',
@@ -94,7 +93,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.public_rounded,
-            iconColor: AppColors.darkNavy,
+            iconColor: context.colors.primary,
             bgColor: _lightBlueBg,
             label: S.of(context).currentCountryLabel,
             value: countryDisplay,
@@ -106,7 +105,7 @@ class JobSeekerDetailsCard extends StatelessWidget {
           12.szH,
           ProfileDetailRow(
             icon: Icons.wc_rounded,
-            iconColor: AppColors.darkNavy,
+            iconColor: context.colors.primary,
             bgColor: _lightBlueBg,
             label: S.of(context).genderLabel,
             value: gender,

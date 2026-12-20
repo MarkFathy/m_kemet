@@ -4,8 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/themes/app_theme.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/theme/app_theme.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/get_countries_usecase.dart';

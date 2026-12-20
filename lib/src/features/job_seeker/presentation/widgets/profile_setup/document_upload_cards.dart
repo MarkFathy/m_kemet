@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget buildDocumentUploadCard({
@@ -22,10 +21,10 @@ Widget buildDocumentUploadCard({
   child: Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(
-        color: isUploaded ? AppColors.successGreen : AppColors.borderGrey,
+        color: isUploaded ? context.statusColors.success : context.colors.outline,
       ),
     ),
     child: Column(
@@ -36,12 +35,12 @@ Widget buildDocumentUploadCard({
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isUploaded ? AppColors.successBg : iconBgColor,
+                color: isUploaded ? context.statusColors.successContainer : iconBgColor,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 isUploaded ? Icons.check_circle_outline_rounded : icon,
-                color: isUploaded ? AppColors.successGreen : AppColors.darkNavy,
+                color: isUploaded ? context.statusColors.success : context.colors.primary,
                 size: 22,
               ),
             ),
@@ -50,10 +49,10 @@ Widget buildDocumentUploadCard({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: getTextStyle().darkNavy.w600.s16),
+                  Text(title, style: context.textTheme.titleMedium),
                   if (subtitle != null && subtitle.isNotEmpty) ...[
                     4.szH,
-                    Text(subtitle, style: getTextStyle().greyColor.w400.s13),
+                    Text(subtitle, style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400)),
                   ],
                 ],
               ),
@@ -79,10 +78,10 @@ Widget buildDocumentUploadCard({
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.softBlueBg,
+                          color: context.colors.secondaryContainer,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppColors.darkNavy.withValues(alpha: 0.2),
+                            color: context.colors.primary.withValues(alpha: 0.2),
                           ),
                         ),
                         child: Row(
@@ -96,7 +95,7 @@ Widget buildDocumentUploadCard({
                             4.szW,
                             Text(
                               S.of(context).viewPhoto,
-                              style: getTextStyle().darkNavy.w600.s12,
+                              style: context.textTheme.labelMedium,
                             ),
                           ],
                         ),
@@ -111,7 +110,7 @@ Widget buildDocumentUploadCard({
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.pageBg,
+                        color: context.colors.surface,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -125,7 +124,7 @@ Widget buildDocumentUploadCard({
                           4.szW,
                           Text(
                             S.of(context).changeMedia,
-                            style: getTextStyle().greyColor.w600.s12,
+                            style: context.textTheme.labelMedium?.copyWith(color: context.colors.onSurfaceVariant),
                           ),
                         ],
                       ),
@@ -137,7 +136,7 @@ Widget buildDocumentUploadCard({
               OutlinedButton(
                 onPressed: onUploadTap,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.darkNavy,
+                  foregroundColor: context.colors.primary,
                   side: const BorderSide(color: AppColors.darkNavy),
                   minimumSize: const Size(0, 36),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -148,7 +147,7 @@ Widget buildDocumentUploadCard({
                 ),
                 child: Text(
                   S.of(context).uploadAction,
-                  style: getTextStyle().darkNavy.w600.s13,
+                  style: context.textTheme.labelLarge,
                 ),
               ),
           ],
@@ -166,7 +165,7 @@ Widget buildDocumentUploadCard({
               Expanded(
                 child: Text(
                   fileName,
-                  style: getTextStyle().greyColor.w500.s12,
+                  style: context.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -188,10 +187,10 @@ Widget buildCvUploadCard({
 }) => Container(
   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
   decoration: BoxDecoration(
-    color: AppColors.whiteColor,
+    color: context.colors.onPrimary,
     borderRadius: BorderRadius.circular(12),
     border: Border.all(
-      color: isUploaded ? AppColors.successGreen : AppColors.borderGrey,
+      color: isUploaded ? context.statusColors.success : context.colors.outline,
     ),
   ),
   child: Column(
@@ -202,12 +201,12 @@ Widget buildCvUploadCard({
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isUploaded ? AppColors.successBg : AppColors.softBlueBg,
+              color: isUploaded ? context.statusColors.successContainer : context.colors.secondaryContainer,
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               Icons.description_outlined,
-              color: isUploaded ? AppColors.successGreen : AppColors.darkNavy,
+              color: isUploaded ? context.statusColors.success : context.colors.primary,
               size: 22,
             ),
           ),
@@ -218,12 +217,12 @@ Widget buildCvUploadCard({
               children: [
                 Text(
                   S.of(context).cvTitle,
-                  style: getTextStyle().darkNavy.w600.s16,
+                  style: context.textTheme.titleMedium,
                 ),
                 4.szH,
                 Text(
                   S.of(context).cvDesc,
-                  style: getTextStyle().greyColor.w400.s13,
+                  style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
                 ),
               ],
             ),
@@ -232,13 +231,13 @@ Widget buildCvUploadCard({
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.successBg,
+                color: context.statusColors.successContainer,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 S.of(context).uploadedBadge,
-                style: getTextStyle().w600.s12.copyWith(
-                  color: AppColors.successGreen,
+                style: context.textTheme.labelMedium?.copyWith(
+                  color: context.statusColors.success,
                 ),
               ),
             )
@@ -246,13 +245,13 @@ Widget buildCvUploadCard({
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.errorBg,
+                color: context.colors.errorContainer,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 S.of(context).requiredBadge,
-                style: getTextStyle().w600.s12.copyWith(
-                  color: AppColors.errorRed,
+                style: context.textTheme.labelMedium?.copyWith(
+                  color: context.colors.error,
                 ),
               ),
             ),
@@ -276,12 +275,12 @@ Widget buildCvUploadCard({
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 14),
             decoration: BoxDecoration(
-              color: isUploaded ? AppColors.successBg : AppColors.pageBg,
+              color: isUploaded ? context.statusColors.successContainer : context.colors.surface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isUploaded
-                    ? AppColors.successGreen
-                    : AppColors.borderGrey,
+                    ? context.statusColors.success
+                    : context.colors.outline,
               ),
             ),
             child: Column(
@@ -292,8 +291,8 @@ Widget buildCvUploadCard({
                       : Icons.cloud_upload_outlined,
                   size: 28,
                   color: isUploaded
-                      ? AppColors.successGreen
-                      : AppColors.darkNavy,
+                      ? context.statusColors.success
+                      : context.colors.primary,
                 ),
                 8.szH,
                 Text(
@@ -301,7 +300,7 @@ Widget buildCvUploadCard({
                       ? fileName
                       : S.of(context).dragAndDropHint,
                   textAlign: TextAlign.center,
-                  style: getTextStyle().darkNavy.w600.s13,
+                  style: context.textTheme.labelLarge,
                 ),
               ],
             ),

@@ -2,26 +2,26 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/responsive/responsive.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
-import 'package:m_kemet/src/core/widgets/internet_restore_listener.dart';
-import 'package:m_kemet/src/core/widgets/network_error_widget.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
+import 'package:m_kemet/src/core/widgets/connectivity/internet_restore_listener.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/feedback/network_error_widget.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_state.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class SavedCandidatesScreen extends StatefulWidget {
   const SavedCandidatesScreen({super.key});
@@ -67,7 +67,7 @@ class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
       },
       child: AppScaffold(
         safeTop: true,
-        backgroundColor: AppColors.pageBg,
+        backgroundColor: context.colors.surface,
         body: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
@@ -85,7 +85,7 @@ class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
                           child: Text(
                             S.of(context).savedCandidatesTitle,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.w700.s20,
+                            style: context.textTheme.titleLarge,
                           ),
                         ),
                       ],
@@ -105,15 +105,13 @@ class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
                     curr.bookmarkedCandidates,
                   ),
               builder: (context, state) {
-                final savedList = state.bookmarkedCandidates;
+                final isLoading = state.status == BookmarksStatus.loading;
+                final savedList = isLoading
+                    ? SkeletonDummies.candidateList()
+                    : state.bookmarkedCandidates;
 
-                if (state.status == BookmarksStatus.loading) {
-                  return const SliverToBoxAdapter(
-                    child: CandidateListShimmer(),
-                  );
-                }
-
-                if (state.status == BookmarksStatus.failure &&
+                if (!isLoading &&
+                    state.status == BookmarksStatus.failure &&
                     savedList.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
@@ -125,7 +123,7 @@ class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
                   );
                 }
 
-                if (savedList.isEmpty) {
+                if (!isLoading && savedList.isEmpty) {
                   return SliverFillRemaining(
                     hasScrollBody: false,
                     child: Padding(
@@ -139,31 +137,64 @@ class _SavedCandidatesScreenState extends State<SavedCandidatesScreen>
                   );
                 }
 
-                return SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final candidate = savedList[index];
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: index == savedList.length - 1 ? 0 : 14,
-                      ),
-                      child: CandidateCard(
-                        candidate: candidate.copyWith(isSaved: true),
-                        onViewProfile: () {
-                          unawaited(
-                            Go.toNamed(
-                              NamedRoutes.candidateDetail,
-                              arguments: candidate,
+                final isTablet = Responsive.isTabletOrWider(
+                  MediaQuery.sizeOf(context).width,
+                );
+                final rowCount = isTablet
+                    ? (savedList.length + 1) ~/ 2
+                    : savedList.length;
+
+                Widget buildCard(int idx) {
+                  final candidate = savedList[idx];
+                  return CandidateCard(
+                    candidate: candidate.copyWith(isSaved: true),
+                    onViewProfile: () {
+                      unawaited(
+                        Go.toNamed(
+                          NamedRoutes.candidateDetail,
+                          arguments: candidate,
+                        ),
+                      );
+                    },
+                    onToggleSave: () {
+                      context.read<BookmarksBloc>().add(
+                        BookmarksToggleRequested(candidate),
+                      );
+                    },
+                  );
+                }
+
+                return Skeletonizer.sliver(
+                  enabled: isLoading,
+                  child: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final bottomGap = index == rowCount - 1 ? 0.0 : 14.0;
+                      if (!isTablet) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: bottomGap),
+                          child: buildCard(index),
+                        );
+                      }
+
+                      final firstIndex = index * 2;
+                      final secondIndex = firstIndex + 1;
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: bottomGap),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: buildCard(firstIndex)),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: secondIndex < savedList.length
+                                  ? buildCard(secondIndex)
+                                  : const SizedBox.shrink(),
                             ),
-                          );
-                        },
-                        onToggleSave: () {
-                          context.read<BookmarksBloc>().add(
-                            BookmarksToggleRequested(candidate),
-                          );
-                        },
-                      ),
-                    );
-                  }, childCount: savedList.length),
+                          ],
+                        ),
+                      );
+                    }, childCount: rowCount),
+                  ),
                 );
               },
             ),

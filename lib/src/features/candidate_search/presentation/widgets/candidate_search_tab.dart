@@ -1,13 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/shimmer.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
 import 'package:m_kemet/src/features/bookmarks/presentation/bloc/bookmarks_event.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_bloc.dart';
@@ -19,6 +18,7 @@ import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candi
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class CandidateSearchTab extends StatefulWidget {
   final TextEditingController searchController;
@@ -57,9 +57,13 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
     if (!_scrollController.position.hasContentDimensions) return;
 
     if (_isBottom) {
-      context.read<CandidateSearchBloc>().add(
-        const CandidateSearchEvent.loadMoreRequested(),
-      );
+      final bloc = context.read<CandidateSearchBloc>();
+      final state = bloc.state;
+      if (state.status == CandidateSearchStatus.success &&
+          !state.isLoadingMore &&
+          state.hasMore) {
+        bloc.add(const CandidateSearchEvent.loadMoreRequested());
+      }
     }
 
     final shouldShow = _scrollController.offset > 300;
@@ -91,9 +95,10 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
       RefreshIndicator(
         onRefresh: () =>
             context.read<CandidateSearchBloc>().fetch(isRefresh: true),
-        color: AppColors.darkNavy,
+        color: context.colors.primary,
         child: CustomScrollView(
           controller: _scrollController,
+          scrollCacheExtent: const ScrollCacheExtent.pixels(800),
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
@@ -111,7 +116,7 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
                           child: Text(
                             S.of(context).employerSearchTitle,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.w700.s20,
+                            style: context.textTheme.titleLarge,
                           ),
                         ),
                         const NotificationBellButton(),
@@ -153,11 +158,9 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
             prev.isLoadingMore != curr.isLoadingMore ||
             !identical(prev.candidates, curr.candidates),
         builder: (context, state) {
-          if (state.status == CandidateSearchStatus.loading) {
-            return const SliverToBoxAdapter(child: CandidateListShimmer());
-          }
+          final isLoading = state.status == CandidateSearchStatus.loading;
 
-          if (state.status == CandidateSearchStatus.failure) {
+          if (!isLoading && state.status == CandidateSearchStatus.failure) {
             final isNetworkError =
                 state.errorMessage == null ||
                 state.errorMessage!.contains('host lookup') ||
@@ -186,7 +189,7 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
             );
           }
 
-          if (state.candidates.isEmpty) {
+          if (!isLoading && state.candidates.isEmpty) {
             return SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
@@ -197,16 +200,18 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
             );
           }
 
-          final candidates = state.candidates;
+          final candidates = isLoading
+              ? SkeletonDummies.candidateList()
+              : state.candidates;
           final isTablet = Responsive.isTabletOrWider(
             MediaQuery.sizeOf(context).width,
           );
           final rowCount = isTablet
               ? (candidates.length + 1) ~/ 2
               : candidates.length;
-          final showFooter = state.isLoadingMore;
+          final showFooter = !isLoading && state.isLoadingMore;
 
-          return SliverList(
+          final sliverList = SliverList(
             delegate: SliverChildBuilderDelegate((context, index) {
               if (index >= rowCount) {
                 return const Padding(
@@ -230,6 +235,9 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
 
               if (!isTablet) {
                 return Padding(
+                  key: isLoading
+                      ? ValueKey<String>('skeleton-$index')
+                      : ValueKey<String>(candidates[index].id),
                   padding: EdgeInsets.only(bottom: bottomGap),
                   child: _buildCard(candidates[index]),
                 );
@@ -238,6 +246,11 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
               final firstIndex = index * 2;
               final secondIndex = firstIndex + 1;
               return Padding(
+                key: isLoading
+                    ? ValueKey<String>('skeleton-row-$index')
+                    : ValueKey<String>(
+                        '${candidates[firstIndex].id}-${secondIndex < candidates.length ? candidates[secondIndex].id : 'end'}',
+                      ),
                 padding: EdgeInsets.only(bottom: bottomGap),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,6 +267,10 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
               );
             }, childCount: rowCount + (showFooter ? 1 : 0)),
           );
+
+          return isLoading
+              ? Skeletonizer.sliver(child: sliverList)
+              : sliverList;
         },
       );
 
@@ -268,40 +285,53 @@ class _CandidateSearchTabState extends State<CandidateSearchTab> {
     },
   );
 
+  static const Widget _scrollToTopVisual = DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.darkNavy,
+      shape: BoxShape.circle,
+    ),
+    child: SizedBox(
+      width: 46,
+      height: 46,
+      child: Icon(
+        Icons.keyboard_arrow_up_rounded,
+        color: AppColors.whiteColor,
+        size: 28,
+      ),
+    ),
+  );
+
   Widget _buildScrollToTopButton() => ValueListenableBuilder<bool>(
     valueListenable: _showBackToTop,
-    builder: (context, show, child) => PositionedDirectional(
-      bottom: 85,
-      end: 16,
-      child: AnimatedScale(
-        scale: show ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOutBack,
-        child: AnimatedOpacity(
-          opacity: show ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 200),
-          child: Material(
-            color: AppColors.transparentColor,
-            child: InkWell(
-              onTap: show ? _scrollToTop : null,
-              customBorder: const CircleBorder(),
-              child: Container(
-                width: 46,
-                height: 46,
-                decoration: const BoxDecoration(
-                  color: AppColors.darkNavy,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.keyboard_arrow_up_rounded,
-                  color: AppColors.whiteColor,
-                  size: 28,
+    child: _scrollToTopVisual,
+    builder: (context, show, child) {
+      final bottomInset = MediaQuery.paddingOf(context).bottom;
+      return PositionedDirectional(
+        bottom: bottomInset > 0 ? bottomInset : 12,
+        end: 16,
+        child: RepaintBoundary(
+          child: IgnorePointer(
+            ignoring: !show,
+            child: AnimatedScale(
+              scale: show ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutBack,
+              child: AnimatedOpacity(
+                opacity: show ? 1.0 : 0.0,
+                duration: const Duration(milliseconds: 200),
+                child: Material(
+                  color: AppColors.transparentColor,
+                  child: InkWell(
+                    onTap: show ? _scrollToTop : null,
+                    customBorder: const CircleBorder(),
+                    child: child,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

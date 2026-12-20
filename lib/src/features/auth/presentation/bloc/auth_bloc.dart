@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/notification_service.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/forgot_password_usecase.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/get_countries_usecase.dart';
@@ -1008,6 +1008,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         },
         (_) {
           emit(const AuthState(status: AuthStatus.unauthenticated));
+          _syncFcmTokenSafely();
           return true;
         },
       );

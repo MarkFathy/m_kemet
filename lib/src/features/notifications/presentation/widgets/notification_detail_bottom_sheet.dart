@@ -1,13 +1,12 @@
 import 'dart:async';
 
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/src/features/notifications/domain/entities/notification_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,8 +122,8 @@ class NotificationDetailBottomSheet extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: notification.isRead
-                        ? AppColors.chipBg
-                        : AppColors.softBlueBg,
+                        ? context.colors.surfaceContainerLow
+                        : context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(
@@ -145,10 +144,10 @@ class NotificationDetailBottomSheet extends StatelessWidget {
                         notification.isRead
                             ? S.of(context).notificationStatusRead
                             : S.of(context).notificationStatusNew,
-                        style: getTextStyle().w600.s12.copyWith(
+                        style: context.textTheme.labelMedium?.copyWith(
                           color: notification.isRead
-                              ? AppColors.greyColor
-                              : AppColors.darkNavy,
+                              ? context.colors.onSurfaceVariant
+                              : context.colors.primary,
                         ),
                       ),
                     ],
@@ -160,7 +159,7 @@ class NotificationDetailBottomSheet extends StatelessWidget {
             14.szH,
 
             // Title
-            Text(notification.title, style: getTextStyle().darkNavy.w700.s18),
+            Text(notification.title, style: context.textTheme.titleLarge?.copyWith(fontSize: 18)),
 
             8.szH,
 
@@ -178,7 +177,7 @@ class NotificationDetailBottomSheet extends StatelessWidget {
                     child: Text(
                       notification.timeAgo!,
                       overflow: TextOverflow.ellipsis,
-                      style: getTextStyle().greyColor.w400.s12,
+                      style: context.textTheme.bodySmall,
                     ),
                   ),
                 ],
@@ -191,13 +190,13 @@ class NotificationDetailBottomSheet extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.pageBg,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.borderGrey),
+                border: Border.all(color: context.colors.outline),
               ),
               child: Text(
                 notification.body,
-                style: getTextStyle().darkNavy.w400.s14.copyWith(height: 1.6),
+                style: context.textTheme.bodyMedium?.copyWith(height: 1.6),
               ),
             ),
 
@@ -234,7 +233,7 @@ class NotificationDetailBottomSheet extends StatelessWidget {
                       ),
                       child: Text(
                         S.of(context).notificationClose,
-                        style: getTextStyle().greyColor.w600.s14,
+                        style: context.textTheme.titleSmall?.copyWith(color: context.colors.onSurfaceVariant),
                       ),
                     ),
                   ),

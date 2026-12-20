@@ -1,6 +1,5 @@
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/features/onboarding/domain/entities/onboarding_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +37,7 @@ class OnboardingPageItem extends StatelessWidget {
               Text(
                     item.title,
                     textAlign: TextAlign.center,
-                    style: getTextStyle().darkNavy.w700.s28.copyWith(
+                    style: context.textTheme.headlineMedium?.copyWith(
                       height: 1.3,
                     ),
                   )
@@ -52,7 +51,7 @@ class OnboardingPageItem extends StatelessWidget {
               Text(
                     item.subTitle,
                     textAlign: TextAlign.center,
-                    style: getTextStyle().greyColor.w400.s16.copyWith(
+                    style: context.textTheme.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant, 
                       height: 1.5,
                     ),
                   )

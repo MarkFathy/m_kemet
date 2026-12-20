@@ -127,9 +127,10 @@ class AuthRepositoryImpl implements AuthRepository {
       final hasToken =
           result.accessToken != null && result.accessToken!.isNotEmpty;
 
-      // If the backend responded 200 without a token or flagged OTP required,
-      // do NOT persist a session; let the presentation layer drive OTP.
-      if (result.requiresOtp || !hasToken) {
+      // If the backend responded 200 without a token, flagged OTP required,
+      // or returned an unverified user, do NOT persist a session; let the
+      // presentation layer drive OTP verification.
+      if (result.requiresOtp || !hasToken || result.user?.isVerified == false) {
         return Right(result.copyWith(requiresOtp: true));
       }
 
@@ -149,6 +150,20 @@ class AuthRepositoryImpl implements AuthRepository {
             user: user,
           );
         } on Object catch (_) {}
+      }
+
+      if (expectedUserType != null && user == null) {
+        await localDataSource.clearAuthSession();
+        return Left(
+          ServerFailure(
+            ServerException(
+              403,
+              _getMismatchErrorMessage(expectedUserType),
+              null,
+              responseData: const {'local_role_mismatch': true},
+            ),
+          ),
+        );
       }
 
       if (expectedUserType != null &&

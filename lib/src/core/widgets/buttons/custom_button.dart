@@ -1,7 +1,6 @@
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/extensions/context_extension.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomButton extends StatelessWidget {
@@ -28,10 +27,9 @@ class CustomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final finalRadius = borderRadius ?? BorderRadius.circular(AppCircular.r8);
     final isDisabled = onPressed == null && !isLoading;
     final buttonColor = isDisabled
-        ? AppColors.borderGrey
+        ? context.colors.outline
         : (backgroundColor ?? context.colors.primary);
 
     return ConstrainedBox(
@@ -45,33 +43,29 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           backgroundColor: buttonColor,
-          disabledBackgroundColor: AppColors.borderGrey,
-          shadowColor: Colors.transparent,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: finalRadius),
+          disabledBackgroundColor: context.colors.outline,
+          shape: borderRadius != null
+              ? RoundedRectangleBorder(borderRadius: borderRadius!)
+              : null,
         ),
-        child: Container(
-          alignment: Alignment.center,
-          child: isLoading
-              ? AppProgressIndicator.small(
-                  size: 24,
-                  strokeWidth: 2.5,
-                  color: AppColors.whiteColor,
-                )
-              : Text(
-                  text,
-                  textAlign: TextAlign.center,
-                  style:
-                      textStyle ??
-                      context.textTheme.titleMedium?.copyWith(
-                        color: isDisabled
-                            ? AppColors.greyColor
-                            : AppColors.whiteColor,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
-                ),
-        ),
+        child: isLoading
+            ? AppProgressIndicator.small(
+                size: 24,
+                strokeWidth: 2.5,
+                color: context.colors.onPrimary,
+              )
+            : Text(
+                text,
+                textAlign: TextAlign.center,
+                style:
+                    textStyle ??
+                    context.textTheme.titleMedium?.copyWith(
+                      color: isDisabled
+                          ? context.colors.onSurfaceVariant
+                          : context.colors.onPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
       ),
     );
   }

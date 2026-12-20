@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +34,7 @@ class _TermsAndConditionsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppScaffold(
     safeTop: true,
-    backgroundColor: AppColors.pageBg,
+    backgroundColor: context.colors.surface,
     body: Padding(
       padding: const EdgeInsets.symmetric(vertical: AppPadding.pH12),
       child: Column(
@@ -49,7 +48,7 @@ class _TermsAndConditionsView extends StatelessWidget {
               Expanded(
                 child: Text(
                   S.of(context).termsScreenTitle,
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -62,7 +61,7 @@ class _TermsAndConditionsView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.softBlueBg,
+              color: context.colors.secondaryContainer,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(
@@ -76,7 +75,7 @@ class _TermsAndConditionsView extends StatelessWidget {
                 6.szW,
                 Text(
                   S.of(context).termsLastUpdated,
-                  style: getTextStyle().darkNavy.w600.s12,
+                  style: context.textTheme.labelMedium,
                 ),
               ],
             ),
@@ -107,7 +106,7 @@ class _TermsAndConditionsView extends StatelessWidget {
                         12.szH,
                         Text(
                           state.errorMessage!,
-                          style: getTextStyle().darkNavy.w600.s14,
+                          style: context.textTheme.titleSmall,
                           textAlign: TextAlign.center,
                         ),
                         16.szH,
@@ -129,7 +128,7 @@ class _TermsAndConditionsView extends StatelessWidget {
                   return Center(
                     child: Text(
                       S.of(context).noRequestsTitle,
-                      style: getTextStyle().greyColor.w500.s14,
+                      style: context.textTheme.titleSmall?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w500),
                     ),
                   );
                 }
@@ -153,12 +152,12 @@ class _TermsAndConditionsView extends StatelessWidget {
                             children: [
                               Text(
                                 term.title,
-                                style: getTextStyle().darkNavy.w700.s16,
+                                style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                               ),
                               8.szH,
                               Text(
                                 term.desc,
-                                style: getTextStyle().greyColor.w400.s16
+                                style: context.textTheme.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant)
                                     .copyWith(height: 1.6),
                               ),
                             ],

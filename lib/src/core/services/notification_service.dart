@@ -7,13 +7,14 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:m_kemet/firebase_options.dart';
-import 'package:m_kemet/src/core/helpers/cache_service.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/network/api_endpoints.dart';
 import 'package:m_kemet/src/core/network/dio_client.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +48,11 @@ class NotificationService {
   ///
   /// Idempotent so concurrent callers (post-frame bootstrap, auth token sync)
   /// share a single initialization.
-  Future<void> initialize() => _initializing ??= _initialize();
+  Future<void> initialize() =>
+      _initializing ??= _initialize().catchError((Object e, StackTrace st) {
+        _initializing = null;
+        Error.throwWithStackTrace(e, st);
+      });
 
   Future<void> _initialize() async {
     // 1. Initialize Awesome Notifications Channels
@@ -56,7 +61,7 @@ class NotificationService {
         channelKey: channelKey,
         channelName: 'General Notifications',
         channelDescription: 'Notification channel for app updates and alerts',
-        defaultColor: const Color(0xFFF9A825),
+        defaultColor: AppColors.notificationAccent,
         ledColor: Colors.white,
         importance: NotificationImportance.High,
         channelShowBadge: true,
@@ -159,6 +164,17 @@ class NotificationService {
   String? _cachedFcmToken;
   String? _cachedDeviceId;
 
+  /// Generates a cryptographically random persistent device ID.
+  @visibleForTesting
+  static String generateRandomDeviceId({Random? random}) {
+    final rng = random ?? Random.secure();
+    final buffer = StringBuffer('kemet_');
+    for (var i = 0; i < 16; i++) {
+      buffer.write(rng.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
+  }
+
   /// Retrieve or generate a persistent unique Device ID that NEVER changes across restarts.
   Future<String> getDeviceId() async {
     // 1. In-memory cache
@@ -185,25 +201,17 @@ class NotificationService {
       }
     } on Object catch (_) {}
 
-    // 4. Resolve hardware ID from platform
+    // 4. Resolve stable per-device ID from platform (never Android Build.ID,
+    //    which is shared across every device on the same OS build).
     String? hardwareId;
     try {
       final deviceInfo = DeviceInfoPlugin();
-      if (kIsWeb) {
-        final webInfo = await deviceInfo.webBrowserInfo;
-        hardwareId =
-            'web_${webInfo.vendor}_${webInfo.userAgent.hashCode.abs()}';
-      } else if (defaultTargetPlatform == TargetPlatform.android) {
-        final androidInfo = await deviceInfo.androidInfo;
-        hardwareId = androidInfo.id.isNotEmpty
-            ? 'android_${androidInfo.id}'
-            : null;
-      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
         final iosInfo = await deviceInfo.iosInfo;
         hardwareId = iosInfo.identifierForVendor != null
             ? 'ios_${iosInfo.identifierForVendor}'
             : null;
-      } else if (defaultTargetPlatform == TargetPlatform.windows) {
+      } else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
         final winInfo = await deviceInfo.windowsInfo;
         hardwareId = 'win_${winInfo.deviceId.replaceAll(RegExp('[{}]'), '')}';
       }
@@ -211,10 +219,10 @@ class NotificationService {
       debugPrint('[NotificationService] Error reading hardware info: $e');
     }
 
-    // 5. If no hardware ID, generate a unique random ID ONCE
+    // 5. If no stable hardware ID (Android/Web/fallback), generate a random ID ONCE.
     final resolvedId = (hardwareId != null && hardwareId.isNotEmpty)
         ? hardwareId
-        : 'dev_${DateTime.now().millisecondsSinceEpoch}_${Random().nextInt(999999)}';
+        : generateRandomDeviceId();
 
     _cachedDeviceId = resolvedId;
 
@@ -313,6 +321,9 @@ class NotificationService {
     }
     try {
       await initialize();
+      if (_cachedFcmToken != null && _cachedFcmToken!.isNotEmpty) {
+        return _cachedFcmToken;
+      }
       final messaging = FirebaseMessaging.instance;
       final tokenFuture = messaging.onRegistered.first
           .then<String?>((token) => token)
@@ -395,6 +406,11 @@ class NotificationService {
     }
 
     consumePendingNotificationRoute();
+  }
+
+  /// Drops any pending notification route (for example when logged out).
+  void clearPendingNotificationRoute() {
+    _pendingNotificationRoute = null;
   }
 
   /// Consume pending notification route after splash animation

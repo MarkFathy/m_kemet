@@ -1,10 +1,9 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/app_progress_indicator.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/feedback/app_progress_indicator.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,14 +72,14 @@ class _CountrySelectionBottomSheetState
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
+                  color: AppColors.switchActiveTrack,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               12.szH,
               Text(
                 S.of(context).currentCountryLabel,
-                style: getTextStyle().darkNavy.w700.s18,
+                style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
               ),
               16.szH,
 
@@ -109,7 +108,7 @@ class _CountrySelectionBottomSheetState
                       ? Center(
                           child: Text(
                             S.of(context).noCountryFound,
-                            style: getTextStyle().greyColor.w400.s14,
+                            style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                           ),
                         )
                       : ListView.builder(
@@ -134,8 +133,8 @@ class _CountrySelectionBottomSheetState
                               title: Text(
                                 country.name,
                                 style: isSelected
-                                    ? getTextStyle().darkNavy.w700.s15
-                                    : getTextStyle().darkNavy.w500.s15,
+                                    ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                                    : context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, fontSize: 15),
                               ),
                               trailing: isSelected
                                   ? const Icon(

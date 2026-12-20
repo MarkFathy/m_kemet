@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CompanyProfileHeaderCard extends StatelessWidget {
@@ -28,9 +27,9 @@ class CompanyProfileHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Row(
         children: [
@@ -55,7 +54,7 @@ class CompanyProfileHeaderCard extends StatelessWidget {
                         companyName.isNotEmpty
                             ? companyName
                             : S.of(context).companyAccount,
-                        style: getTextStyle().darkNavy.w600.s16,
+                        style: context.textTheme.titleMedium,
                       ),
                     ),
                     if (isVerified || status == 'active') ...[
@@ -69,7 +68,7 @@ class CompanyProfileHeaderCard extends StatelessWidget {
                   ],
                 ),
                 4.szH,
-                Text(subtitleText, style: getTextStyle().greyColor.w400.s13),
+                Text(subtitleText, style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400)),
               ],
             ),
           ),

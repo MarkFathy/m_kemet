@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/image_widgets/video_thumbnail_preview.dart';
-import 'package:m_kemet/src/core/widgets/video_preview_modal.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/media/video_preview_modal.dart';
+import 'package:m_kemet/src/core/widgets/media/video_thumbnail_preview.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CandidateVideoCard extends StatelessWidget {
@@ -29,16 +28,16 @@ class CandidateVideoCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: context.colors.onPrimary,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderGrey),
+              border: Border.all(color: context.colors.outline),
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlueBg,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
@@ -54,12 +53,12 @@ class CandidateVideoCard extends StatelessWidget {
                     children: [
                       Text(
                         S.of(context).candidateVideoTitle,
-                        style: getTextStyle().darkNavy.w600.s16,
+                        style: context.textTheme.titleMedium,
                       ),
                       3.szH,
                       Text(
                         S.of(context).noCandidateVideo,
-                        style: getTextStyle().greyColor.w400.s13,
+                        style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
                       ),
                     ],
                   ),
@@ -78,7 +77,7 @@ class CandidateVideoCard extends StatelessWidget {
       children: [
         Text(
           S.of(context).candidateVideoTitle,
-          style: getTextStyle().darkNavy.w600.s16,
+          style: context.textTheme.titleMedium,
         ),
         10.szH,
         Material(
@@ -117,7 +116,7 @@ class CandidateVideoCard extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: AppColors.darkNavy.withValues(
+                                color: context.colors.primary.withValues(
                                   alpha: 0.9,
                                 ),
                                 shape: BoxShape.circle,
@@ -149,7 +148,7 @@ class CandidateVideoCard extends StatelessWidget {
                                   6.szW,
                                   Text(
                                     S.of(context).tapToWatchVideo,
-                                    style: getTextStyle().whiteColor.w600.s12,
+                                    style: context.textTheme.labelMedium?.copyWith(color: context.colors.onPrimary),
                                   ),
                                 ],
                               ),

@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/notification_service.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/view/request_status_screen.dart';
@@ -63,20 +62,20 @@ class _JobSeekerRequestStatusTileState
           final RequestApprovalStatus initialStatusEnum;
 
           if (statusStr == 'approved') {
-            statusColor = AppColors.successGreen;
-            statusBgColor = AppColors.successBg;
+            statusColor = context.statusColors.success;
+            statusBgColor = context.statusColors.successContainer;
             statusIcon = Icons.check_circle_rounded;
             statusLabel = S.of(context).statusApproved;
             initialStatusEnum = RequestApprovalStatus.approved;
           } else if (statusStr == 'rejected') {
-            statusColor = AppColors.errorRed;
-            statusBgColor = AppColors.errorBg;
+            statusColor = context.colors.error;
+            statusBgColor = context.colors.errorContainer;
             statusIcon = Icons.cancel_rounded;
             statusLabel = S.of(context).statusRejected;
             initialStatusEnum = RequestApprovalStatus.rejected;
           } else {
-            statusColor = AppColors.warningAmber;
-            statusBgColor = AppColors.warningBg;
+            statusColor = context.statusColors.warning;
+            statusBgColor = context.statusColors.warningContainer;
             statusIcon = Icons.hourglass_top_rounded;
             statusLabel = S.of(context).statusPending;
             initialStatusEnum = RequestApprovalStatus.pending;
@@ -98,9 +97,9 @@ class _JobSeekerRequestStatusTileState
               duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.whiteColor,
+                color: context.colors.onPrimary,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.borderGrey),
+                border: Border.all(color: context.colors.outline),
               ),
               child: Row(
                 children: [
@@ -123,7 +122,7 @@ class _JobSeekerRequestStatusTileState
                             Flexible(
                               child: Text(
                                 S.of(context).requestStatusScreenTitle,
-                                style: getTextStyle().darkNavy.w600.s16,
+                                style: context.textTheme.titleMedium,
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -140,7 +139,7 @@ class _JobSeekerRequestStatusTileState
                               ),
                               child: Text(
                                 statusLabel,
-                                style: getTextStyle().w600.s12.copyWith(
+                                style: context.textTheme.labelMedium?.copyWith(
                                   color: statusColor,
                                 ),
                               ),
@@ -150,7 +149,7 @@ class _JobSeekerRequestStatusTileState
                         4.szH,
                         Text(
                           S.of(context).requestStatusTileSubtitle,
-                          style: getTextStyle().greyColor.w400.s13,
+                          style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400),
                         ),
                       ],
                     ),

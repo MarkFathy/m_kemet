@@ -2,21 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_back_button.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/custom_snack_bar.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/custom_pin_input.dart';
+import 'package:m_kemet/src/core/widgets/feedback/custom_snack_bar.dart';
+import 'package:m_kemet/src/core/widgets/inputs/custom_pin_input.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/auth/domain/usecases/reset_password_usecase.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
@@ -349,7 +347,7 @@ class _OtpVerificationViewState extends State<_OtpVerificationView>
         return AppScaffold(
           safeTop: true,
           maxContentWidth: Responsive.formMaxWidth,
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: context.colors.surface,
           body: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.symmetric(vertical: AppPadding.pH12),
@@ -370,28 +368,28 @@ class _OtpVerificationViewState extends State<_OtpVerificationView>
                 // Title & Subtitle
                 Text(
                   S.of(context).otpTitle,
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                 ),
 
                 6.szH,
 
                 Text(
                   S.of(context).otpSubtitle,
-                  style: getTextStyle().greyColor.w400.s16.copyWith(
+                  style: context.textTheme.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant, 
                     height: 1.5,
                   ),
                 ),
 
                 if (_email.isNotEmpty) ...[
                   4.szH,
-                  Text(_email, style: getTextStyle().darkNavy.w600.s15),
+                  Text(_email, style: context.textTheme.titleMedium?.copyWith(fontSize: 15)),
                 ],
 
                 8.szH,
 
                 Text(
                   S.of(context).otpSpamHint,
-                  style: getTextStyle().greyColor.w400.s13.copyWith(
+                  style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400, 
                     height: 1.4,
                   ),
                 ),

@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:m_kemet/src/core/network/api_endpoints.dart';
-import 'package:m_kemet/src/core/network/auth_interceptor.dart';
-import 'package:m_kemet/src/core/network/error_interceptor.dart';
-import 'package:m_kemet/src/core/network/stability_interceptor.dart';
+import 'package:m_kemet/src/core/network/interceptors/auth_interceptor.dart';
+import 'package:m_kemet/src/core/network/interceptors/error_interceptor.dart';
+import 'package:m_kemet/src/core/network/interceptors/stability_interceptor.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 /// Central Dio HTTP client for the app.
@@ -68,13 +68,5 @@ class DioClient {
         (match) => '${match[1]}"***"',
       ),
     );
-  }
-
-  /// Re-attaches [interceptor] when Dio was constructed before the service
-  /// locator registered it. Idempotent.
-  void attachStabilityInterceptor(StabilityInterceptor interceptor) {
-    if (dio.interceptors.every((i) => i is! StabilityInterceptor)) {
-      dio.interceptors.insert(0, interceptor);
-    }
   }
 }

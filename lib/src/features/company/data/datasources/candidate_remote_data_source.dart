@@ -6,7 +6,6 @@ import 'package:m_kemet/src/features/company/data/models/company_contact_request
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 
 abstract class CandidateRemoteDataSource {
-  Future<CandidateEntity> toggleSaveCandidate(String candidateId);
   Future<CandidateEntity> getCandidateDetail(String candidateId);
   Future<Map<String, dynamic>> sendContactRequest(String candidateId);
   Future<List<CompanyContactRequestModel>> getCompanyContactRequests();
@@ -51,32 +50,6 @@ class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
       }
     }
     throw const ServerException(500, 'Invalid response from server', null);
-  }
-
-  @override
-  Future<CandidateEntity> toggleSaveCandidate(String candidateId) async {
-    final response = await _dioClient.dio.post<dynamic>(
-      ApiEndpoints.jobSeekerBookmark(candidateId),
-    );
-
-    var isBookmarked = false;
-    final body = response.data;
-    if (body is Map<String, dynamic>) {
-      final data = body['data'];
-      if (data is Map<String, dynamic> && data['is_bookmarked'] is bool) {
-        isBookmarked = data['is_bookmarked'] as bool;
-      } else if (body['message']?.toString().toLowerCase().contains('added') ??
-          false) {
-        isBookmarked = true;
-      }
-    }
-
-    return CandidateEntity(
-      id: candidateId,
-      name: '',
-      profession: '',
-      isSaved: isBookmarked,
-    );
   }
 
   @override

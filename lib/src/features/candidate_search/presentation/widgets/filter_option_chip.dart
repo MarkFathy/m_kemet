@@ -1,6 +1,4 @@
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FilterOptionChip extends StatelessWidget {
@@ -30,18 +28,18 @@ class FilterOptionChip extends StatelessWidget {
           vertical: isExpanded ? 10 : 8,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.darkNavy : AppColors.chipBg,
+          color: isSelected ? context.colors.primary : context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isSelected ? AppColors.darkNavy : AppColors.borderGrey,
+            color: isSelected ? context.colors.primary : context.colors.outline,
           ),
         ),
         child: Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: getTextStyle().s13.copyWith(
-            color: isSelected ? AppColors.whiteColor : AppColors.darkNavy,
+          style: context.textTheme.labelLarge?.copyWith(
+            color: isSelected ? context.colors.onPrimary : context.colors.primary,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),

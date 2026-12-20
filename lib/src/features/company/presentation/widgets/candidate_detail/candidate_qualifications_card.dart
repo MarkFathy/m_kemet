@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +10,12 @@ class CandidateQualificationsCard extends StatelessWidget {
 
   const CandidateQualificationsCard({super.key, required this.candidate});
 
-  Widget _buildDetailRow(String title, String value, {bool isLast = false}) =>
+  Widget _buildDetailRow(
+    BuildContext context,
+    String title,
+    String value, {
+    bool isLast = false,
+  }) =>
       Column(
         children: [
           Padding(
@@ -22,7 +26,7 @@ class CandidateQualificationsCard extends StatelessWidget {
               children: [
                 Flexible(
                   flex: 2,
-                  child: Text(title, style: getTextStyle().greyColor.w400.s13),
+                  child: Text(title, style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w400)),
                 ),
                 12.szW,
                 Expanded(
@@ -30,7 +34,7 @@ class CandidateQualificationsCard extends StatelessWidget {
                   child: Text(
                     value,
                     textAlign: TextAlign.end,
-                    style: getTextStyle().darkNavy.w600.s13,
+                    style: context.textTheme.labelLarge,
                   ),
                 ),
               ],
@@ -86,20 +90,20 @@ class CandidateQualificationsCard extends StatelessWidget {
         if (candidate.bio.isNotEmpty) ...[
           Text(
             S.of(context).candidateBioTitle,
-            style: getTextStyle().darkNavy.w600.s16,
+            style: context.textTheme.titleMedium,
           ),
           10.szH,
           Container(
             padding: const EdgeInsets.all(16),
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: context.colors.onPrimary,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderGrey),
+              border: Border.all(color: context.colors.outline),
             ),
             child: Text(
               candidate.bio,
-              style: getTextStyle().darkNavy.w400.s14.copyWith(height: 1.6),
+              style: context.textTheme.bodyMedium?.copyWith(height: 1.6),
             ),
           ),
           20.szH,
@@ -109,20 +113,21 @@ class CandidateQualificationsCard extends StatelessWidget {
         if (rows.isNotEmpty) ...[
           Text(
             S.of(context).candidateDetailsTitle,
-            style: getTextStyle().darkNavy.w600.s16,
+            style: context.textTheme.titleMedium,
           ),
           10.szH,
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor,
+              color: context.colors.onPrimary,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.borderGrey),
+              border: Border.all(color: context.colors.outline),
             ),
             child: Column(
               children: List.generate(rows.length, (index) {
                 final row = rows[index];
                 return _buildDetailRow(
+                  context,
                   row.key,
                   row.value,
                   isLast: index == rows.length - 1,

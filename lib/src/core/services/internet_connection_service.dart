@@ -534,6 +534,9 @@ class InternetConnectionService
       _lastSlowHttpAt = null;
       _slowHttpDecayTimer?.cancel();
       _slowHttpDecayTimer = null;
+      if (_currentState == NetworkState.connected) {
+        _scheduleNext();
+      }
     }
     _applyStability();
   }

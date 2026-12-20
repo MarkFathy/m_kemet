@@ -12,14 +12,6 @@ class CandidateRepositoryImpl implements CandidateRepository {
   CandidateRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, CandidateEntity>> toggleSaveCandidate(
-    String candidateId,
-  ) => safeApiCall(
-    () => remoteDataSource.toggleSaveCandidate(candidateId),
-    fallbackMessage: 'Failed to update bookmark',
-  );
-
-  @override
   Future<Either<Failure, CandidateEntity>> getCandidateDetail(
     String candidateId,
   ) => safeApiCall(

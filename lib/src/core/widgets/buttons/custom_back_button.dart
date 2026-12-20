@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:m_kemet/src/config/res/color_manager.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +24,7 @@ class CustomBackButton extends StatelessWidget {
         },
     icon: Icon(
       Icons.arrow_back_ios_new_rounded,
-      color: color ?? AppColors.darkNavy,
+      color: color ?? Theme.of(context).iconTheme.color,
       size: size ?? 20,
     ),
   );

@@ -47,6 +47,7 @@ class _FakeAuthLocalDataSource implements AuthLocalDataSource {
 class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   final _FakeAuthLocalDataSource local;
   bool failDelete = false;
+  bool failGetProfile = false;
   UserEntity? profileUser;
   AuthEntity loginResult = const AuthEntity(
     accessToken: 'tok_123',
@@ -75,6 +76,9 @@ class _FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   @override
   Future<UserEntity> getProfile() async {
     local.events.add('getProfile:${local.savedToken}');
+    if (failGetProfile) {
+      throw const ServerException(500, 'Server error', null);
+    }
     if (local.savedToken == null) {
       throw const UnauthorizedException(401, 'Unauthenticated', null);
     }
@@ -269,6 +273,68 @@ void main() {
           (entity) => expect(entity.requiresOtp, isTrue),
         );
         expect(local.saveCount, 0);
+      },
+    );
+
+    test(
+      'login returns requiresOtp=true and does NOT save session when user.isVerified is false',
+      () async {
+        final local = _FakeAuthLocalDataSource();
+        final remote = _FakeAuthRemoteDataSource(local)
+          ..loginResult = const AuthEntity(
+            accessToken: 'tok_unverified',
+            user: UserEntity(
+              id: '9',
+              name: 'Unverified',
+              email: 'u@example.com',
+              userType: UserType.jobSeeker,
+            ),
+          );
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
+        );
+
+        final result = await repo.login(
+          email: 'u@example.com',
+          password: 'Password123#',
+          expectedUserType: UserType.jobSeeker,
+        );
+
+        expect(result.isRight(), isTrue);
+        result.fold(
+          (_) => fail('expected Right'),
+          (entity) => expect(entity.requiresOtp, isTrue),
+        );
+        expect(local.saveCount, 0);
+        expect(local.savedToken, isNull);
+      },
+    );
+
+    test(
+      'login clears session and returns Left when user is null, getProfile fails, and expectedUserType is set',
+      () async {
+        final local = _FakeAuthLocalDataSource();
+        final remote = _FakeAuthRemoteDataSource(local)
+          ..failGetProfile = true
+          ..loginResult = const AuthEntity(
+            accessToken: 'tok_no_user',
+            refreshToken: 'ref_no_user',
+          );
+        final repo = AuthRepositoryImpl(
+          remoteDataSource: remote,
+          localDataSource: local,
+        );
+
+        final result = await repo.login(
+          email: 'company@example.com',
+          password: 'Password123#',
+          expectedUserType: UserType.employer,
+        );
+
+        expect(result.isLeft(), isTrue);
+        expect(local.clearCount, 1);
+        expect(local.savedToken, isNull);
       },
     );
   });

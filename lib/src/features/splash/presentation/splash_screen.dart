@@ -3,16 +3,15 @@ import 'dart:async';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:m_kemet/gen/assets.gen.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/di/service_locator.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/navigation/named_routes.dart';
 import 'package:m_kemet/src/core/navigation/navigator.dart';
 import 'package:m_kemet/src/core/services/notification_service.dart';
-import 'package:m_kemet/src/core/services/service_locator/service_locator.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/src/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +32,8 @@ class _SplashScreenState extends State<SplashScreen> {
     unawaited(_start());
   }
 
+  bool _resolvedIsLoggedIn = false;
+
   Future<void> _start() async {
     final destination = _resolveDestination();
     try {
@@ -45,25 +46,38 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
       final resolved = await destination;
       await Go.offAllNamed(resolved.route, arguments: resolved.tabIndex);
+    } on Object catch (_) {
+      if (!mounted) return;
+      await Go.offAllNamed(NamedRoutes.userTypeSelection);
     } finally {
       _finishSplash();
     }
   }
 
   void _finishSplash() {
-    sl<NotificationService>()
-      ..isSplashActive = false
-      ..consumePendingNotificationRoute();
+    final notifications = sl<NotificationService>()..isSplashActive = false;
+    if (_resolvedIsLoggedIn) {
+      notifications.consumePendingNotificationRoute();
+    } else {
+      notifications.clearPendingNotificationRoute();
+    }
   }
 
   Future<({NamedRoutes route, int? tabIndex})> _resolveDestination() async {
-    final isLoggedIn = await SessionManager.isLoggedIn();
-    if (isLoggedIn) {
-      final userType = await SessionManager.getUserType();
-      if (userType == 'employer') {
-        return (route: NamedRoutes.companyMain, tabIndex: null);
+    var isLoggedIn = false;
+    try {
+      isLoggedIn = await SessionManager.isLoggedIn();
+      _resolvedIsLoggedIn = isLoggedIn;
+      if (isLoggedIn) {
+        final userType = await SessionManager.getUserType();
+        if (userType == 'employer') {
+          return (route: NamedRoutes.companyMain, tabIndex: null);
+        }
+        return await SessionManager.getJobSeekerRouteDestination();
       }
-      return SessionManager.getJobSeekerRouteDestination();
+    } on Object catch (_) {
+      _resolvedIsLoggedIn = false;
+      return (route: NamedRoutes.userTypeSelection, tabIndex: null);
     }
 
     var isOnboardingCompleted = false;
@@ -105,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen> {
             Text(
                   S.of(context).splashTitle,
                   textAlign: TextAlign.center,
-                  style: getTextStyle().whiteColor.w700.s20,
+                  style: context.textTheme.titleLarge?.copyWith(color: AppColors.whiteColor),
                 )
                 .animate()
                 .fadeIn(delay: 600.ms, duration: 900.ms, curve: Curves.easeIn)

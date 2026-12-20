@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/app_sizes.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/app_sizes.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:m_kemet/src/features/auth/presentation/bloc/auth_state.dart';
 import 'package:m_kemet/src/features/company/presentation/widgets/profile/company_profile_details_card.dart';
@@ -41,13 +40,13 @@ class ProfileTab extends StatelessWidget {
                 Text(
                   authState.errorMessage ?? S.of(context).profileLoadError,
                   textAlign: TextAlign.center,
-                  style: getTextStyle().darkNavy.w600.s14,
+                  style: context.textTheme.titleSmall,
                 ),
                 16.szH,
                 ElevatedButton(
                   onPressed: () => context.read<AuthBloc>().getProfile(),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.darkNavy,
+                    backgroundColor: context.colors.primary,
                     elevation: 0,
                     minimumSize: const Size(160, 44),
                     shape: RoundedRectangleBorder(
@@ -56,7 +55,7 @@ class ProfileTab extends StatelessWidget {
                   ),
                   child: Text(
                     S.of(context).retryAction,
-                    style: getTextStyle().whiteColor.w600.s14,
+                    style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary),
                   ),
                 ),
               ],
@@ -78,7 +77,7 @@ class ProfileTab extends StatelessWidget {
 
       return RefreshIndicator(
         onRefresh: () => context.read<AuthBloc>().getProfile(),
-        color: AppColors.darkNavy,
+        color: context.colors.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
@@ -89,7 +88,7 @@ class ProfileTab extends StatelessWidget {
             children: [
               Text(
                 S.of(context).employerProfileTitle,
-                style: getTextStyle().darkNavy.w700.s20,
+                style: context.textTheme.titleLarge,
               ),
               16.szH,
 

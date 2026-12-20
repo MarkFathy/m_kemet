@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/confirm_action_bottom_sheet.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/sheets/confirm_action_bottom_sheet.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/company_detail_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,8 +39,8 @@ class CompanyDetailActionBar extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: null,
                 style: ElevatedButton.styleFrom(
-                  disabledBackgroundColor: AppColors.successBg,
-                  disabledForegroundColor: AppColors.successGreen,
+                  disabledBackgroundColor: context.statusColors.successContainer,
+                  disabledForegroundColor: context.statusColors.success,
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
                     horizontal: 12,
@@ -50,7 +49,7 @@ class CompanyDetailActionBar extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                     side: BorderSide(
-                      color: AppColors.successGreen.withValues(alpha: 0.4),
+                      color: context.statusColors.success.withValues(alpha: 0.4),
                       width: 1.2,
                     ),
                   ),
@@ -70,8 +69,8 @@ class CompanyDetailActionBar extends StatelessWidget {
                         S.of(context).appliedToCompanyLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: getTextStyle().w700.s14.copyWith(
-                          color: AppColors.successGreen,
+                        style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, 
+                          color: context.statusColors.success,
                         ),
                       ),
                     ),
@@ -88,10 +87,10 @@ class CompanyDetailActionBar extends StatelessWidget {
                   ? null
                   : () => _showApplyBottomSheet(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.darkNavy,
-                foregroundColor: AppColors.whiteColor,
-                disabledBackgroundColor: AppColors.softBlueBg,
-                disabledForegroundColor: AppColors.darkNavy,
+                backgroundColor: context.colors.primary,
+                foregroundColor: context.colors.onPrimary,
+                disabledBackgroundColor: context.colors.secondaryContainer,
+                disabledForegroundColor: context.colors.primary,
                 padding: const EdgeInsets.symmetric(
                   vertical: 14,
                   horizontal: 12,
@@ -114,7 +113,7 @@ class CompanyDetailActionBar extends StatelessWidget {
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               AppColors.darkNavy,
                             ),
-                            backgroundColor: AppColors.skyBlue.withValues(
+                            backgroundColor: context.colors.tertiary.withValues(
                               alpha: 0.35,
                             ),
                           ),
@@ -125,7 +124,7 @@ class CompanyDetailActionBar extends StatelessWidget {
                             S.of(context).applyingToCompany,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: getTextStyle().darkNavy.w700.s14,
+                            style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -134,7 +133,7 @@ class CompanyDetailActionBar extends StatelessWidget {
                       S.of(context).applyToCompanyAction,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: getTextStyle().whiteColor.w700.s14,
+                      style: context.textTheme.titleSmall?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                     ),
             ),
           );
@@ -149,10 +148,10 @@ class CompanyDetailActionBar extends StatelessWidget {
     final normalizedStatus = approvalStatus?.toLowerCase().trim();
     final isRejected = normalizedStatus == 'rejected';
     final isFormApproved = normalizedStatus == 'approved';
-    final bgColor = isRejected ? AppColors.errorBg : AppColors.warningBg;
+    final bgColor = isRejected ? context.colors.errorContainer : context.statusColors.warningContainer;
     final accentColor = isRejected
-        ? AppColors.errorRed
-        : AppColors.warningAmber;
+        ? context.colors.error
+        : context.statusColors.warning;
     final icon = isRejected
         ? Icons.cancel_outlined
         : Icons.hourglass_top_rounded;
@@ -180,7 +179,7 @@ class CompanyDetailActionBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.whiteColor.withValues(alpha: 0.7),
+              color: context.colors.onPrimary.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(icon, color: accentColor, size: 20),
@@ -192,12 +191,12 @@ class CompanyDetailActionBar extends StatelessWidget {
               children: [
                 Text(
                   s.cannotApplyTitle,
-                  style: getTextStyle().w700.s14.copyWith(color: accentColor),
+                  style: context.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: accentColor),
                 ),
                 4.szH,
                 Text(
                   subtitle,
-                  style: getTextStyle().darkNavy.w500.s13.copyWith(
+                  style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500, 
                     height: 1.45,
                   ),
                 ),
@@ -215,13 +214,13 @@ class CompanyDetailActionBar extends StatelessWidget {
     showConfirmActionBottomSheet(
       context,
       icon: Icons.assignment_turned_in_rounded,
-      iconBgColor: AppColors.softBlueBg,
-      iconColor: AppColors.darkNavy,
+      iconBgColor: context.colors.secondaryContainer,
+      iconColor: context.colors.primary,
       title: s.confirmApplyTitle,
       message: s.confirmApplyMessage,
       cancelLabel: s.cancel,
       confirmLabel: s.confirmSendAction,
-      confirmColor: AppColors.darkNavy,
+      confirmColor: context.colors.primary,
       onConfirm: bloc.applyToCompany,
     );
   }

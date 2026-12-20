@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/src/core/network/stability_interceptor.dart';
+import 'package:m_kemet/src/core/network/interceptors/stability_interceptor.dart';
 import 'package:m_kemet/src/core/services/internet_connection_service.dart';
 
 class _FakeService implements IInternetConnectionService {

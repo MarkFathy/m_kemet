@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/status_badge.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/status_badge.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/request_status/application_timeline_step.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,9 +16,9 @@ class PendingStatusCard extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey),
+      border: Border.all(color: context.colors.outline),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,7 +28,7 @@ class PendingStatusCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.warningBg,
+                color: context.statusColors.warningContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
@@ -44,8 +43,8 @@ class PendingStatusCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: StatusBadge(
                   label: S.of(context).statusPending,
-                  color: AppColors.warningAmber,
-                  bgColor: AppColors.warningBg,
+                  color: context.statusColors.warning,
+                  bgColor: context.statusColors.warningContainer,
                 ),
               ),
             ),
@@ -54,20 +53,20 @@ class PendingStatusCard extends StatelessWidget {
         16.szH,
         Text(
           S.of(context).pendingHeaderTitle,
-          style: getTextStyle().darkNavy.w700.s18,
+          style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
         ),
         8.szH,
         Text(
           S.of(context).pendingHeaderDesc,
-          style: getTextStyle().greyColor.w400.s14.copyWith(height: 1.5),
+          style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant, height: 1.5),
         ),
         20.szH,
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.pageBg,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderGrey),
+            border: Border.all(color: context.colors.outline),
           ),
           child: Column(
             children: [
@@ -101,13 +100,14 @@ class PendingStatusCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.softBlueBg,
+            color: context.colors.secondaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
             children: [
               if (requestId != null) ...[
                 _buildInfoRow(
+                  context,
                   icon: Icons.tag_rounded,
                   label: S.of(context).requestIdLabel,
                   value: '#$requestId',
@@ -115,6 +115,7 @@ class PendingStatusCard extends StatelessWidget {
                 const Divider(height: 16, color: AppColors.borderGrey),
               ],
               _buildInfoRow(
+                context,
                 icon: Icons.timer_outlined,
                 label: S.of(context).estimatedTimeLabel,
                 value: S.of(context).estimatedTimeValue,
@@ -126,21 +127,22 @@ class PendingStatusCard extends StatelessWidget {
     ),
   );
 
-  Widget _buildInfoRow({
+  Widget _buildInfoRow(
+    BuildContext context, {
     required IconData icon,
     required String label,
     required String value,
   }) => Row(
     children: [
-      Icon(icon, size: 16, color: AppColors.darkNavy),
+      Icon(icon, size: 16, color: context.colors.primary),
       8.szW,
-      Expanded(child: Text(label, style: getTextStyle().greyColor.w500.s13)),
+      Expanded(child: Text(label, style: context.textTheme.labelLarge?.copyWith(color: context.colors.onSurfaceVariant, fontWeight: FontWeight.w500))),
       8.szW,
       Flexible(
         child: Text(
           value,
           textAlign: TextAlign.end,
-          style: getTextStyle().darkNavy.w700.s13,
+          style: context.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
     ],

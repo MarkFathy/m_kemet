@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/profile_detail_row.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/profile_detail_row.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,8 +19,8 @@ class CompanyDetailInfoCard extends StatelessWidget {
           company.profession!.name.trim().isNotEmpty)
         _DetailRowData(
           icon: Icons.work_outline_rounded,
-          iconColor: AppColors.darkNavy,
-          bgColor: AppColors.softBlueBg,
+          iconColor: context.colors.primary,
+          bgColor: context.colors.secondaryContainer,
           label: s.companyProfessionLabel,
           value: company.profession!.name.trim(),
         ),
@@ -29,32 +28,32 @@ class CompanyDetailInfoCard extends StatelessWidget {
           company.profession!.category!.trim().isNotEmpty)
         _DetailRowData(
           icon: Icons.category_outlined,
-          iconColor: AppColors.steelBlue,
-          bgColor: AppColors.chipBg,
+          iconColor: context.colors.secondary,
+          bgColor: context.colors.surfaceContainerLow,
           label: s.companyCategoryLabel,
           value: company.profession!.category!.trim(),
         ),
       if (company.formattedSalary != null)
         _DetailRowData(
           icon: Icons.payments_outlined,
-          iconColor: AppColors.successGreen,
-          bgColor: AppColors.successBg,
+          iconColor: context.statusColors.success,
+          bgColor: context.statusColors.successContainer,
           label: s.companySalaryLabel,
           value: company.formattedSalary!,
         ),
       if (company.age != null && company.age!.trim().isNotEmpty)
         _DetailRowData(
           icon: Icons.person_outline_rounded,
-          iconColor: AppColors.warningAmber,
-          bgColor: AppColors.warningBg,
+          iconColor: context.statusColors.warning,
+          bgColor: context.statusColors.warningContainer,
           label: s.companyRequiredAgeLabel,
           value: _formatAge(context, company.age!.trim()),
         ),
       if (company.industry != null && company.industry!.trim().isNotEmpty)
         _DetailRowData(
           icon: Icons.domain_outlined,
-          iconColor: AppColors.darkNavy,
-          bgColor: AppColors.softBlueBg,
+          iconColor: context.colors.primary,
+          bgColor: context.colors.secondaryContainer,
           label: s.companyIndustryLabel,
           value: company.industry!.trim(),
         ),
@@ -65,16 +64,16 @@ class CompanyDetailInfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             s.companyOpportunityDetailsTitle,
-            style: getTextStyle().darkNavy.w700.s16,
+            style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           14.szH,
           for (var i = 0; i < rows.length; i++) ...[

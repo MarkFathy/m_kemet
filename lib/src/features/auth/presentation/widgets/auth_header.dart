@@ -1,5 +1,4 @@
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,12 +21,12 @@ class AuthHeader extends StatelessWidget {
       if (trailing != null) ...[trailing!, 20.szH],
       Text(
         title,
-        style: getTextStyle().darkNavy.w700.s28.copyWith(height: 1.3),
+        style: context.textTheme.headlineMedium?.copyWith(height: 1.3),
       ),
       8.szH,
       Text(
         subtitle,
-        style: getTextStyle().greyColor.w400.s16.copyWith(height: 1.5),
+        style: context.textTheme.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant, height: 1.5),
       ),
     ],
   );

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:m_kemet/src/core/helpers/arabic_text.dart';
 import 'package:m_kemet/src/features/company/data/datasources/candidate_local_data_source.dart';
 import 'package:m_kemet/src/features/company/data/models/company_contact_request_model.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
@@ -72,7 +71,6 @@ class CandidateDetailBloc
       dataSource.isCandidateContactRequested(candidate.id) ||
       (candidate.userId != null &&
           dataSource.isCandidateContactRequested('${candidate.userId}')) ||
-      dataSource.isCandidateContactRequested(candidate.name) ||
       candidate.isContactRequested;
 
   static String? _getInitialStatusLabel(
@@ -80,7 +78,9 @@ class CandidateDetailBloc
     CandidateEntity candidate,
   ) =>
       dataSource.getCachedContactStatus(candidate.id) ??
-      dataSource.getCachedContactStatus(candidate.name) ??
+      (candidate.userId != null
+          ? dataSource.getCachedContactStatus('${candidate.userId}')
+          : null) ??
       (candidate.isContactRequested ? candidate.contactRequestStatus : null);
 
   bool _isLocallyRequested(
@@ -90,19 +90,16 @@ class CandidateDetailBloc
       localDataSource.isCandidateContactRequested(candidate.id) ||
       (candidate.userId != null &&
           localDataSource.isCandidateContactRequested('${candidate.userId}')) ||
-      localDataSource.isCandidateContactRequested(candidate.name) ||
-      localDataSource.isCandidateContactRequested(detailedCandidate.name);
+      (detailedCandidate.userId != null &&
+          localDataSource.isCandidateContactRequested(
+            '${detailedCandidate.userId}',
+          ));
 
   Future<void> _saveAllCandidateCache(
     CandidateEntity candidate,
     String label,
   ) async {
     await localDataSource.cacheCandidateContactRequest(candidate.id, label);
-    await localDataSource.cacheCandidateContactRequest(
-      state.candidate.name,
-      label,
-    );
-    await localDataSource.cacheCandidateContactRequest(candidate.name, label);
     if (candidate.userId != null) {
       await localDataSource.cacheCandidateContactRequest(
         '${candidate.userId}',
@@ -113,10 +110,6 @@ class CandidateDetailBloc
 
   Future<void> _clearAllCandidateCache(CandidateEntity candidate) async {
     await localDataSource.clearCandidateContactRequestCache(candidate.id);
-    await localDataSource.clearCandidateContactRequestCache(
-      state.candidate.name,
-    );
-    await localDataSource.clearCandidateContactRequestCache(candidate.name);
     if (candidate.userId != null) {
       await localDataSource.clearCandidateContactRequestCache(
         '${candidate.userId}',
@@ -195,17 +188,6 @@ class CandidateDetailBloc
                 matchingReq = r;
                 break;
               }
-              if ('${r.id}' == state.candidate.id) {
-                matchingReq = r;
-                break;
-              }
-              if (normalizeArabic(r.name) ==
-                      normalizeArabic(detailedCandidate.name) ||
-                  normalizeArabic(r.name) ==
-                      normalizeArabic(state.candidate.name)) {
-                matchingReq = r;
-                break;
-              }
             }
 
             if (matchingReq != null) {
@@ -246,6 +228,17 @@ class CandidateDetailBloc
                 );
               }
             } else {
+              if (state.isContactRequestSent || state.isSendingContactRequest) {
+                emit(
+                  state.copyWith(
+                    status: CandidateDetailStatus.success,
+                    candidate: detailedCandidate.copyWith(
+                      isSaved: state.candidate.isSaved,
+                    ),
+                  ),
+                );
+                return;
+              }
               if (wasLocallyRequested) {
                 unawaited(_clearAllCandidateCache(detailedCandidate));
               }

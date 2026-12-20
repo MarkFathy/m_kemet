@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/profile_setup/professional_selection_sheets.dart';
@@ -53,9 +52,9 @@ class ProfessionalDataSection extends StatelessWidget {
         builder: (context, state) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.whiteColor,
+            color: context.colors.onPrimary,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.borderGrey),
+            border: Border.all(color: context.colors.outline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +70,7 @@ class ProfessionalDataSection extends StatelessWidget {
                   Expanded(
                     child: Text(
                       S.of(context).professionalSectionTitle,
-                      style: getTextStyle().darkNavy.w600.s16,
+                      style: context.textTheme.titleMedium,
                     ),
                   ),
                 ],

@@ -1,5 +1,5 @@
-import 'package:m_kemet/src/core/helpers/cache_service.dart';
 import 'package:m_kemet/src/core/services/session_manager.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
 import 'package:m_kemet/src/features/auth/data/models/user_model.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/user_entity.dart';
 import 'package:m_kemet/src/features/user_type_selection/domain/entities/user_type.dart';
@@ -34,7 +34,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       token: token,
       userId: user?.id,
       email: user?.email,
-      userType: user?.userType == UserType.employer ? 'employer' : 'job_seeker',
+      userType: user == null
+          ? null
+          : (user.userType == UserType.employer ? 'employer' : 'job_seeker'),
     );
 
     if (refreshToken != null && refreshToken.isNotEmpty) {

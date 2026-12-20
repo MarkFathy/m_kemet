@@ -1,6 +1,5 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +12,7 @@ class JobSeekerProfileHeader extends StatelessWidget {
     children: [
       Text(
         S.of(context).candidateProfileTitle,
-        style: getTextStyle().darkNavy.w700.s20,
+        style: context.textTheme.titleLarge,
       ),
       const NotificationBellButton(),
     ],

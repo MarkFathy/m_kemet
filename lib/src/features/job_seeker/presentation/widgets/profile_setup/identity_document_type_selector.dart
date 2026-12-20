@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,9 +19,9 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.whiteColor,
+      color: context.colors.onPrimary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.borderGrey, width: 1),
+      border: Border.all(color: context.colors.outline, width: 1),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,7 +31,7 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: AppColors.softBlueBg,
+                color: context.colors.secondaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(
@@ -45,7 +44,7 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
             Expanded(
               child: Text(
                 S.of(context).identityDocumentSectionTitle,
-                style: getTextStyle().darkNavy.w600.s16,
+                style: context.textTheme.titleMedium,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -53,12 +52,12 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.softBlueBg,
+                color: context.colors.secondaryContainer,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
                 S.of(context).atLeastOneRequired,
-                style: getTextStyle().darkNavy.w600.s11,
+                style: context.textTheme.labelSmall?.copyWith(color: context.colors.primary),
               ),
             ),
           ],
@@ -68,7 +67,7 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: AppColors.pageBg,
+            color: context.colors.surface,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -103,7 +102,7 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
           child: Text(
             _getHelperMessage(context),
             key: ValueKey(selectedChoice),
-            style: getTextStyle().greyColor.w400.s12,
+            style: context.textTheme.bodySmall,
           ),
         ),
       ],
@@ -127,7 +126,7 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
           curve: Curves.easeInOut,
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.darkNavy : Colors.transparent,
+            color: isSelected ? context.colors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -137,15 +136,15 @@ class IdentityDocumentTypeSelector extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: isSelected ? AppColors.skyBlue : AppColors.greyColor,
+                color: isSelected ? context.colors.tertiary : context.colors.onSurfaceVariant,
               ),
               4.szW,
               Flexible(
                 child: Text(
                   title,
                   style: isSelected
-                      ? getTextStyle().whiteColor.w600.s12
-                      : getTextStyle().darkNavy.w600.s12,
+                      ? context.textTheme.labelMedium?.copyWith(color: context.colors.onPrimary)
+                      : context.textTheme.labelMedium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

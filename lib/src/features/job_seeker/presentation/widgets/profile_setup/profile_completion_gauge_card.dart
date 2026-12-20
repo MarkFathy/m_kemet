@@ -1,8 +1,7 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,9 +29,9 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +39,7 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$percentInt%', style: getTextStyle().darkNavy.w700.s16),
+              Text('$percentInt%', style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               12.szW,
               Expanded(
                 child: Column(
@@ -49,12 +48,12 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
                     Text(
                       S.of(context).profileStatusTitle,
                       textAlign: TextAlign.end,
-                      style: getTextStyle().darkNavy.w700.s16,
+                      style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     Text(
                       S.of(context).documentsCompletion,
                       textAlign: TextAlign.end,
-                      style: getTextStyle().greyColor.w400.s12,
+                      style: context.textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -67,7 +66,7 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: completionPercentage,
               minHeight: 8,
-              backgroundColor: AppColors.borderGrey,
+              backgroundColor: context.colors.outline,
               valueColor: const AlwaysStoppedAnimation<Color>(
                 AppColors.darkNavy,
               ),
@@ -89,8 +88,8 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
                       : Icons.info_outline_rounded,
                   size: 14,
                   color: isUploading
-                      ? AppColors.steelBlue
-                      : AppColors.greyColor,
+                      ? context.colors.secondary
+                      : context.colors.onSurfaceVariant,
                 ),
                 6.szW,
                 Expanded(
@@ -98,12 +97,12 @@ class ProfileCompletionGaugeCard extends StatelessWidget {
                     isUploading
                         ? S.of(context).uploadingMediaHint
                         : S.of(context).completeAllFieldsHint,
-                    style:
-                        (isUploading
-                                ? getTextStyle().steelBlue
-                                : getTextStyle().greyColor)
-                            .w500
-                            .s12,
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: isUploading
+                          ? context.colors.secondary
+                          : context.colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],

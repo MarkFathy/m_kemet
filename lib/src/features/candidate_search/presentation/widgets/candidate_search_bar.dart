@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_bloc.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_event.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/bloc/candidate_search_state.dart';
@@ -48,7 +47,7 @@ class CandidateSearchBar extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.darkNavy,
+                      color: context.colors.primary,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -69,7 +68,11 @@ class CandidateSearchBar extends StatelessWidget {
                         ),
                         child: Text(
                           '$filterCount',
-                          style: getTextStyle().whiteColor.w700.s10,
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: context.colors.onPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
                     ),
@@ -86,14 +89,24 @@ class CandidateSearchBar extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.transparentColor,
-      builder: (_) => CandidateFilterBottomSheet(
-        initialFilter: cubit.state.activeFilter,
-        topCountries: cubit.state.topCountries,
-        popularProfessions: cubit.state.popularProfessions,
-        isLoadingLookups: cubit.state.lookupsLoading,
-        onApplyFilter: (newFilter) {
-          cubit.add(CandidateSearchEvent.filterApplied(newFilter));
-        },
+      builder: (_) => BlocProvider<CandidateSearchBloc>.value(
+        value: cubit,
+        child: BlocBuilder<CandidateSearchBloc, CandidateSearchState>(
+          buildWhen: (prev, curr) =>
+              prev.topCountries != curr.topCountries ||
+              prev.popularProfessions != curr.popularProfessions ||
+              prev.lookupsLoading != curr.lookupsLoading ||
+              prev.activeFilter != curr.activeFilter,
+          builder: (sheetCtx, state) => CandidateFilterBottomSheet(
+            initialFilter: state.activeFilter,
+            topCountries: state.topCountries,
+            popularProfessions: state.popularProfessions,
+            isLoadingLookups: state.lookupsLoading,
+            onApplyFilter: (newFilter) {
+              cubit.add(CandidateSearchEvent.filterApplied(newFilter));
+            },
+          ),
+        ),
       ),
     );
   }

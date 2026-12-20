@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/experience_level_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/qualification_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_bloc.dart';
+import 'package:m_kemet/src/features/job_seeker/presentation/bloc/job_seeker_profile_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 void showProfessionSelectionSheet(
@@ -26,7 +26,7 @@ void showProfessionSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    backgroundColor: AppColors.whiteColor,
+    backgroundColor: context.colors.onPrimary,
     builder: (modalCtx) {
       var searchQuery = '';
       return StatefulBuilder(
@@ -56,14 +56,14 @@ void showProfessionSelectionSheet(
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.borderGrey,
+                        color: context.colors.outline,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                     12.szH,
                     Text(
                       S.of(modalCtx).professionLabel,
-                      style: getTextStyle().darkNavy.w700.s18,
+                      style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
                     ),
                     16.szH,
                     DefaultTextField(
@@ -85,7 +85,7 @@ void showProfessionSelectionSheet(
                           ? Center(
                               child: Text(
                                 S.of(modalCtx).noCountryFound,
-                                style: getTextStyle().greyColor.w400.s14,
+                                style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                               ),
                             )
                           : ListView.builder(
@@ -103,8 +103,8 @@ void showProfessionSelectionSheet(
                                   title: Text(
                                     item.name,
                                     style: isSelected
-                                        ? getTextStyle().darkNavy.w700.s15
-                                        : getTextStyle().darkNavy.w500.s15,
+                                        ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                                        : context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, fontSize: 15),
                                   ),
                                   trailing: isSelected
                                       ? const Icon(
@@ -146,7 +146,7 @@ void showExperienceLevelSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    backgroundColor: AppColors.whiteColor,
+    backgroundColor: context.colors.onPrimary,
     builder: (modalCtx) {
       final options = levels.isNotEmpty
           ? levels
@@ -168,14 +168,14 @@ void showExperienceLevelSelectionSheet(
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.borderGrey,
+                  color: context.colors.outline,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               16.szH,
               Text(
                 S.of(modalCtx).experienceYearsLabel,
-                style: getTextStyle().darkNavy.w700.s18,
+                style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
               ),
               16.szH,
               Flexible(
@@ -195,8 +195,8 @@ void showExperienceLevelSelectionSheet(
                       title: Text(
                         item.name,
                         style: isSelected
-                            ? getTextStyle().darkNavy.w700.s15
-                            : getTextStyle().darkNavy.w500.s15,
+                            ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                            : context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, fontSize: 15),
                       ),
                       trailing: isSelected
                           ? const Icon(
@@ -233,7 +233,7 @@ void showQualificationSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    backgroundColor: AppColors.whiteColor,
+    backgroundColor: context.colors.onPrimary,
     builder: (modalCtx) => SafeArea(
       top: false,
       child: Container(
@@ -245,14 +245,14 @@ void showQualificationSelectionSheet(
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.borderGrey,
+                color: context.colors.outline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             16.szH,
             Text(
               S.of(modalCtx).qualificationLabel,
-              style: getTextStyle().darkNavy.w700.s18,
+              style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
             ),
             16.szH,
             Flexible(
@@ -262,7 +262,7 @@ void showQualificationSelectionSheet(
                       child: Center(
                         child: Text(
                           S.of(modalCtx).noQualificationsAvailable,
-                          style: getTextStyle().greyColor.w400.s14,
+                          style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                         ),
                       ),
                     )
@@ -282,8 +282,8 @@ void showQualificationSelectionSheet(
                           title: Text(
                             item.name,
                             style: isSelected
-                                ? getTextStyle().darkNavy.w700.s15
-                                : getTextStyle().darkNavy.w500.s15,
+                                ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                                : context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, fontSize: 15),
                           ),
                           trailing: isSelected
                               ? const Icon(
@@ -319,7 +319,7 @@ void showSingleSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    backgroundColor: AppColors.whiteColor,
+    backgroundColor: context.colors.onPrimary,
     builder: (modalCtx) => SafeArea(
       top: false,
       child: Container(
@@ -331,12 +331,12 @@ void showSingleSelectionSheet(
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.borderGrey,
+                color: context.colors.outline,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             16.szH,
-            Text(title, style: getTextStyle().darkNavy.w700.s18),
+            Text(title, style: context.textTheme.titleLarge?.copyWith(fontSize: 18)),
             16.szH,
             Flexible(
               child: ListView.builder(
@@ -355,8 +355,8 @@ void showSingleSelectionSheet(
                     title: Text(
                       item,
                       style: isSelected
-                          ? getTextStyle().darkNavy.w700.s15
-                          : getTextStyle().darkNavy.w500.s15,
+                          ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                          : context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500, fontSize: 15),
                     ),
                     trailing: isSelected
                         ? const Icon(
@@ -393,12 +393,16 @@ void showTargetCountriesSelectionSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    backgroundColor: AppColors.whiteColor,
+    backgroundColor: context.colors.onPrimary,
     builder: (modalCtx) {
       var searchQuery = '';
-      return StatefulBuilder(
-        builder: (builderCtx, setModalState) {
-          final selectedCountries = cubit.state.selectedTargetCountries;
+      return BlocBuilder<JobSeekerProfileBloc, JobSeekerProfileState>(
+        bloc: cubit,
+        buildWhen: (prev, curr) =>
+            prev.selectedTargetCountries != curr.selectedTargetCountries,
+        builder: (modalBlocCtx, profileState) => StatefulBuilder(
+          builder: (builderCtx, setModalState) {
+            final selectedCountries = profileState.selectedTargetCountries;
 
           final filtered = countries
               .where(
@@ -424,14 +428,14 @@ void showTargetCountriesSelectionSheet(
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.borderGrey,
+                        color: context.colors.outline,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                     12.szH,
                     Text(
                       S.of(modalCtx).targetCountriesLabel,
-                      style: getTextStyle().darkNavy.w700.s18,
+                      style: context.textTheme.titleLarge?.copyWith(fontSize: 18),
                     ),
                     16.szH,
                     DefaultTextField(
@@ -453,7 +457,7 @@ void showTargetCountriesSelectionSheet(
                           ? Center(
                               child: Text(
                                 S.of(modalCtx).noCountryFound,
-                                style: getTextStyle().greyColor.w400.s14,
+                                style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                               ),
                             )
                           : ListView.builder(
@@ -470,7 +474,7 @@ void showTargetCountriesSelectionSheet(
                                     horizontal: 4,
                                     vertical: 0,
                                   ),
-                                  activeColor: AppColors.darkNavy,
+                                  activeColor: context.colors.primary,
                                   title: Row(
                                     children: [
                                       if (item.flag != null &&
@@ -485,11 +489,11 @@ void showTargetCountriesSelectionSheet(
                                         child: Text(
                                           item.name,
                                           style: isChecked
-                                              ? getTextStyle().darkNavy.w700.s15
-                                              : getTextStyle()
-                                                    .darkNavy
-                                                    .w500
-                                                    .s15,
+                                              ? context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                                              : context.textTheme.bodyMedium?.copyWith(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 15,
+                                                ),
                                         ),
                                       ),
                                     ],
@@ -497,7 +501,6 @@ void showTargetCountriesSelectionSheet(
                                   value: isChecked,
                                   onChanged: (_) {
                                     cubit.toggleTargetCountry(item);
-                                    setModalState(() {});
                                   },
                                 );
                               },
@@ -514,8 +517,8 @@ void showTargetCountriesSelectionSheet(
                             .join(', ');
                         Navigator.pop(modalCtx);
                       },
-                      backgroundColor: AppColors.darkNavy,
-                      textStyle: getTextStyle().whiteColor.w700.s16,
+                      backgroundColor: context.colors.primary,
+                      textStyle: context.textTheme.titleMedium?.copyWith(color: context.colors.onPrimary, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -523,6 +526,7 @@ void showTargetCountriesSelectionSheet(
             ),
           );
         },
+      ),
       );
     },
   );

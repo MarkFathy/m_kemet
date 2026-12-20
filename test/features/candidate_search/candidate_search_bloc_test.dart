@@ -223,4 +223,42 @@ void main() {
       await expectLater(pending, completes);
     },
   );
+
+  blocTest<CandidateSearchBloc, CandidateSearchState>(
+    'bookmarksSynced updates all mismatched candidates in a single emission',
+    build: build,
+    seed: () => const CandidateSearchState(
+      status: CandidateSearchStatus.success,
+      candidates: [
+        CandidateEntity(id: '1', name: 'A', profession: 'Dev'),
+        CandidateEntity(id: '2', name: 'B', profession: 'QA', isSaved: true),
+        CandidateEntity(id: '3', name: 'C', profession: 'PM'),
+      ],
+    ),
+    act: (bloc) => bloc.add(const CandidateSearchEvent.bookmarksSynced({'1', '3'})),
+    expect: () => [
+      const CandidateSearchState(
+        status: CandidateSearchStatus.success,
+        candidates: [
+          CandidateEntity(id: '1', name: 'A', profession: 'Dev', isSaved: true),
+          CandidateEntity(id: '2', name: 'B', profession: 'QA'),
+          CandidateEntity(id: '3', name: 'C', profession: 'PM', isSaved: true),
+        ],
+      ),
+    ],
+  );
+
+  blocTest<CandidateSearchBloc, CandidateSearchState>(
+    'bookmarksSynced emits nothing when saved states already match',
+    build: build,
+    seed: () => const CandidateSearchState(
+      status: CandidateSearchStatus.success,
+      candidates: [
+        CandidateEntity(id: '1', name: 'A', profession: 'Dev', isSaved: true),
+        CandidateEntity(id: '2', name: 'B', profession: 'QA'),
+      ],
+    ),
+    act: (bloc) => bloc.add(const CandidateSearchEvent.bookmarksSynced({'1'})),
+    expect: () => <CandidateSearchState>[],
+  );
 }

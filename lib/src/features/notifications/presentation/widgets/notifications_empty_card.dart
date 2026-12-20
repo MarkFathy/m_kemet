@@ -1,5 +1,5 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/core/widgets/empty_state.dart';
+import 'package:m_kemet/src/core/widgets/feedback/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotificationsEmptyCard extends StatelessWidget {

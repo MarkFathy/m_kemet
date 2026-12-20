@@ -5,10 +5,9 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/themes/app_theme.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/company_card_shimmer.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/company_detail_shimmer.dart';
+import 'package:m_kemet/src/core/theme/app_theme.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/auth/domain/entities/country_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/profession_entity.dart';
@@ -22,6 +21,7 @@ import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/c
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/companies/company_detail_location_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class _MockCompanyDetailBloc
     extends MockBloc<CompanyDetailEvent, CompanyDetailState>
@@ -137,9 +137,30 @@ void main() {
                         const SizedBox(height: 12),
                         const CompanyDetailActionBar(),
                         const SizedBox(height: 12),
-                        const CompanyCardShimmer(),
+                        Skeletonizer(
+                          child: CompanyCard(
+                            company: SkeletonDummies.company,
+                            onTap: () {},
+                          ),
+                        ),
                         const SizedBox(height: 12),
-                        const CompanyDetailShimmer(),
+                        Skeletonizer(
+                          child: Column(
+                            children: [
+                              CompanyDetailHeaderCard(
+                                company: SkeletonDummies.company,
+                              ),
+                              const SizedBox(height: 12),
+                              CompanyDetailInfoCard(
+                                company: SkeletonDummies.company,
+                              ),
+                              const SizedBox(height: 12),
+                              CompanyDetailLocationCard(
+                                company: SkeletonDummies.company,
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),

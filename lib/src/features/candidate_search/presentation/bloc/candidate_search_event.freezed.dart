@@ -56,7 +56,7 @@ extension CandidateSearchEventPatterns on CandidateSearchEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchRequested value)?  fetchRequested,TResult Function( LoadMoreRequested value)?  loadMoreRequested,TResult Function( QueryChanged value)?  queryChanged,TResult Function( FilterApplied value)?  filterApplied,TResult Function( FilterReset value)?  filterReset,TResult Function( BookmarkToggled value)?  bookmarkToggled,TResult Function( BookmarkSynced value)?  bookmarkSynced,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchRequested value)?  fetchRequested,TResult Function( LoadMoreRequested value)?  loadMoreRequested,TResult Function( QueryChanged value)?  queryChanged,TResult Function( FilterApplied value)?  filterApplied,TResult Function( FilterReset value)?  filterReset,TResult Function( BookmarkToggled value)?  bookmarkToggled,TResult Function( BookmarkSynced value)?  bookmarkSynced,TResult Function( BookmarksSynced value)?  bookmarksSynced,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
@@ -66,7 +66,8 @@ return queryChanged(_that);case FilterApplied() when filterApplied != null:
 return filterApplied(_that);case FilterReset() when filterReset != null:
 return filterReset(_that);case BookmarkToggled() when bookmarkToggled != null:
 return bookmarkToggled(_that);case BookmarkSynced() when bookmarkSynced != null:
-return bookmarkSynced(_that);case _:
+return bookmarkSynced(_that);case BookmarksSynced() when bookmarksSynced != null:
+return bookmarksSynced(_that);case _:
   return orElse();
 
 }
@@ -84,7 +85,7 @@ return bookmarkSynced(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchRequested value)  fetchRequested,required TResult Function( LoadMoreRequested value)  loadMoreRequested,required TResult Function( QueryChanged value)  queryChanged,required TResult Function( FilterApplied value)  filterApplied,required TResult Function( FilterReset value)  filterReset,required TResult Function( BookmarkToggled value)  bookmarkToggled,required TResult Function( BookmarkSynced value)  bookmarkSynced,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchRequested value)  fetchRequested,required TResult Function( LoadMoreRequested value)  loadMoreRequested,required TResult Function( QueryChanged value)  queryChanged,required TResult Function( FilterApplied value)  filterApplied,required TResult Function( FilterReset value)  filterReset,required TResult Function( BookmarkToggled value)  bookmarkToggled,required TResult Function( BookmarkSynced value)  bookmarkSynced,required TResult Function( BookmarksSynced value)  bookmarksSynced,}){
 final _that = this;
 switch (_that) {
 case FetchRequested():
@@ -94,7 +95,8 @@ return queryChanged(_that);case FilterApplied():
 return filterApplied(_that);case FilterReset():
 return filterReset(_that);case BookmarkToggled():
 return bookmarkToggled(_that);case BookmarkSynced():
-return bookmarkSynced(_that);}
+return bookmarkSynced(_that);case BookmarksSynced():
+return bookmarksSynced(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -108,7 +110,7 @@ return bookmarkSynced(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchRequested value)?  fetchRequested,TResult? Function( LoadMoreRequested value)?  loadMoreRequested,TResult? Function( QueryChanged value)?  queryChanged,TResult? Function( FilterApplied value)?  filterApplied,TResult? Function( FilterReset value)?  filterReset,TResult? Function( BookmarkToggled value)?  bookmarkToggled,TResult? Function( BookmarkSynced value)?  bookmarkSynced,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchRequested value)?  fetchRequested,TResult? Function( LoadMoreRequested value)?  loadMoreRequested,TResult? Function( QueryChanged value)?  queryChanged,TResult? Function( FilterApplied value)?  filterApplied,TResult? Function( FilterReset value)?  filterReset,TResult? Function( BookmarkToggled value)?  bookmarkToggled,TResult? Function( BookmarkSynced value)?  bookmarkSynced,TResult? Function( BookmarksSynced value)?  bookmarksSynced,}){
 final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
@@ -118,7 +120,8 @@ return queryChanged(_that);case FilterApplied() when filterApplied != null:
 return filterApplied(_that);case FilterReset() when filterReset != null:
 return filterReset(_that);case BookmarkToggled() when bookmarkToggled != null:
 return bookmarkToggled(_that);case BookmarkSynced() when bookmarkSynced != null:
-return bookmarkSynced(_that);case _:
+return bookmarkSynced(_that);case BookmarksSynced() when bookmarksSynced != null:
+return bookmarksSynced(_that);case _:
   return null;
 
 }
@@ -135,7 +138,7 @@ return bookmarkSynced(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( String query)?  queryChanged,TResult Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult Function()?  filterReset,TResult Function( String candidateId)?  bookmarkToggled,TResult Function( String candidateId,  bool isSaved)?  bookmarkSynced,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( String query)?  queryChanged,TResult Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult Function()?  filterReset,TResult Function( String candidateId)?  bookmarkToggled,TResult Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult Function( Set<String> bookmarkedIds)?  bookmarksSynced,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
 return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
@@ -144,7 +147,8 @@ return queryChanged(_that.query);case FilterApplied() when filterApplied != null
 return filterApplied(_that.filter);case FilterReset() when filterReset != null:
 return filterReset();case BookmarkToggled() when bookmarkToggled != null:
 return bookmarkToggled(_that.candidateId);case BookmarkSynced() when bookmarkSynced != null:
-return bookmarkSynced(_that.candidateId,_that.isSaved);case _:
+return bookmarkSynced(_that.candidateId,_that.isSaved);case BookmarksSynced() when bookmarksSynced != null:
+return bookmarksSynced(_that.bookmarkedIds);case _:
   return orElse();
 
 }
@@ -162,7 +166,7 @@ return bookmarkSynced(_that.candidateId,_that.isSaved);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( String query)  queryChanged,required TResult Function( CandidateSearchFilterEntity filter)  filterApplied,required TResult Function()  filterReset,required TResult Function( String candidateId)  bookmarkToggled,required TResult Function( String candidateId,  bool isSaved)  bookmarkSynced,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool isRefresh,  Completer<void>? completion)  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( String query)  queryChanged,required TResult Function( CandidateSearchFilterEntity filter)  filterApplied,required TResult Function()  filterReset,required TResult Function( String candidateId)  bookmarkToggled,required TResult Function( String candidateId,  bool isSaved)  bookmarkSynced,required TResult Function( Set<String> bookmarkedIds)  bookmarksSynced,}) {final _that = this;
 switch (_that) {
 case FetchRequested():
 return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested():
@@ -171,7 +175,8 @@ return queryChanged(_that.query);case FilterApplied():
 return filterApplied(_that.filter);case FilterReset():
 return filterReset();case BookmarkToggled():
 return bookmarkToggled(_that.candidateId);case BookmarkSynced():
-return bookmarkSynced(_that.candidateId,_that.isSaved);}
+return bookmarkSynced(_that.candidateId,_that.isSaved);case BookmarksSynced():
+return bookmarksSynced(_that.bookmarkedIds);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -185,7 +190,7 @@ return bookmarkSynced(_that.candidateId,_that.isSaved);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( String query)?  queryChanged,TResult? Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult? Function()?  filterReset,TResult? Function( String candidateId)?  bookmarkToggled,TResult? Function( String candidateId,  bool isSaved)?  bookmarkSynced,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool isRefresh,  Completer<void>? completion)?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( String query)?  queryChanged,TResult? Function( CandidateSearchFilterEntity filter)?  filterApplied,TResult? Function()?  filterReset,TResult? Function( String candidateId)?  bookmarkToggled,TResult? Function( String candidateId,  bool isSaved)?  bookmarkSynced,TResult? Function( Set<String> bookmarkedIds)?  bookmarksSynced,}) {final _that = this;
 switch (_that) {
 case FetchRequested() when fetchRequested != null:
 return fetchRequested(_that.isRefresh,_that.completion);case LoadMoreRequested() when loadMoreRequested != null:
@@ -194,7 +199,8 @@ return queryChanged(_that.query);case FilterApplied() when filterApplied != null
 return filterApplied(_that.filter);case FilterReset() when filterReset != null:
 return filterReset();case BookmarkToggled() when bookmarkToggled != null:
 return bookmarkToggled(_that.candidateId);case BookmarkSynced() when bookmarkSynced != null:
-return bookmarkSynced(_that.candidateId,_that.isSaved);case _:
+return bookmarkSynced(_that.candidateId,_that.isSaved);case BookmarksSynced() when bookmarksSynced != null:
+return bookmarksSynced(_that.bookmarkedIds);case _:
   return null;
 
 }
@@ -613,6 +619,80 @@ class _$BookmarkSyncedCopyWithImpl<$Res>
 candidateId: null == candidateId ? _self.candidateId : candidateId // ignore: cast_nullable_to_non_nullable
 as String,isSaved: null == isSaved ? _self.isSaved : isSaved // ignore: cast_nullable_to_non_nullable
 as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class BookmarksSynced implements CandidateSearchEvent {
+  const BookmarksSynced( Set<String> bookmarkedIds): _bookmarkedIds = bookmarkedIds;
+  
+
+ final  Set<String> _bookmarkedIds;
+ Set<String> get bookmarkedIds {
+  if (_bookmarkedIds is EqualUnmodifiableSetView) return _bookmarkedIds;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_bookmarkedIds);
+}
+
+
+/// Create a copy of CandidateSearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BookmarksSyncedCopyWith<BookmarksSynced> get copyWith => _$BookmarksSyncedCopyWithImpl<BookmarksSynced>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookmarksSynced&&const DeepCollectionEquality().equals(other.bookmarkedIds, _bookmarkedIds));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_bookmarkedIds));
+}
+
+@override
+String toString() {
+    return 'CandidateSearchEvent.bookmarksSynced(bookmarkedIds: $bookmarkedIds)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BookmarksSyncedCopyWith<$Res> implements $CandidateSearchEventCopyWith<$Res> {
+  factory $BookmarksSyncedCopyWith(BookmarksSynced value, $Res Function(BookmarksSynced) _then) = _$BookmarksSyncedCopyWithImpl;
+@useResult
+$Res call({
+ Set<String> bookmarkedIds
+});
+
+
+
+
+}
+/// @nodoc
+class _$BookmarksSyncedCopyWithImpl<$Res>
+    implements $BookmarksSyncedCopyWith<$Res> {
+  _$BookmarksSyncedCopyWithImpl(this._self, this._then);
+
+  final BookmarksSynced _self;
+  final $Res Function(BookmarksSynced) _then;
+
+/// Create a copy of CandidateSearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? bookmarkedIds = null,}) {
+  return _then(BookmarksSynced(
+null == bookmarkedIds ? _self._bookmarkedIds : bookmarkedIds // ignore: cast_nullable_to_non_nullable
+as Set<String>,
   ));
 }
 

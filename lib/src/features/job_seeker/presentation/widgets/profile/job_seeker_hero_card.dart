@@ -3,11 +3,10 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/image_widgets/full_screen_image_viewer.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/media/full_screen_image_viewer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class JobSeekerHeroCard extends StatelessWidget {
@@ -34,9 +33,9 @@ class JobSeekerHeroCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Row(
         children: [
@@ -54,34 +53,56 @@ class JobSeekerHeroCard extends StatelessWidget {
               child: Container(
                 width: 68,
                 height: 68,
-                color: AppColors.softBlueBg,
+                color: context.colors.secondaryContainer,
                 child: hasLocalAvatar
-                    ? Image.file(
-                        localAvatarFile!,
-                        width: 68,
-                        height: 68,
-                        fit: BoxFit.cover,
+                    ? Builder(
+                        builder: (context) {
+                          final cacheSize =
+                              (68 * MediaQuery.devicePixelRatioOf(context))
+                                  .round()
+                                  .clamp(68, 320);
+                          return Image.file(
+                            localAvatarFile!,
+                            width: 68,
+                            height: 68,
+                            cacheWidth: cacheSize,
+                            cacheHeight: cacheSize,
+                            fit: BoxFit.cover,
+                          );
+                        },
                       )
                     : hasRemoteAvatar
-                    ? CachedNetworkImage(
-                        imageUrl: remoteAvatar,
-                        width: 68,
-                        height: 68,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => const Center(
-                          child: Icon(
-                            Icons.person_rounded,
-                            size: 36,
-                            color: AppColors.darkNavy,
-                          ),
-                        ),
-                        errorWidget: (context, url, error) => const Center(
-                          child: Icon(
-                            Icons.person_rounded,
-                            size: 36,
-                            color: AppColors.darkNavy,
-                          ),
-                        ),
+                    ? Builder(
+                        builder: (context) {
+                          final cacheSize =
+                              (68 * MediaQuery.devicePixelRatioOf(context))
+                                  .round()
+                                  .clamp(68, 320);
+                          return CachedNetworkImage(
+                            imageUrl: remoteAvatar,
+                            width: 68,
+                            height: 68,
+                            memCacheWidth: cacheSize,
+                            memCacheHeight: cacheSize,
+                            maxWidthDiskCache: cacheSize,
+                            maxHeightDiskCache: cacheSize,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => const Center(
+                              child: Icon(
+                                Icons.person_rounded,
+                                size: 36,
+                                color: AppColors.darkNavy,
+                              ),
+                            ),
+                            errorWidget: (context, url, error) => const Center(
+                              child: Icon(
+                                Icons.person_rounded,
+                                size: 36,
+                                color: AppColors.darkNavy,
+                              ),
+                            ),
+                          );
+                        },
                       )
                     : const Center(
                         child: Icon(
@@ -100,7 +121,7 @@ class JobSeekerHeroCard extends StatelessWidget {
               children: [
                 Text(
                   name.isNotEmpty ? name : '—',
-                  style: getTextStyle().darkNavy.w700.s20,
+                  style: context.textTheme.titleLarge,
                   overflow: TextOverflow.ellipsis,
                 ),
                 6.szH,
@@ -110,14 +131,14 @@ class JobSeekerHeroCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.softBlueBg,
+                    color: context.colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     professionTitle?.isNotEmpty ?? false
                         ? professionTitle!
                         : S.of(context).candidateDefaultRole,
-                    style: getTextStyle().darkNavy.w600.s12,
+                    style: context.textTheme.labelMedium,
                   ),
                 ),
               ],

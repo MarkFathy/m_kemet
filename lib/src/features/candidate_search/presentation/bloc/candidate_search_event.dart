@@ -29,4 +29,8 @@ sealed class CandidateSearchEvent with _$CandidateSearchEvent {
     required String candidateId,
     required bool isSaved,
   }) = BookmarkSynced;
+
+  const factory CandidateSearchEvent.bookmarksSynced(
+    Set<String> bookmarkedIds,
+  ) = BookmarksSynced;
 }

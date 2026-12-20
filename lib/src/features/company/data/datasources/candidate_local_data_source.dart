@@ -1,10 +1,7 @@
-import 'package:m_kemet/src/core/helpers/arabic_text.dart';
-import 'package:m_kemet/src/core/helpers/cache_service.dart';
-import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/src/core/storage/cache_service.dart';
+import 'package:m_kemet/src/core/utils/arabic_text.dart';
 
 abstract class CandidateLocalDataSource {
-  Future<CandidateEntity> toggleSaveCandidate(String candidateId);
-
   bool isCandidateContactRequested(String identifier);
   String? getCachedContactStatus(String identifier);
   Future<void> cacheCandidateContactRequest(
@@ -19,10 +16,6 @@ class CandidateLocalDataSourceImpl implements CandidateLocalDataSource {
   static const String _requestedCandidatesKey =
       'cached_contact_requested_candidate_ids';
   static const String _contactStatusPrefix = 'cached_contact_status_';
-
-  @override
-  Future<CandidateEntity> toggleSaveCandidate(String candidateId) async =>
-      CandidateEntity(id: candidateId, name: '', profession: '');
 
   @override
   bool isCandidateContactRequested(String identifier) {

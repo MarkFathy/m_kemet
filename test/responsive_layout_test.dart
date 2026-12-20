@@ -3,20 +3,21 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/themes/app_theme.dart';
 import 'package:m_kemet/src/core/responsive/responsive.dart';
-import 'package:m_kemet/src/core/widgets/app_scaffold.dart';
+import 'package:m_kemet/src/core/theme/app_theme.dart';
 import 'package:m_kemet/src/core/widgets/buttons/custom_button.dart';
-import 'package:m_kemet/src/core/widgets/floating_bottom_nav_bar.dart';
-import 'package:m_kemet/src/core/widgets/profile_detail_row.dart';
-import 'package:m_kemet/src/core/widgets/setting_action_tile.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/candidate_card_shimmer.dart';
-import 'package:m_kemet/src/core/widgets/shimmer/candidate_profile_shimmer.dart';
-import 'package:m_kemet/src/core/widgets/status_badge.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/custom_pin_input.dart';
-import 'package:m_kemet/src/core/widgets/text_fields/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/display/profile_detail_row.dart';
+import 'package:m_kemet/src/core/widgets/display/setting_action_tile.dart';
+import 'package:m_kemet/src/core/widgets/display/status_badge.dart';
+import 'package:m_kemet/src/core/widgets/inputs/custom_pin_input.dart';
+import 'package:m_kemet/src/core/widgets/inputs/default_text_field.dart';
+import 'package:m_kemet/src/core/widgets/layout/app_scaffold.dart';
+import 'package:m_kemet/src/core/widgets/layout/floating_bottom_nav_bar.dart';
+import 'package:m_kemet/src/core/widgets/skeleton/skeleton_dummies.dart';
 import 'package:m_kemet/src/features/candidate_search/presentation/widgets/candidate_card.dart';
 import 'package:m_kemet/src/features/company/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/src/features/company/presentation/widgets/candidate_detail/candidate_detail_summary_card.dart';
+import 'package:m_kemet/src/features/company/presentation/widgets/candidate_detail/candidate_qualifications_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/request_status/approved_status_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/request_status/pending_status_card.dart';
 import 'package:m_kemet/src/features/job_seeker/presentation/widgets/request_status/rejected_status_card.dart';
@@ -25,6 +26,7 @@ import 'package:m_kemet/src/features/notifications/presentation/widgets/notifica
 import 'package:m_kemet/src/features/notifications/presentation/widgets/notification_detail_bottom_sheet.dart';
 import 'package:m_kemet/src/features/user_type_selection/presentation/widgets/user_type_option_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 const _viewportMatrix = <String, Size>{
   'compact_phone_320x568': Size(320, 568),
@@ -219,9 +221,27 @@ void main() {
                     const SizedBox(height: 12),
                     const RejectedStatusCard(),
                     const SizedBox(height: 12),
-                    const CandidateCardShimmer(),
+                    Skeletonizer(
+                      child: CandidateCard(
+                        candidate: SkeletonDummies.candidate,
+                        onViewProfile: () {},
+                        onToggleSave: () {},
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    const CandidateProfileShimmer(showHeader: true),
+                    const Skeletonizer(
+                      child: Column(
+                        children: [
+                          CandidateDetailSummaryCard(
+                            candidate: SkeletonDummies.candidate,
+                          ),
+                          SizedBox(height: 12),
+                          CandidateQualificationsCard(
+                            candidate: SkeletonDummies.candidate,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

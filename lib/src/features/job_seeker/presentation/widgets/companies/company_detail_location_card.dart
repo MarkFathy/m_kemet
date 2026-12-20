@@ -1,9 +1,8 @@
 import 'package:m_kemet/generated/l10n.dart';
-import 'package:m_kemet/src/config/res/color_manager.dart';
-import 'package:m_kemet/src/config/res/font_manager.dart';
-import 'package:m_kemet/src/config/res/text_style_extensions.dart';
+import 'package:m_kemet/src/core/extensions/context_extension.dart';
 import 'package:m_kemet/src/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/src/core/widgets/profile_detail_row.dart';
+import 'package:m_kemet/src/core/theme/color_manager.dart';
+import 'package:m_kemet/src/core/widgets/display/profile_detail_row.dart';
 import 'package:m_kemet/src/features/job_seeker/domain/entities/company_listing_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,24 +18,24 @@ class CompanyDetailLocationCard extends StatelessWidget {
       if (company.countryDisplay != null)
         _LocationRowData(
           icon: Icons.public_rounded,
-          iconColor: AppColors.darkNavy,
-          bgColor: AppColors.softBlueBg,
+          iconColor: context.colors.primary,
+          bgColor: context.colors.secondaryContainer,
           label: s.companyCountryLabel,
           value: company.countryDisplay!,
         ),
       if (company.city != null && company.city!.trim().isNotEmpty)
         _LocationRowData(
           icon: Icons.location_city_rounded,
-          iconColor: AppColors.steelBlue,
-          bgColor: AppColors.chipBg,
+          iconColor: context.colors.secondary,
+          bgColor: context.colors.surfaceContainerLow,
           label: s.companyCityLabel,
           value: company.city!.trim(),
         ),
       if (company.address != null && company.address!.trim().isNotEmpty)
         _LocationRowData(
           icon: Icons.location_on_outlined,
-          iconColor: AppColors.darkNavy,
-          bgColor: AppColors.softBlueBg,
+          iconColor: context.colors.primary,
+          bgColor: context.colors.secondaryContainer,
           label: s.companyAddressLabel,
           value: company.address!.trim(),
         ),
@@ -47,16 +46,16 @@ class CompanyDetailLocationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: context.colors.onPrimary,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderGrey),
+        border: Border.all(color: context.colors.outline),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             s.companyLocationDetailsTitle,
-            style: getTextStyle().darkNavy.w700.s16,
+            style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           14.szH,
           for (var i = 0; i < rows.length; i++) ...[

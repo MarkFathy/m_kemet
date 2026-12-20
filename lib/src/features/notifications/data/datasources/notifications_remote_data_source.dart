@@ -185,8 +185,7 @@ class NotificationsRemoteDataSourceImpl
       // Default in normal state is true
       return true;
     } on Object catch (_) {
-      // In normal state, default to enabled
-      return true;
+      rethrow;
     }
   }
 

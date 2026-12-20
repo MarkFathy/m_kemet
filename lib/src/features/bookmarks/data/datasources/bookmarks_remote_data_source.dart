@@ -27,23 +27,36 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
           return CandidateModel.fromJson(map);
         }).toList();
 
-        return Future.wait(
-          models.map((model) async {
-            if (model.experienceYears.isEmpty) {
-              try {
-                final detail = await _fetchCandidateDetail(model.id);
-                if (detail.experienceYears.isNotEmpty) {
-                  return model.copyWith(
-                    experienceYears: detail.experienceYears,
-                    bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
-                    isSaved: true,
-                  );
+        // Bound detail enrichment concurrency so large bookmark lists do not
+        // fire an unbounded N+1 HTTP storm.
+        const batchSize = 4;
+        final enriched = <CandidateEntity>[];
+        for (var i = 0; i < models.length; i += batchSize) {
+          final end = (i + batchSize < models.length)
+              ? i + batchSize
+              : models.length;
+          final chunk = models.sublist(i, end);
+          enriched.addAll(
+            await Future.wait(
+              chunk.map((model) async {
+                if (model.experienceYears.isEmpty) {
+                  try {
+                    final detail = await _fetchCandidateDetail(model.id);
+                    if (detail.experienceYears.isNotEmpty) {
+                      return model.copyWith(
+                        experienceYears: detail.experienceYears,
+                        bio: detail.bio.isNotEmpty ? detail.bio : model.bio,
+                        isSaved: true,
+                      );
+                    }
+                  } on Object catch (_) {}
                 }
-              } on Object catch (_) {}
-            }
-            return model.copyWith(isSaved: true);
-          }),
-        );
+                return model.copyWith(isSaved: true);
+              }),
+            ),
+          );
+        }
+        return enriched;
       }
     }
     throw const ServerException(500, 'Invalid response from server', null);
