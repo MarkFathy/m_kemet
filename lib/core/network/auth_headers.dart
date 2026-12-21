@@ -5,9 +5,13 @@ final String _apiHost = Uri.parse(ApiEndpoints.baseUrl).host;
 
 /// Bearer headers for protected media on the API host over HTTPS.
 /// Returns an empty map when logged out or when [url] targets any other host.
-Map<String, String> authHeaders(String url) {
+Map<String, String> authHeaders(String url, {String? apiHost}) {
   final uri = Uri.tryParse(url);
-  if (uri == null || uri.scheme != 'https' || uri.host != _apiHost) {
+  final expectedHost = apiHost ?? _apiHost;
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      expectedHost.isEmpty ||
+      uri.host != expectedHost) {
     return const {};
   }
   final token = SessionManager.cachedAccessToken;
