@@ -1,4 +1,4 @@
-import 'package:m_kemet/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/theme/app_sizes.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,8 +23,7 @@ class SettingActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = context.colors;
 
     return InkWell(
       onTap: onTap,
@@ -37,6 +36,7 @@ class SettingActionTile extends StatelessWidget {
           border: Border.all(color: colors.outline),
         ),
         child: Row(
+          spacing: 12,
           children: [
             Container(
               padding: const EdgeInsets.all(10),
@@ -46,18 +46,17 @@ class SettingActionTile extends StatelessWidget {
               ),
               child: Icon(icon, color: iconColor, size: 22),
             ),
-            12.szW,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
                 children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  4.szH,
+                  Text(title, style: context.textTheme.titleMedium),
                   Text(
                     subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
+                    style: context.textTheme.labelLarge?.copyWith(
                       color: colors.onSurfaceVariant,
-                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

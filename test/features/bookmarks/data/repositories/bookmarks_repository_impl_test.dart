@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/core/error/exceptions.dart';
-import 'package:m_kemet/core/error/failure.dart';
+import 'package:m_kemet/core/network/request_cancellation.dart';
 import 'package:m_kemet/features/bookmarks/data/datasources/bookmarks_local_data_source.dart';
 import 'package:m_kemet/features/bookmarks/data/datasources/bookmarks_remote_data_source.dart';
 import 'package:m_kemet/features/bookmarks/data/repositories/bookmarks_repository_impl.dart';
+import 'package:m_kemet/features/bookmarks/domain/entities/shared/bookmarks_failure.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,7 +20,8 @@ void main() {
   const candidate = CandidateEntity(
     id: '1',
     name: 'Ali',
-    profession: 'Electrician',
+    profession: 'Driver',
+    isSaved: true,
   );
 
   setUp(() {
@@ -32,50 +34,66 @@ void main() {
   });
 
   group('BookmarksRepositoryImpl', () {
-    test('getBookmarks saves remote list locally and returns Right', () async {
-      when(() => remote.getBookmarks()).thenAnswer((_) async => [candidate]);
-      when(() => local.saveBookmarks([candidate])).thenAnswer((_) async {});
+    test('saves remote bookmarks locally and falls back on error', () async {
+      when(
+        () => remote.getBookmarks(cancelToken: any(named: 'cancelToken')),
+      ).thenAnswer((_) async => const [candidate]);
+      when(() => local.saveBookmarks(const [candidate]))
+          .thenAnswer((_) async {});
 
-      final result = await repo.getBookmarks();
+      final ok = await repo.getBookmarks();
+      expect(ok.getOrElse((_) => []), [candidate]);
 
-      expect(result.isRight(), isTrue);
-      expect(result.getOrElse((_) => []), [candidate]);
-      verify(() => local.saveBookmarks([candidate])).called(1);
+      when(
+        () => remote.getBookmarks(cancelToken: any(named: 'cancelToken')),
+      ).thenThrow(const ServerException(500, 'offline', null));
+      when(() => local.getBookmarks())
+          .thenAnswer((_) async => const [candidate]);
+
+      final fallback = await repo.getBookmarks();
+      expect(fallback.getOrElse((_) => []), [candidate]);
     });
 
-    test('getBookmarks falls back to local cache when remote throws and cache non-empty', () async {
-      when(() => remote.getBookmarks())
-          .thenThrow(const ServerException(500, 'Down', null));
-      when(() => local.getBookmarks()).thenAnswer((_) async => [candidate]);
-
-      final result = await repo.getBookmarks();
-
-      expect(result.isRight(), isTrue);
-      expect(result.getOrElse((_) => []), [candidate]);
-    });
-
-    test('getBookmarks returns Left(ServerFailure) when remote fails and local cache empty', () async {
-      when(() => remote.getBookmarks())
-          .thenThrow(const ServerException(500, 'Down', null));
-      when(() => local.getBookmarks()).thenAnswer((_) async => []);
-
-      final result = await repo.getBookmarks();
-
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ServerFailure>()),
+    test('returns CancelledBookmarksFailure when pre-cancelled', () async {
+      final cancellation = RequestCancellation()..cancel();
+      final res = await repo.getBookmarks(cancellation: cancellation);
+      res.fold(
+        (f) => expect(f, isA<CancelledBookmarksFailure>()),
         (_) => fail('Expected Left'),
       );
     });
 
-    test('toggleBookmark updates remote and local cache', () async {
-      when(() => remote.toggleBookmark('1')).thenAnswer((_) async => candidate);
-      when(() => local.toggleBookmark('1')).thenAnswer((_) async => candidate);
+    test('toggleBookmark caches full returned candidate and removes when unsaved', () async {
+      final realLocal = BookmarksLocalDataSourceImpl();
+      final realRepo = BookmarksRepositoryImpl(
+        remoteDataSource: remote,
+        localDataSource: realLocal,
+      );
 
-      final result = await repo.toggleBookmark('1');
+      when(
+        () => remote.toggleBookmark(
+          '1',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => candidate);
 
-      expect(result.isRight(), isTrue);
-      verify(() => local.toggleBookmark('1')).called(1);
+      final savedRes = await realRepo.toggleBookmark('1');
+      expect(savedRes.isRight(), isTrue);
+      final afterSave = await realLocal.getBookmarks();
+      expect(afterSave, hasLength(1));
+      expect(afterSave.first.name, 'Ali');
+      expect(afterSave.first.profession, 'Driver');
+
+      when(
+        () => remote.toggleBookmark(
+          '1',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => candidate.copyWith(isSaved: false));
+
+      final removedRes = await realRepo.toggleBookmark('1');
+      expect(removedRes.isRight(), isTrue);
+      expect(await realLocal.getBookmarks(), isEmpty);
     });
   });
 }

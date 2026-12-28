@@ -444,5 +444,27 @@
   "salaryCurrencyHint": "اختر العملة",
   "searchCurrencyHint": "ابحث باسم الدولة أو العملة...",
   "cameraPermissionDenied": "تم رفض إذن الكاميرا. يرجى تفعيل صلاحية الكاميرا من إعدادات التطبيق.",
-  "galleryPermissionDenied": "تم رفض إذن الوصول للمعرض. يرجى تفعيل الصلاحية من إعدادات التطبيق."
+  "galleryPermissionDenied": "تم رفض إذن الوصول للمعرض. يرجى تفعيل الصلاحية من إعدادات التطبيق.",
+  "fileSizeLimitExceeded": "حجم الملف يتجاوز {maxMb} ميجابايت",
+  "@fileSizeLimitExceeded": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "videoSizeLimitExceeded": "حجم الفيديو يتجاوز {maxMb} ميجابايت",
+  "@videoSizeLimitExceeded": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidServerResponse": "استجابة غير صالحة من الخادم",
+  "documentUploadFailed": "فشل رفع المستند",
+  "videoUploadFailed": "فشل رفع الفيديو",
+  "fileReadFailed": "تعذر قراءة الملف المحدد",
+  "noSearchResultsFound": "لم يتم العثور على نتائج مطابقة",
+  "croppingInProgress": "جاري القص..."
 }

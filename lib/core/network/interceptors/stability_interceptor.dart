@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:m_kemet/core/services/internet_connection_service.dart';
+import 'package:m_kemet/core/network/internet_connection_service.dart';
 
 /// Feeds real Dio round-trip latency and failure signals into
 /// [IInternetConnectionService] so HTTP traffic participates in stability

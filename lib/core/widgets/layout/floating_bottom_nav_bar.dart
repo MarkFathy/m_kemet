@@ -1,6 +1,5 @@
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/theme/app_sizes.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FloatingNavItem {
@@ -19,14 +18,12 @@ class FloatingBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final List<FloatingNavItem> items;
-  final bool isDarkTheme;
 
   const FloatingBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.items,
-    this.isDarkTheme = false,
   });
 
   static const Duration _animationDuration = Duration(milliseconds: 320);
@@ -34,19 +31,13 @@ class FloatingBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isDarkTheme ? context.colors.primary : context.colors.onPrimary;
-    final borderColor = isDarkTheme
-        ? context.colors.onPrimary.withValues(alpha: 0.15)
-        : context.colors.outline;
-    final selectedPillColor = isDarkTheme
-        ? context.colors.primary.withValues(alpha: 0.35)
-        : context.colors.secondaryContainer;
-    final selectedTextColor = isDarkTheme
-        ? context.colors.tertiary
-        : context.colors.primary;
-    final unselectedColor = isDarkTheme
-        ? AppColors.lightGrey
-        : context.colors.onSurfaceVariant;
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    final bgColor = context.colors.onPrimary;
+    final borderColor = context.colors.outline;
+    final selectedPillColor = context.colors.secondaryContainer;
+    final selectedTextColor = context.colors.primary;
+    final unselectedColor = context.colors.onSurfaceVariant;
 
     final count = items.length;
     // Items are laid out with equal widths, so aligning the pill edge-to-edge
@@ -62,7 +53,7 @@ class FloatingBottomNavBar extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: Container(
-            margin: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+            margin: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               color: bgColor,
@@ -79,7 +70,7 @@ class FloatingBottomNavBar extends StatelessWidget {
                     child: FractionallySizedBox(
                       widthFactor: 1 / count,
                       heightFactor: 1,
-                      child: Container(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: selectedPillColor,
                           borderRadius: BorderRadius.circular(999),
@@ -117,6 +108,7 @@ class FloatingBottomNavBar extends StatelessWidget {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 mainAxisAlignment: MainAxisAlignment.center,
+                                spacing: 2,
                                 children: [
                                   Transform.scale(
                                     scale: 1 + 0.08 * selectedProgress,
@@ -128,7 +120,6 @@ class FloatingBottomNavBar extends StatelessWidget {
                                       color: color,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
                                   Text(
                                     item.label,
                                     maxLines: 2,

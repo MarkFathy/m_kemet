@@ -6,7 +6,7 @@ import 'package:m_kemet/core/navigation/navigator.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/services/cache_service.dart';
 import 'package:m_kemet/core/services/session_manager.dart';
-import 'package:m_kemet/features/auth/data/models/auth_response_model.dart';
+import 'package:m_kemet/features/auth/data/models/auth/auth_response_model.dart';
 
 /// Adds an Authorization Bearer token to requests and refreshes it once on a
 /// 401 Unauthorized using a queued (concurrency-safe) strategy.
@@ -14,9 +14,44 @@ import 'package:m_kemet/features/auth/data/models/auth_response_model.dart';
 /// Refresh + retry both go through [bareDio], a single interceptor-free client
 /// shared for the app lifetime, so no client is allocated per request.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor(this._bareDio);
+  AuthInterceptor(
+    this._bareDio, {
+    Future<String?> Function()? readAccessToken,
+    Future<String?> Function()? readRefreshToken,
+    Future<void> Function(String token)? writeAccessToken,
+    Future<void> Function(String token)? writeRefreshToken,
+    Future<void> Function()? onForceLogout,
+  }) : _readAccessToken = readAccessToken ?? _defaultReadAccessToken,
+       _readRefreshToken = readRefreshToken ?? _defaultReadRefreshToken,
+       _writeAccessToken = writeAccessToken ?? _defaultWriteAccessToken,
+       _writeRefreshToken = writeRefreshToken ?? _defaultWriteRefreshToken,
+       _onForceLogout = onForceLogout ?? _defaultForceLogout;
 
   final Dio _bareDio;
+  final Future<String?> Function() _readAccessToken;
+  final Future<String?> Function() _readRefreshToken;
+  final Future<void> Function(String token) _writeAccessToken;
+  final Future<void> Function(String token) _writeRefreshToken;
+  final Future<void> Function() _onForceLogout;
+
+  static Future<String?> _defaultReadAccessToken() =>
+      SecureStorage.read(SessionManager.accessTokenKey);
+
+  static Future<String?> _defaultReadRefreshToken() =>
+      SecureStorage.read(SessionManager.refreshTokenKey);
+
+  static Future<void> _defaultWriteAccessToken(String token) async {
+    await SecureStorage.write(SessionManager.accessTokenKey, token);
+    SessionManager.updateCachedAccessToken(token);
+  }
+
+  static Future<void> _defaultWriteRefreshToken(String token) =>
+      SecureStorage.write(SessionManager.refreshTokenKey, token);
+
+  static Future<void> _defaultForceLogout() async {
+    await SessionManager.clearSession();
+    unawaited(Go.offAllNamed(NamedRoutes.login));
+  }
 
   /// Set once a forced logout starts; reset when a new token is attached, so a
   /// burst of 401s navigates to login exactly once per expired session.
@@ -85,9 +120,7 @@ class AuthInterceptor extends QueuedInterceptor {
     String? tokenToRetryWith;
 
     try {
-      final currentAccessToken = await SecureStorage.read(
-        SessionManager.accessTokenKey,
-      );
+      final currentAccessToken = await _readAccessToken();
       final requestAuthHeader = err.requestOptions.headers['Authorization']
           ?.toString();
       final requestToken = requestAuthHeader?.replaceFirst('Bearer ', '');
@@ -99,9 +132,7 @@ class AuthInterceptor extends QueuedInterceptor {
           currentAccessToken != requestToken) {
         tokenToRetryWith = currentAccessToken;
       } else {
-        final refreshToken = await SecureStorage.read(
-          SessionManager.refreshTokenKey,
-        );
+        final refreshToken = await _readRefreshToken();
         if (refreshToken == null || refreshToken.isEmpty) {
           await _handleForceLogout();
           return handler.next(err);
@@ -121,16 +152,9 @@ class AuthInterceptor extends QueuedInterceptor {
             final newRefreshToken = authModel.refreshToken;
 
             if (newAccessToken != null && newAccessToken.isNotEmpty) {
-              await SecureStorage.write(
-                SessionManager.accessTokenKey,
-                newAccessToken,
-              );
-              SessionManager.updateCachedAccessToken(newAccessToken);
+              await _writeAccessToken(newAccessToken);
               if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
-                await SecureStorage.write(
-                  SessionManager.refreshTokenKey,
-                  newRefreshToken,
-                );
+                await _writeRefreshToken(newRefreshToken);
               }
               tokenToRetryWith = newAccessToken;
             }
@@ -170,8 +194,7 @@ class AuthInterceptor extends QueuedInterceptor {
   Future<void> _handleForceLogout() async {
     if (_forceLogoutPending) return;
     _forceLogoutPending = true;
-    await SessionManager.clearSession();
-    unawaited(Go.offAllNamed(NamedRoutes.login));
+    await _onForceLogout();
   }
 
   Future<Response<dynamic>> _retryRequest(RequestOptions requestOptions) {

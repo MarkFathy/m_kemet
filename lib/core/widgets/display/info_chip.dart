@@ -35,7 +35,6 @@ class InfoChip extends StatelessWidget {
     horizontal: 8,
     vertical: 4,
   );
-  static const SizedBox _iconGap = SizedBox(width: 4);
 
   @override
   Widget build(BuildContext context) => Container(
@@ -43,9 +42,9 @@ class InfoChip extends StatelessWidget {
     decoration: BoxDecoration(color: bgColor, borderRadius: _borderRadius),
     child: Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: 4,
       children: [
         Icon(icon, size: 13, color: textColor),
-        _iconGap,
         Flexible(
           child: Text(
             label,

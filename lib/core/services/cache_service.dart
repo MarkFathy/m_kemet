@@ -4,31 +4,45 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CacheStorage {
-  static late final SharedPreferences _sharedPrefrences;
+  static SharedPreferences? _sharedPreferences;
+
+  static SharedPreferences get _prefs {
+    final prefs = _sharedPreferences;
+    if (prefs == null) {
+      throw StateError('CacheStorage.init() must be called before use.');
+    }
+    return prefs;
+  }
 
   static Future<void> init([SharedPreferences? instance]) async {
-    _sharedPrefrences = instance ?? await SharedPreferences.getInstance();
+    _sharedPreferences = instance ?? await SharedPreferences.getInstance();
   }
 
   static Future<void> write(String key, dynamic value) async {
     if (value is String) {
-      await _sharedPrefrences.setString(key, value);
+      await _prefs.setString(key, value);
     } else if (value is int) {
-      await _sharedPrefrences.setInt(key, value);
+      await _prefs.setInt(key, value);
     } else if (value is double) {
-      await _sharedPrefrences.setDouble(key, value);
+      await _prefs.setDouble(key, value);
     } else if (value is bool) {
-      await _sharedPrefrences.setBool(key, value);
+      await _prefs.setBool(key, value);
     } else if (value is List<String>) {
-      await _sharedPrefrences.setStringList(key, value);
+      await _prefs.setStringList(key, value);
     } else if (value is Map<String, dynamic>) {
-      await _sharedPrefrences.setString(key, jsonEncode(value));
+      await _prefs.setString(key, jsonEncode(value));
+    } else {
+      throw ArgumentError.value(
+        value,
+        'value',
+        'Unsupported CacheStorage type: ${value.runtimeType}',
+      );
     }
   }
 
   static Map<String, dynamic>? _tryDecode(String key) {
     try {
-      final decoded = jsonDecode(_sharedPrefrences.getString(key) ?? '');
+      final decoded = jsonDecode(_prefs.getString(key) ?? '');
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
@@ -43,7 +57,7 @@ class CacheStorage {
       if (isDecoded) {
         return _tryDecode(key);
       }
-      return _sharedPrefrences.get(key);
+      return _prefs.get(key);
     } on Object catch (_) {
       return null;
     }
@@ -51,13 +65,13 @@ class CacheStorage {
 
   static Future<void> delete(String key) async {
     try {
-      await _sharedPrefrences.remove(key);
+      await _prefs.remove(key);
     } on Object catch (_) {}
   }
 
   static Future<void> deleteAll() async {
     try {
-      await _sharedPrefrences.clear();
+      await _prefs.clear();
     } on Object catch (_) {}
   }
 }
@@ -78,9 +92,5 @@ class SecureStorage {
 
   static Future<void> delete(String key) async {
     await _storage.delete(key: key);
-  }
-
-  static Future<void> deleteAll() async {
-    await _storage.deleteAll();
   }
 }

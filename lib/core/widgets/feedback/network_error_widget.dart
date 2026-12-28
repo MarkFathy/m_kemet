@@ -12,13 +12,11 @@ import 'package:material_ui/material_ui.dart';
 /// ```dart
 /// if (state.lookupsStatus == LoadingStatus.failure) {
 ///   return NetworkErrorWidget(
-///     errorMessage: state.errorMessage,
 ///     onRetry: () => cubit.loadInitialData(),
 ///   );
 /// }
 /// ```
 class NetworkErrorWidget extends StatelessWidget {
-  final String? errorMessage;
   final VoidCallback? onRetry;
 
   /// Optionally pass the exception to get a context-aware title/icon.
@@ -26,7 +24,6 @@ class NetworkErrorWidget extends StatelessWidget {
 
   const NetworkErrorWidget({
     super.key,
-    this.errorMessage,
     this.onRetry,
     this.exception,
   });
@@ -57,10 +54,7 @@ class NetworkErrorWidget extends StatelessWidget {
             Text(
                   config.title,
                   textAlign: TextAlign.center,
-                  style: context.textTheme.titleMedium?.copyWith(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: context.textTheme.titleLarge,
                 )
                 .animate(delay: 80.ms)
                 .slideY(
@@ -77,7 +71,10 @@ class NetworkErrorWidget extends StatelessWidget {
             Text(
                   config.subtitle,
                   textAlign: TextAlign.center,
-                  style: context.textTheme.bodySmall?.copyWith(fontSize: 13),
+                  style: context.textTheme.labelLarge?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w400,
+                  ),
                   maxLines: 3,
                 )
                 .animate(delay: 150.ms)

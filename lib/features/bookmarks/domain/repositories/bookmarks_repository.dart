@@ -1,8 +1,15 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:m_kemet/core/error/failure.dart';
+import 'package:m_kemet/core/network/request_cancellation.dart';
+import 'package:m_kemet/features/bookmarks/domain/entities/shared/bookmarks_failure.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 
-abstract class BookmarksRepository {
-  Future<Either<Failure, List<CandidateEntity>>> getBookmarks();
-  Future<Either<Failure, CandidateEntity>> toggleBookmark(String candidateId);
+abstract interface class BookmarksRepository {
+  Future<Either<BookmarksFailure, List<CandidateEntity>>> getBookmarks({
+    RequestCancellation? cancellation,
+  });
+
+  Future<Either<BookmarksFailure, CandidateEntity>> toggleBookmark(
+    String candidateId, {
+    RequestCancellation? cancellation,
+  });
 }

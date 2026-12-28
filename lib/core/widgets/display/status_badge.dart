@@ -1,4 +1,4 @@
-import 'package:m_kemet/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A colored dot-indicator + label pill, used to show status across the app.
@@ -39,19 +39,21 @@ class StatusBadge extends StatelessWidget {
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
         Container(
           width: 8,
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        8.szW,
         Flexible(
           child: Text(
             label,
             overflow: TextOverflow.ellipsis,
-            style: (textStyle ?? Theme.of(context).textTheme.labelLarge)
-                ?.copyWith(color: color, fontWeight: FontWeight.w700),
+            style: (textStyle ?? context.textTheme.labelLarge)?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

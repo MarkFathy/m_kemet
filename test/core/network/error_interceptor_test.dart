@@ -73,7 +73,7 @@ void main() {
 
       interceptor.onError(err, handler);
 
-      final mapped = handler.rejectedError?.error as NetworkException;
+      final mapped = handler.rejectedError!.error! as NetworkException;
       expect(mapped.kind, NetworkErrorKind.hostUnreachable);
     });
 
@@ -131,7 +131,7 @@ void main() {
 
       interceptor.onError(err, handler);
 
-      final mapped = handler.rejectedError?.error as BadRequestException;
+      final mapped = handler.rejectedError!.error! as BadRequestException;
       expect(mapped.validationIssues, ['Invalid email', 'Too short']);
       expect(mapped.retryAfterSeconds, 45);
       expect(mapped.responseData?['message'], 'Validation failed');
@@ -154,8 +154,50 @@ void main() {
 
       interceptor.onError(err, handler);
 
-      final mapped = handler.rejectedError?.error as FetchDataException;
+      final mapped = handler.rejectedError!.error! as FetchDataException;
       expect(mapped.retryAfterSeconds, 90);
+    });
+
+    test('falls back to error/title when message is not a String', () {
+      final handler = _CapturingErrorHandler();
+      final err = DioException(
+        requestOptions: requestOptions,
+        type: DioExceptionType.badResponse,
+        message: 'Dio default',
+        response: Response<dynamic>(
+          requestOptions: requestOptions,
+          statusCode: 400,
+          data: {
+            'message': ['not', 'a', 'string'],
+            'error': 'Fallback error',
+          },
+        ),
+      );
+
+      interceptor.onError(err, handler);
+
+      final mapped = handler.rejectedError!.error! as BadRequestException;
+      expect(mapped.message, 'Fallback error');
+    });
+
+    test('emits empty message on NetworkException instead of hardcoded Arabic', () {
+      for (final type in const [
+        DioExceptionType.connectionError,
+        DioExceptionType.connectionTimeout,
+        DioExceptionType.receiveTimeout,
+        DioExceptionType.sendTimeout,
+      ]) {
+        final handler = _CapturingErrorHandler();
+        final err = DioException(
+          requestOptions: requestOptions,
+          type: type,
+        );
+
+        interceptor.onError(err, handler);
+
+        final mapped = handler.rejectedError!.error! as NetworkException;
+        expect(mapped.message, isEmpty);
+      }
     });
   });
 }

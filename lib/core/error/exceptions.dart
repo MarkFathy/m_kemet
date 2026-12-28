@@ -106,5 +106,3 @@ enum NetworkErrorKind {
 class CancelledException extends ServerException {
   const CancelledException() : super(0, '', null);
 }
-
-class CacheException implements Exception {}

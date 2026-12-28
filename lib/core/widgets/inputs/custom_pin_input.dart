@@ -45,66 +45,87 @@ class CustomPinInput extends StatelessWidget {
           52.0,
         );
 
-        final defaultPinTheme = PinTheme(
-          width: pinWidth,
-          height: 56,
-          textStyle: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
-          decoration: BoxDecoration(
-            color: colors.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppCircular.r8),
-            border: Border.all(color: colors.outline),
+        final baseDecoration = BoxDecoration(
+          color: colors.surfaceContainer,
+          borderRadius: BorderRadius.circular(AppCircular.r8),
+          border: Border.all(color: colors.outline),
+        );
+
+        final themes = PinThemes(
+          base: PinTheme(
+            width: pinWidth,
+            height: 56,
+            textStyle: theme.textTheme.headlineSmall,
+            decoration: baseDecoration,
+          ),
+          focused: PinTheme(
+            decoration: baseDecoration.copyWith(
+              border: Border.all(color: colors.primary, width: 1.5),
+            ),
+          ),
+          filled: PinTheme(
+            decoration: baseDecoration.copyWith(
+              border: Border.all(color: colors.primary),
+            ),
+          ),
+          error: PinTheme(
+            decoration: baseDecoration.copyWith(
+              border: Border.all(color: colors.error, width: 1.5),
+            ),
           ),
         );
 
-        final focusedPinTheme = defaultPinTheme.copyWith(
-          decoration: defaultPinTheme.decoration?.copyWith(
-            border: Border.all(color: colors.primary, width: 1.5),
-          ),
-        );
-
-        final submittedPinTheme = defaultPinTheme.copyWith(
-          decoration: defaultPinTheme.decoration?.copyWith(
-            color: colors.surfaceContainer,
-            border: Border.all(color: colors.primary),
-          ),
-        );
-
-        final errorPinTheme = defaultPinTheme.copyWith(
-          decoration: defaultPinTheme.decoration?.copyWith(
-            border: Border.all(color: colors.error, width: 1.5),
-          ),
-        );
-
-        return Directionality(
+        final layout = PinLayout(
+          mainAxisAlignment: mainAxisAlignment,
           textDirection: TextDirection.ltr,
-          child: Pinput(
+        );
+        final inputMode =
+            readOnly ? PinInputMode.readOnly : PinInputMode.editable;
+        final cursor = PinCursor.blinking(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              width: 2,
+              height: 22,
+              color: colors.primary,
+            ),
+          ),
+        );
+
+        if (validator != null) {
+          return PinputFormField(
             length: length,
             controller: controller,
             focusNode: focusNode,
             autofocus: autofocus,
-            readOnly: readOnly,
-            mainAxisAlignment: mainAxisAlignment,
-            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-            defaultPinTheme: defaultPinTheme,
-            focusedPinTheme: focusedPinTheme,
-            submittedPinTheme: submittedPinTheme,
-            errorPinTheme: errorPinTheme,
+            inputMode: inputMode,
+            layout: layout,
+            theme: themes,
+            cursor: cursor,
             validator: validator,
-            errorText: errorText,
-            cursor: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  width: 2,
-                  height: 22,
-                  color: colors.primary,
-                ),
-              ],
-            ),
+            forceErrorText: errorText,
+            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
             onChanged: onChanged,
             onCompleted: onCompleted,
-          ),
+          );
+        }
+
+        return Pinput(
+          length: length,
+          controller: controller,
+          focusNode: focusNode,
+          autofocus: autofocus,
+          inputMode: inputMode,
+          layout: layout,
+          theme: themes,
+          cursor: cursor,
+          validationState: errorText != null
+              ? PinValidationState.invalid(errorText)
+              : const PinValidationState.idle(),
+          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          onChanged: onChanged,
+          onCompleted: onCompleted,
         );
       },
     );

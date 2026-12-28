@@ -1,6 +1,4 @@
 import 'package:m_kemet/core/extensions/context_extension.dart';
-import 'package:m_kemet/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum SnackBarType { success, error, warning, info }
@@ -24,9 +22,9 @@ class CustomSnackBar {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         backgroundColor: theme.backgroundColor,
         content: Row(
+          spacing: 12,
           children: [
             Icon(theme.icon, color: theme.iconColor, size: 24),
-            12.szW,
             Expanded(
               child: Text(
                 message,
@@ -104,11 +102,11 @@ class CustomSnackBar {
           iconColor: context.statusColors.success,
         );
       case SnackBarType.warning:
-        return const _SnackBarThemeData(
-          backgroundColor: AppColors.warningAmber,
-          foregroundColor: AppColors.whiteColor,
+        return _SnackBarThemeData(
+          backgroundColor: context.statusColors.warning,
+          foregroundColor: context.colors.onPrimary,
           icon: Icons.warning_amber_rounded,
-          iconColor: AppColors.whiteColor,
+          iconColor: context.colors.onPrimary,
         );
       case SnackBarType.info:
         return _SnackBarThemeData(

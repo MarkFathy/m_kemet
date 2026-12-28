@@ -1,25 +1,41 @@
+import 'package:dio/dio.dart';
 import 'package:m_kemet/core/error/exceptions.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/network/dio_client.dart';
-import 'package:m_kemet/features/company/data/models/company_contact_request_model.dart';
+import 'package:m_kemet/features/company/data/models/candidate_detail/contact_request_result_model.dart';
+import 'package:m_kemet/features/company/data/models/requests/company_contact_request_model.dart';
 import 'package:m_kemet/shared/data/models/candidate_model.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 
-abstract class CandidateRemoteDataSource {
-  Future<CandidateEntity> getCandidateDetail(String candidateId);
-  Future<Map<String, dynamic>> sendContactRequest(String candidateId);
-  Future<List<CompanyContactRequestModel>> getCompanyContactRequests();
+abstract interface class CandidateRemoteDataSource {
+  Future<CandidateEntity> getCandidateDetail(
+    String candidateId, {
+    CancelToken? cancelToken,
+  });
+
+  Future<ContactRequestResultModel> sendContactRequest(
+    String candidateId, {
+    CancelToken? cancelToken,
+  });
+
+  Future<List<CompanyContactRequestModel>> getCompanyContactRequests({
+    CancelToken? cancelToken,
+  });
 }
 
-class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
+final class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
   final DioClient _dioClient;
 
   CandidateRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<CandidateEntity> getCandidateDetail(String candidateId) async {
+  Future<CandidateEntity> getCandidateDetail(
+    String candidateId, {
+    CancelToken? cancelToken,
+  }) async {
     final response = await _dioClient.dio.get<dynamic>(
       '${ApiEndpoints.jobSeekers}/$candidateId',
+      cancelToken: cancelToken,
     );
     final body = response.data;
     if (body is Map<String, dynamic>) {
@@ -30,7 +46,7 @@ class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
             : Map<String, dynamic>.from(data);
 
         // Merge root-level contact request information if present
-        for (final key in [
+        for (final key in const [
           'contact_request',
           'has_contact_request',
           'is_contact_requested',
@@ -53,29 +69,37 @@ class CandidateRemoteDataSourceImpl implements CandidateRemoteDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> sendContactRequest(String candidateId) async {
+  Future<ContactRequestResultModel> sendContactRequest(
+    String candidateId, {
+    CancelToken? cancelToken,
+  }) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.jobSeekerContactRequest(candidateId),
+      cancelToken: cancelToken,
     );
     if (response.data is Map<String, dynamic>) {
-      return response.data as Map<String, dynamic>;
+      return ContactRequestResultModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
 
   @override
-  Future<List<CompanyContactRequestModel>> getCompanyContactRequests() async {
-    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.myRequests);
+  Future<List<CompanyContactRequestModel>> getCompanyContactRequests({
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.myRequests,
+      cancelToken: cancelToken,
+    );
     final body = response.data;
     if (body is Map<String, dynamic>) {
       final rawData = body['data'];
       if (rawData is List) {
         return rawData
-            .map(
-              (item) => CompanyContactRequestModel.fromJson(
-                item as Map<String, dynamic>,
-              ),
-            )
+            .whereType<Map<String, dynamic>>()
+            .map(CompanyContactRequestModel.fromJson)
             .toList();
       }
     }

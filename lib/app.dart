@@ -11,26 +11,32 @@ import 'package:m_kemet/core/navigation/named_routes.dart';
 import 'package:m_kemet/core/navigation/navigator.dart';
 import 'package:m_kemet/core/navigation/route_generator.dart';
 import 'package:m_kemet/core/theme/app_theme.dart';
-import 'package:m_kemet/core/widgets/connectivity/internet_connection_wrapper.dart';
 import 'package:m_kemet/core/widgets/layout/app_upgrade_alert.dart';
+import 'package:m_kemet/core/widgets/layout/internet_connection_wrapper.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final AppBloc _appBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _appBloc = sl<AppBloc>();
+    unawaited(_appBloc.loadSettings());
+  }
+
+  @override
   Widget build(BuildContext context) => MultiBlocProvider(
-    providers: [
-      BlocProvider<AppBloc>(
-        create: (context) {
-          final bloc = sl<AppBloc>();
-          unawaited(bloc.loadSettings());
-          return bloc;
-        },
-      ),
-    ],
+    providers: [BlocProvider<AppBloc>.value(value: _appBloc)],
     child: BlocSelector<AppBloc, AppState, Locale>(
       selector: (state) => state.locale,
       builder: (context, locale) => MaterialApp(

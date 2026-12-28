@@ -1,17 +1,15 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/core/error/exceptions.dart';
 import 'package:m_kemet/core/error/failure.dart';
-import 'package:m_kemet/core/navigation/navigator.dart';
 import 'package:m_kemet/core/network/api_call_helper.dart';
 import 'package:m_kemet/features/auth/data/datasources/auth_local_data_source.dart';
 import 'package:m_kemet/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:m_kemet/features/auth/domain/entities/auth_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/gender_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/term_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/user_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/auth_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/user_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/lookups/gender_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/terms/term_entity.dart';
 import 'package:m_kemet/features/auth/domain/repositories/auth_repository.dart';
-import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
-import 'package:m_kemet/generated/l10n.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type/user_type.dart';
 import 'package:m_kemet/shared/domain/entities/country_entity.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -93,22 +91,6 @@ class AuthRepositoryImpl implements AuthRepository {
     return result;
   });
 
-  String _getMismatchErrorMessage(UserType expectedUserType) {
-    final isLookingForJobSeeker = expectedUserType == UserType.jobSeeker;
-    final context = Go.navigatorKey.currentContext;
-    if (context != null) {
-      final s = S.maybeOf(context);
-      if (s != null) {
-        return isLookingForJobSeeker
-            ? s.userTypeMismatchCompanyError
-            : s.userTypeMismatchCandidateError;
-      }
-    }
-    return isLookingForJobSeeker
-        ? 'هذا الحساب مسجل كشركة، يرجى تسجيل الدخول من بوابة أصحاب الأعمال والشركات.'
-        : 'هذا الحساب مسجل كباحث عن عمل، يرجى تسجيل الدخول من بوابة الباحثين عن عمل.';
-  }
-
   /// Completes login/OTP verification by saving the token before any fallback
   /// `getProfile()` call, then verifying [expectedUserType] (clearing the
   /// session on mismatch).
@@ -158,9 +140,12 @@ class AuthRepositoryImpl implements AuthRepository {
           ServerFailure(
             ServerException(
               403,
-              _getMismatchErrorMessage(expectedUserType),
+              '',
               null,
-              responseData: const {'local_role_mismatch': true},
+              responseData: {
+                'local_role_mismatch': true,
+                'expected_user_type': expectedUserType.name,
+              },
             ),
           ),
         );
@@ -174,9 +159,12 @@ class AuthRepositoryImpl implements AuthRepository {
           ServerFailure(
             ServerException(
               403,
-              _getMismatchErrorMessage(expectedUserType),
+              '',
               null,
-              responseData: const {'local_role_mismatch': true},
+              responseData: {
+                'local_role_mismatch': true,
+                'expected_user_type': expectedUserType.name,
+              },
             ),
           ),
         );

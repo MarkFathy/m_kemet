@@ -1,42 +1,41 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:m_kemet/core/error/exceptions.dart';
-import 'package:m_kemet/core/error/failure.dart';
 import 'package:m_kemet/features/onboarding/data/datasources/onboarding_local_data_source.dart';
-import 'package:m_kemet/features/onboarding/domain/entities/onboarding_entity.dart';
+import 'package:m_kemet/features/onboarding/domain/entities/onboarding/onboarding_entity.dart';
+import 'package:m_kemet/features/onboarding/domain/entities/shared/onboarding_failure.dart';
 import 'package:m_kemet/features/onboarding/domain/repositories/onboarding_repository.dart';
 
-class OnboardingRepositoryImpl implements OnboardingRepository {
+final class OnboardingRepositoryImpl implements OnboardingRepository {
   final OnboardingLocalDataSource localDataSource;
 
   OnboardingRepositoryImpl(this.localDataSource);
 
   @override
-  Future<Either<Failure, List<OnboardingEntity>>> getOnboardingData() async {
+  Future<Either<OnboardingFailure, List<OnboardingEntity>>>
+  getOnboardingData() async {
     try {
-      final result = localDataSource.getOnboardingPages();
-      return Right(result);
-    } on Object catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
+      return Right(localDataSource.getOnboardingPages());
+    } on Object {
+      return const Left(OnboardingFailure.storage());
     }
   }
 
   @override
-  Future<Either<Failure, void>> setOnboardingCompleted() async {
+  Future<Either<OnboardingFailure, void>> setOnboardingCompleted() async {
     try {
       await localDataSource.setOnboardingCompleted();
       return const Right(null);
-    } on Object catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
+    } on Object {
+      return const Left(OnboardingFailure.storage());
     }
   }
 
   @override
-  Future<Either<Failure, bool>> isOnboardingCompleted() async {
+  Future<Either<OnboardingFailure, bool>> isOnboardingCompleted() async {
     try {
       final result = await localDataSource.isOnboardingCompleted();
       return Right(result);
-    } on Object catch (e) {
-      return Left(ServerFailure(ServerException(500, e.toString(), null)));
+    } on Object {
+      return const Left(OnboardingFailure.storage());
     }
   }
 }

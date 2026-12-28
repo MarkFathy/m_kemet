@@ -1,23 +1,24 @@
 import 'package:m_kemet/core/navigation/named_routes.dart';
-import 'package:m_kemet/features/auth/presentation/view/forgot_password_screen.dart';
-import 'package:m_kemet/features/auth/presentation/view/login_screen.dart';
-import 'package:m_kemet/features/auth/presentation/view/otp_verification_screen.dart';
-import 'package:m_kemet/features/auth/presentation/view/register_screen.dart';
-import 'package:m_kemet/features/auth/presentation/view/terms_and_conditions_screen.dart';
-import 'package:m_kemet/features/bookmarks/presentation/view/saved_candidates_screen.dart';
-import 'package:m_kemet/features/company/presentation/view/candidate_detail_screen.dart';
-import 'package:m_kemet/features/company/presentation/view/company_main_screen.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/company_listing_entity.dart';
-import 'package:m_kemet/features/job_seeker/presentation/view/company_detail_screen.dart';
-import 'package:m_kemet/features/job_seeker/presentation/view/job_seeker_main_screen.dart';
-import 'package:m_kemet/features/job_seeker/presentation/view/job_seeker_profile_setup_screen.dart';
-import 'package:m_kemet/features/job_seeker/presentation/view/my_contact_requests_screen.dart';
-import 'package:m_kemet/features/job_seeker/presentation/view/request_status_screen.dart';
-import 'package:m_kemet/features/notifications/presentation/view/notifications_screen.dart';
-import 'package:m_kemet/features/onboarding/presentation/view/onboarding_screen.dart';
-import 'package:m_kemet/features/splash/presentation/view/splash_screen.dart';
-import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
-import 'package:m_kemet/features/user_type_selection/presentation/view/user_type_selection_screen.dart';
+import 'package:m_kemet/features/auth/presentation/forgot_password/forgot_password_page.dart';
+import 'package:m_kemet/features/auth/presentation/login/login_page.dart';
+import 'package:m_kemet/features/auth/presentation/otp_verification/otp_verification_page.dart';
+import 'package:m_kemet/features/auth/presentation/register/register_page.dart';
+import 'package:m_kemet/features/auth/presentation/terms/terms_and_conditions_page.dart';
+import 'package:m_kemet/features/bookmarks/presentation/saved/saved_candidates_page.dart';
+import 'package:m_kemet/features/company/presentation/candidate_detail/candidate_detail_page.dart';
+import 'package:m_kemet/features/company/presentation/main/company_main_page.dart';
+import 'package:m_kemet/features/job_seeker/domain/entities/companies/company_listing_entity.dart';
+import 'package:m_kemet/features/job_seeker/domain/entities/contact_requests/request_approval_status.dart';
+import 'package:m_kemet/features/job_seeker/presentation/company_detail/company_detail_page.dart';
+import 'package:m_kemet/features/job_seeker/presentation/contact_requests/my_contact_requests_page.dart';
+import 'package:m_kemet/features/job_seeker/presentation/main/job_seeker_main_page.dart';
+import 'package:m_kemet/features/job_seeker/presentation/profile/job_seeker_profile_setup_page.dart';
+import 'package:m_kemet/features/job_seeker/presentation/request_status/request_status_page.dart';
+import 'package:m_kemet/features/notifications/presentation/notifications/notifications_page.dart';
+import 'package:m_kemet/features/onboarding/presentation/onboarding/onboarding_page.dart';
+import 'package:m_kemet/features/splash/presentation/splash/splash_page.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type/user_type.dart';
+import 'package:m_kemet/features/user_type_selection/presentation/selection/user_type_selection_page.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,14 +84,14 @@ class RouterGenerator {
     if (namedRoute == null) return undefineRoute();
 
     return switch (namedRoute) {
-      NamedRoutes.splash => _buildRoute(const SplashScreen(), settings),
-      NamedRoutes.onboarding => _buildRoute(const OnboardingScreen(), settings),
+      NamedRoutes.splash => _buildRoute(const SplashPage(), settings),
+      NamedRoutes.onboarding => _buildRoute(const OnboardingPage(), settings),
       NamedRoutes.userTypeSelection => _buildRoute(
-        const UserTypeSelectionScreen(),
+        const UserTypeSelectionPage(),
         settings,
       ),
       NamedRoutes.login => _buildRoute(
-        LoginScreen(
+        LoginPage(
           userType: arguments is LoginScreenArgs
               ? arguments.userType
               : (arguments is UserType ? arguments : null),
@@ -101,17 +102,17 @@ class RouterGenerator {
         settings,
       ),
       NamedRoutes.register => _buildRoute(
-        RegisterScreen(userType: arguments is UserType ? arguments : null),
+        RegisterPage(userType: arguments is UserType ? arguments : null),
         settings,
       ),
       NamedRoutes.forgotPassword => _buildRoute(
-        ForgotPasswordScreen(
+        ForgotPasswordPage(
           userType: arguments is UserType ? arguments : null,
         ),
         settings,
       ),
       NamedRoutes.otpVerification => _buildRoute(
-        OtpVerificationScreen(
+        OtpVerificationPage(
           args: arguments is OtpScreenArgs ? arguments : null,
           userType: arguments is UserType
               ? arguments
@@ -120,19 +121,19 @@ class RouterGenerator {
         settings,
       ),
       NamedRoutes.termsAndConditions => _buildRoute(
-        const TermsAndConditionsScreen(),
+        const TermsAndConditionsPage(),
         settings,
       ),
       NamedRoutes.jobSeekerProfileSetup => _buildRoute(
-        const JobSeekerProfileSetupScreen(),
+        const JobSeekerProfileSetupPage(),
         settings,
       ),
       NamedRoutes.jobSeekerMain => _buildRoute(
-        JobSeekerMainScreen(initialIndex: arguments is int ? arguments : 0),
+        JobSeekerMainPage(initialIndex: arguments is int ? arguments : 0),
         settings,
       ),
       NamedRoutes.requestStatus => _buildRoute(
-        RequestStatusScreen(
+        RequestStatusPage(
           initialStatus: arguments is RequestApprovalStatus
               ? arguments
               : RequestApprovalStatus.pending,
@@ -140,31 +141,31 @@ class RouterGenerator {
         settings,
       ),
       NamedRoutes.companyMain => _buildRoute(
-        const CompanyMainScreen(),
+        const CompanyMainPage(),
         settings,
       ),
       NamedRoutes.candidateDetail =>
         arguments is CandidateEntity
-            ? _buildRoute(CandidateDetailScreen(candidate: arguments), settings)
+            ? _buildRoute(CandidateDetailPage(candidate: arguments), settings)
             : undefineRoute(),
       NamedRoutes.savedCandidates => _buildRoute(
-        const SavedCandidatesScreen(),
+        const SavedCandidatesPage(),
         settings,
       ),
       NamedRoutes.notifications => _buildRoute(
-        const NotificationsScreen(),
+        const NotificationsPage(),
         settings,
       ),
       NamedRoutes.myContactRequests => _buildRoute(
-        const MyContactRequestsScreen(),
+        const MyContactRequestsPage(),
         settings,
       ),
       NamedRoutes.companyDetail =>
         arguments is CompanyListingEntity
-            ? _buildRoute(CompanyDetailScreen(company: arguments), settings)
+            ? _buildRoute(CompanyDetailPage(company: arguments), settings)
             : (arguments is int
                   ? _buildRoute(
-                      CompanyDetailScreen.byId(companyId: arguments),
+                      CompanyDetailPage.byId(companyId: arguments),
                       settings,
                     )
                   : undefineRoute()),

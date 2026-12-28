@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/network/auth_headers.dart';
 import 'package:m_kemet/core/theme/app_sizes.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,7 +90,12 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
                 minScale: 1,
                 maxScale: 4,
                 child: SizedBox.expand(
-                  child: Center(child: _buildImage(context)),
+                  child: Center(
+                    child: _FullScreenImageBody(
+                      file: widget.file,
+                      imageUrl: widget.imageUrl,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -122,14 +126,22 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
       ),
     ),
   );
+}
 
-  Widget _buildImage(BuildContext context) {
-    final file = widget.file;
-    if (file != null && file.existsSync()) {
-      return Image.file(file, fit: BoxFit.contain, gaplessPlayback: true);
+class _FullScreenImageBody extends StatelessWidget {
+  final File? file;
+  final String? imageUrl;
+
+  const _FullScreenImageBody({this.file, this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final localFile = file;
+    if (localFile != null && localFile.existsSync()) {
+      return Image.file(localFile, fit: BoxFit.contain, gaplessPlayback: true);
     }
 
-    final url = widget.imageUrl?.trim();
+    final url = imageUrl?.trim();
     if (url != null && url.isNotEmpty) {
       if (url.startsWith('data:image')) {
         final bytes = _decodeDataUrl(url);
@@ -150,18 +162,18 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
           httpHeaders: authHeaders(url),
           memCacheWidth: maxMemWidth,
           fit: BoxFit.contain,
-          placeholder: (context, url) => const Center(
-            child: CircularProgressIndicator(color: AppColors.skyBlue),
+          placeholder: (context, url) => Center(
+            child: CircularProgressIndicator(color: context.colors.tertiary),
           ),
           errorWidget: (context, url, error) => Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: 8,
             children: [
               const Icon(
                 Icons.broken_image_rounded,
                 color: Colors.white54,
                 size: 48,
               ),
-              const SizedBox(height: 8),
               Text(
                 S.of(context).failedToLoadImage,
                 style: context.textTheme.bodyMedium?.copyWith(

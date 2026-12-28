@@ -6,6 +6,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:m_kemet/core/di/notifications_di.dart';
 import 'package:m_kemet/core/di/service_locator.dart';
 import 'package:m_kemet/core/navigation/named_routes.dart';
 import 'package:m_kemet/core/navigation/navigator.dart';
@@ -14,7 +15,6 @@ import 'package:m_kemet/core/network/dio_client.dart';
 import 'package:m_kemet/core/services/cache_service.dart';
 import 'package:m_kemet/core/services/session_manager.dart';
 import 'package:m_kemet/core/theme/color_manager.dart';
-import 'package:m_kemet/features/notifications/presentation/bloc/notifications_bloc.dart';
 import 'package:m_kemet/firebase_options.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +46,12 @@ class NotificationService {
       ValueNotifier<int>(0);
 
   bool isSplashActive = false;
-  NamedRoutes? _pendingNotificationRoute;
+  Map<String, dynamic>? _pendingNotificationData;
+  bool _consumingPendingRoute = false;
+  bool _fcmListenersAttached = false;
+  StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
+  StreamSubscription<String>? _onRegisteredSub;
 
   Future<void>? _initializing;
 
@@ -111,54 +116,60 @@ class NotificationService {
         _firebaseMessagingBackgroundHandler,
       );
 
-      // Foreground message listener: display using AwesomeNotifications
-      FirebaseMessaging.onMessage.listen((message) {
-        _debugLog(
-          '[NotificationService] Foreground message received: ${message.messageId}',
-        );
-        final notification = message.notification;
-        if (notification != null) {
-          unawaited(
-            showLocalNotification(
-              title: notification.title ?? '',
-              body: notification.body ?? '',
-              payload: message.data.map(
-                (key, value) => MapEntry(key, value.toString()),
-              ),
-            ),
+      if (!_fcmListenersAttached) {
+        await _onMessageSub?.cancel();
+        await _onMessageOpenedSub?.cancel();
+        await _onRegisteredSub?.cancel();
+
+        // Foreground message listener: display using AwesomeNotifications
+        _onMessageSub = FirebaseMessaging.onMessage.listen((message) {
+          _debugLog(
+            '[NotificationService] Foreground message received: ${message.messageId}',
           );
-        }
-        try {
-          if (sl.isRegistered<NotificationsBloc>()) {
-            unawaited(sl<NotificationsBloc>().loadNotifications());
+          final notification = message.notification;
+          if (notification != null) {
+            unawaited(
+              showLocalNotification(
+                title: notification.title ?? '',
+                body: notification.body ?? '',
+                payload: message.data.map(
+                  (key, value) => MapEntry(key, value.toString()),
+                ),
+              ),
+            );
           }
-        } on Object catch (_) {}
-        notificationTriggerNotifier.value++;
-      });
+          refreshNotificationsIfActive();
+          notificationTriggerNotifier.value++;
+        });
 
-      // Handle message when app opened from background state
-      FirebaseMessaging.onMessageOpenedApp.listen((message) {
-        _debugLog(
-          '[NotificationService] App opened from background via message: ${message.messageId}',
-        );
-        _handleNotificationClick(message.data);
-      });
+        // Handle message when app opened from background state
+        _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen((
+          message,
+        ) {
+          _debugLog(
+            '[NotificationService] App opened from background via message: ${message.messageId}',
+          );
+          _handleNotificationClick(message.data);
+        });
 
-      // Handle message when app opened from terminated state
-      final initialMessage = await messaging.getInitialMessage();
-      if (initialMessage != null) {
-        _debugLog(
-          '[NotificationService] App launched from terminated state via message: ${initialMessage.messageId}',
-        );
-        _handleNotificationClick(initialMessage.data);
+        // Listen for FCM registration / token updates
+        _onRegisteredSub = messaging.onRegistered.listen((newToken) {
+          _cachedFcmToken = newToken;
+          _debugLog('[NotificationService] FCM Token registered');
+          unawaited(syncFcmToken(newToken));
+        });
+
+        _fcmListenersAttached = true;
+
+        // Handle message when app opened from terminated state
+        final initialMessage = await messaging.getInitialMessage();
+        if (initialMessage != null) {
+          _debugLog(
+            '[NotificationService] App launched from terminated state via message: ${initialMessage.messageId}',
+          );
+          _handleNotificationClick(initialMessage.data);
+        }
       }
-
-      // Listen for FCM registration / token updates
-      messaging.onRegistered.listen((newToken) {
-        _cachedFcmToken = newToken;
-        _debugLog('[NotificationService] FCM Token registered');
-        unawaited(syncFcmToken(newToken));
-      });
 
       // Register with FCM so onRegistered fires with the current token
       await messaging.register();
@@ -393,45 +404,81 @@ class NotificationService {
     }
   }
 
+  /// Resolves the destination route for a tapped notification based on auth
+  /// state and user role. Returns `null` when logged out.
+  @visibleForTesting
+  static NamedRoutes? resolveNotificationRoute({
+    required Map<String, dynamic> data,
+    required bool isLoggedIn,
+    required String? userType,
+  }) {
+    if (!isLoggedIn) return null;
+    final type = data['type']?.toString();
+    if (type == 'contact_request' || type == 'request') {
+      return userType == 'employer'
+          ? NamedRoutes.companyMain
+          : NamedRoutes.myContactRequests;
+    }
+    return NamedRoutes.notifications;
+  }
+
   /// Handle notification tap action based on payload 'type'
   void _handleNotificationClick(Map<String, dynamic> data) {
     final type = data['type']?.toString();
     _debugLog('[NotificationService] Notification tapped with type: $type');
-
-    if (type == 'contact_request' || type == 'request') {
-      _pendingNotificationRoute = NamedRoutes.myContactRequests;
-    } else {
-      _pendingNotificationRoute = NamedRoutes.notifications;
-    }
-
+    _pendingNotificationData = Map<String, dynamic>.from(data);
     consumePendingNotificationRoute();
   }
 
   /// Drops any pending notification route (for example when logged out).
   void clearPendingNotificationRoute() {
-    _pendingNotificationRoute = null;
+    _pendingNotificationData = null;
   }
 
   /// Consume pending notification route after splash animation
   void consumePendingNotificationRoute() {
-    final route = _pendingNotificationRoute;
-    if (route == null || isSplashActive) return;
+    if (_pendingNotificationData == null ||
+        isSplashActive ||
+        _consumingPendingRoute) {
+      return;
+    }
 
-    final navState = Go.navigatorKey.currentState;
-    if (navState != null) {
-      _pendingNotificationRoute = null;
-      unawaited(Go.toNamed(route));
+    if (Go.navigatorKey.currentState != null) {
+      unawaited(_navigateToPendingNotification());
       return;
     }
 
     // Cold start: the navigator may not exist yet. Retry after the next frame
     // instead of dropping the pending route.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final pending = _pendingNotificationRoute;
-      if (pending == null || isSplashActive) return;
+      if (_pendingNotificationData == null ||
+          isSplashActive ||
+          _consumingPendingRoute) {
+        return;
+      }
       if (Go.navigatorKey.currentState == null) return;
-      _pendingNotificationRoute = null;
-      unawaited(Go.toNamed(pending));
+      unawaited(_navigateToPendingNotification());
     });
+  }
+
+  Future<void> _navigateToPendingNotification() async {
+    final data = _pendingNotificationData;
+    if (data == null || isSplashActive) return;
+    _consumingPendingRoute = true;
+    try {
+      final isLoggedIn = await SessionManager.isLoggedIn();
+      final userType = isLoggedIn ? await SessionManager.getUserType() : null;
+      if (isSplashActive || !identical(_pendingNotificationData, data)) return;
+      final route = resolveNotificationRoute(
+        data: data,
+        isLoggedIn: isLoggedIn,
+        userType: userType,
+      );
+      _pendingNotificationData = null;
+      if (route == null || Go.navigatorKey.currentState == null) return;
+      unawaited(Go.toNamed(route));
+    } finally {
+      _consumingPendingRoute = false;
+    }
   }
 }

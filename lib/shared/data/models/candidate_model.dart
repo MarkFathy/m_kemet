@@ -20,6 +20,9 @@ abstract final class CandidateModel {
     } else if (json['currentCountry'] != null) {
       countryName = json['currentCountry'].toString();
     }
+    if (countryFlag.isEmpty && json['current_country_flag'] != null) {
+      countryFlag = json['current_country_flag'].toString();
+    }
 
     // Target countries
     var targetNames = <String>[];
@@ -123,6 +126,8 @@ abstract final class CandidateModel {
     }
     if (videoThumbnail.isEmpty && json['video_thumbnail_url'] != null) {
       videoThumbnail = json['video_thumbnail_url'].toString();
+    } else if (videoThumbnail.isEmpty && json['videoThumbnailUrl'] != null) {
+      videoThumbnail = json['videoThumbnailUrl'].toString();
     }
 
     // Bio / Summary
@@ -232,6 +237,7 @@ extension CandidateModelJson on CandidateEntity {
     'isSaved': isSaved,
     'photoUrl': photoUrl,
     'introVideoUrl': introVideoUrl,
+    'video_thumbnail_url': videoThumbnailUrl,
     'cvUrl': cvUrl,
     'expectedSalary': expectedSalary,
     'bio': bio,
@@ -242,6 +248,8 @@ extension CandidateModelJson on CandidateEntity {
     'current_country_flag': currentCountryFlag,
     'passport_status_label': passportStatusLabel,
     'target_country_names': targetCountryNames,
+    'is_contact_requested': isContactRequested,
+    'contact_request_status': contactRequestStatus,
     'email': email,
     'phone': phone,
   };

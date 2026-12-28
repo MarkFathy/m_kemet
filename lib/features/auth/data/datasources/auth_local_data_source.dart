@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:m_kemet/core/services/cache_service.dart';
 import 'package:m_kemet/core/services/session_manager.dart';
-import 'package:m_kemet/features/auth/data/models/user_model.dart';
-import 'package:m_kemet/features/auth/domain/entities/user_entity.dart';
-import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:m_kemet/features/auth/data/models/auth/user_model.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/user_entity.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type/user_type.dart';
 
 abstract class AuthLocalDataSource {
   Future<void> saveAuthSession({
@@ -46,7 +46,10 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     }
 
     if (user != null) {
-      await SecureStorage.write(_kCachedUser, jsonEncode(user.toJson()));
+      await SecureStorage.write(
+        _kCachedUser,
+        jsonEncode(UserModel.fromEntity(user).toJson()),
+      );
       // Remove any legacy unencrypted copy from SharedPreferences.
       await CacheStorage.delete(_kCachedUser);
       await CacheStorage.write(
@@ -70,7 +73,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       try {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
-          return UserModel.fromJson(decoded);
+          return UserModel.fromJson(decoded).toEntity();
         }
       } on Object catch (_) {}
     }

@@ -3,32 +3,33 @@ import 'package:m_kemet/features/auth/data/datasources/auth_local_data_source.da
 import 'package:m_kemet/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:m_kemet/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:m_kemet/features/auth/domain/repositories/auth_repository.dart';
-import 'package:m_kemet/features/auth/domain/usecases/delete_account_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/forgot_password_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/get_countries_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/get_genders_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/get_profile_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/get_terms_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/login_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/logout_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/register_candidate_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/register_company_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/resend_otp_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/reset_password_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/verify_otp_usecase.dart';
-import 'package:m_kemet/features/auth/domain/usecases/verify_reset_otp_usecase.dart';
-import 'package:m_kemet/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:m_kemet/features/auth/domain/usecases/account/delete_account_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/account/get_profile_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/account/logout_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/login/login_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/lookups/get_countries_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/lookups/get_genders_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/otp/resend_otp_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/otp/verify_otp_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/otp/verify_reset_otp_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/password_reset/forgot_password_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/password_reset/reset_password_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/register/register_candidate_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/register/register_company_usecase.dart';
+import 'package:m_kemet/features/auth/domain/usecases/terms/get_terms_usecase.dart';
+import 'package:m_kemet/features/auth/presentation/shared/bloc/auth_bloc.dart';
 import 'package:m_kemet/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:m_kemet/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:m_kemet/features/onboarding/domain/repositories/onboarding_repository.dart';
-import 'package:m_kemet/features/onboarding/domain/usecases/complete_onboarding_usecase.dart';
-import 'package:m_kemet/features/onboarding/domain/usecases/get_onboarding_data_usecase.dart';
-import 'package:m_kemet/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:m_kemet/features/onboarding/domain/usecases/onboarding/complete_onboarding_usecase.dart';
+import 'package:m_kemet/features/onboarding/domain/usecases/onboarding/get_onboarding_data_usecase.dart';
+import 'package:m_kemet/features/onboarding/domain/usecases/onboarding/is_onboarding_completed_usecase.dart';
+import 'package:m_kemet/features/onboarding/presentation/onboarding/bloc/onboarding_bloc.dart';
 import 'package:m_kemet/features/user_type_selection/data/datasources/user_type_local_data_source.dart';
 import 'package:m_kemet/features/user_type_selection/data/repositories/user_type_repository_impl.dart';
 import 'package:m_kemet/features/user_type_selection/domain/repositories/user_type_repository.dart';
-import 'package:m_kemet/features/user_type_selection/domain/usecases/save_user_type_usecase.dart';
-import 'package:m_kemet/features/user_type_selection/presentation/bloc/user_type_bloc.dart';
+import 'package:m_kemet/features/user_type_selection/domain/usecases/user_type/save_user_type_usecase.dart';
+import 'package:m_kemet/features/user_type_selection/presentation/selection/bloc/user_type_bloc.dart';
 
 void registerAuthDependencies(GetIt sl) {
   sl
@@ -41,6 +42,7 @@ void registerAuthDependencies(GetIt sl) {
     )
     ..registerLazySingleton(() => GetOnboardingDataUseCase(sl()))
     ..registerLazySingleton(() => CompleteOnboardingUseCase(sl()))
+    ..registerLazySingleton(() => IsOnboardingCompletedUseCase(sl()))
     ..registerFactory(
       () => OnboardingBloc(
         getOnboardingDataUseCase: sl(),

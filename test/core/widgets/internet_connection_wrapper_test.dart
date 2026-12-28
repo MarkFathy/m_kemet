@@ -4,8 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/core/services/internet_connection_service.dart';
-import 'package:m_kemet/core/widgets/connectivity/internet_connection_wrapper.dart';
+import 'package:m_kemet/core/network/internet_connection_service.dart';
+import 'package:m_kemet/core/widgets/layout/internet_connection_wrapper.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 

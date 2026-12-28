@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m_kemet/core/network/interceptors/stability_interceptor.dart';
-import 'package:m_kemet/core/services/internet_connection_service.dart';
+import 'package:m_kemet/core/network/internet_connection_service.dart';
 
 class _FakeService implements IInternetConnectionService {
   final List<int> latencies = [];

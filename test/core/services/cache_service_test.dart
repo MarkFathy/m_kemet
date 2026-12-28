@@ -50,5 +50,17 @@ void main() {
       await CacheStorage.deleteAll();
       expect(CacheStorage.read('k2'), isNull);
     });
+
+    test('init can be called twice without throwing LateInitializationError', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await expectLater(CacheStorage.init(prefs), completes);
+    });
+
+    test('write throws ArgumentError for unsupported value types', () async {
+      await expectLater(
+        CacheStorage.write('unsupported', Object()),
+        throwsArgumentError,
+      );
+    });
   });
 }

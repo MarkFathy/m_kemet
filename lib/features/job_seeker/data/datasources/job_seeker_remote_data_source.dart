@@ -1,65 +1,71 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:m_kemet/core/error/exceptions.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/network/dio_client.dart';
-import 'package:m_kemet/features/auth/data/models/gender_model.dart';
-import 'package:m_kemet/features/auth/domain/entities/gender_entity.dart';
-import 'package:m_kemet/features/job_seeker/data/models/candidate_document_model.dart';
-import 'package:m_kemet/features/job_seeker/data/models/candidate_profile_detail_model.dart';
-import 'package:m_kemet/features/job_seeker/data/models/candidate_profile_update_request.dart';
-import 'package:m_kemet/features/job_seeker/data/models/company_listing_model.dart';
-import 'package:m_kemet/features/job_seeker/data/models/contact_request_model.dart';
-import 'package:m_kemet/features/job_seeker/data/models/experience_level_model.dart';
-import 'package:m_kemet/features/job_seeker/data/models/qualification_model.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/candidate_document_entity.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/candidate_profile_detail_entity.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/company_listing_entity.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/experience_level_entity.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/paginated_companies_entity.dart';
-import 'package:m_kemet/features/job_seeker/domain/entities/qualification_entity.dart';
+import 'package:m_kemet/features/job_seeker/data/datasources/candidate_upload_form_data.dart';
+import 'package:m_kemet/features/job_seeker/data/models/companies/company_listing_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/companies/paginated_companies_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/contact_requests/contact_request_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/lookups/experience_level_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/lookups/qualification_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/profile/candidate_document_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/profile/candidate_profile_detail_model.dart';
+import 'package:m_kemet/features/job_seeker/data/models/profile/candidate_profile_update_request_model.dart';
+import 'package:m_kemet/features/job_seeker/domain/usecases/shared/job_seeker_usecase.dart';
 import 'package:m_kemet/shared/data/models/country_model.dart';
 import 'package:m_kemet/shared/data/models/profession_model.dart';
 import 'package:m_kemet/shared/domain/entities/country_entity.dart';
 import 'package:m_kemet/shared/domain/entities/profession_entity.dart';
 
-abstract class JobSeekerRemoteDataSource {
+abstract interface class JobSeekerRemoteDataSource {
   Future<List<ProfessionEntity>> fetchProfessions();
-  Future<List<ExperienceLevelEntity>> fetchExperienceLevels();
-  Future<List<QualificationEntity>> fetchQualifications();
+
+  Future<List<ExperienceLevelModel>> fetchExperienceLevels();
+
+  Future<List<QualificationModel>> fetchQualifications();
+
   Future<List<CountryEntity>> fetchCountries();
-  Future<List<GenderEntity>> fetchGenders();
-  Future<CandidateProfileDetailEntity> fetchCandidateProfile({
+
+  Future<CandidateProfileDetailModel> fetchCandidateProfile({
     CancelToken? cancelToken,
   });
-  Future<CandidateProfileDetailEntity> updateCandidateProfile(
-    CandidateProfileUpdateRequest request,
+
+  Future<CandidateProfileDetailModel> updateCandidateProfile(
+    CandidateProfileUpdateRequestModel request,
   );
+
   Future<List<ContactRequestModel>> fetchMyContactRequests();
-  Future<PaginatedCompaniesEntity> fetchCompanies({
+
+  Future<PaginatedCompaniesModel> fetchCompanies({
     int page = 1,
     int perPage = 10,
     CancelToken? cancelToken,
   });
-  Future<CompanyListingEntity> fetchCompanyDetail(
+
+  Future<CompanyListingModel> fetchCompanyDetail(
     int id, {
     CancelToken? cancelToken,
   });
+
   Future<void> applyToCompany(int companyId, {String? notes});
-  Future<CandidateDocumentEntity> uploadDocument({
+
+  Future<CandidateDocumentModel> uploadDocument({
     required String documentType,
     required File file,
-    void Function(int sent, int total)? onSendProgress,
+    UploadProgressCallback? onProgress,
+    CancelToken? cancelToken,
   });
-  Future<CandidateDocumentEntity> uploadIntroVideo({
+
+  Future<CandidateDocumentModel> uploadIntroVideo({
     required File videoFile,
     int? durationSeconds,
-    void Function(int sent, int total)? onSendProgress,
+    UploadProgressCallback? onProgress,
+    CancelToken? cancelToken,
   });
 }
 
-class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
+final class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
   final DioClient _dioClient;
 
   JobSeekerRemoteDataSourceImpl(this._dioClient);
@@ -72,42 +78,40 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
     final data = response.data;
     if (data is Map<String, dynamic> && data['data'] is List) {
       return (data['data'] as List)
-          .map((item) => ProfessionModel.fromJson(item as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(ProfessionModel.fromJson)
           .toList();
     } else if (data is List) {
       return data
-          .map((item) => ProfessionModel.fromJson(item as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(ProfessionModel.fromJson)
           .toList();
     }
     return [];
   }
 
   @override
-  Future<List<ExperienceLevelEntity>> fetchExperienceLevels() async {
+  Future<List<ExperienceLevelModel>> fetchExperienceLevels() async {
     final response = await _dioClient.dio.get<dynamic>(
       ApiEndpoints.experienceLevels,
     );
     final data = response.data;
     if (data is Map<String, dynamic> && data['data'] is List) {
       return (data['data'] as List)
-          .map(
-            (item) =>
-                ExperienceLevelModel.fromJson(item as Map<String, dynamic>),
-          )
+          .whereType<Map<String, dynamic>>()
+          .map(ExperienceLevelModel.fromJson)
           .toList();
     } else if (data is List) {
       return data
-          .map(
-            (item) =>
-                ExperienceLevelModel.fromJson(item as Map<String, dynamic>),
-          )
+          .whereType<Map<String, dynamic>>()
+          .map(ExperienceLevelModel.fromJson)
           .toList();
     }
     return [];
   }
 
   @override
-  Future<List<QualificationEntity>> fetchQualifications() async {
+  Future<List<QualificationModel>> fetchQualifications() async {
     final response = await _dioClient.dio.get<dynamic>(
       ApiEndpoints.qualifications,
     );
@@ -117,31 +121,24 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
       if (innerData is Map<String, dynamic> &&
           innerData['qualifications'] is List) {
         return (innerData['qualifications'] as List)
-            .map(
-              (item) =>
-                  QualificationModel.fromJson(item as Map<String, dynamic>),
-            )
+            .whereType<Map<String, dynamic>>()
+            .map(QualificationModel.fromJson)
             .toList();
       } else if (innerData is List) {
         return innerData
-            .map(
-              (item) =>
-                  QualificationModel.fromJson(item as Map<String, dynamic>),
-            )
+            .whereType<Map<String, dynamic>>()
+            .map(QualificationModel.fromJson)
             .toList();
       } else if (data['qualifications'] is List) {
         return (data['qualifications'] as List)
-            .map(
-              (item) =>
-                  QualificationModel.fromJson(item as Map<String, dynamic>),
-            )
+            .whereType<Map<String, dynamic>>()
+            .map(QualificationModel.fromJson)
             .toList();
       }
     } else if (data is List) {
       return data
-          .map(
-            (item) => QualificationModel.fromJson(item as Map<String, dynamic>),
-          )
+          .whereType<Map<String, dynamic>>()
+          .map(QualificationModel.fromJson)
           .toList();
     }
     return [];
@@ -153,34 +150,20 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
     final data = response.data;
     if (data is Map<String, dynamic> && data['data'] is List) {
       return (data['data'] as List)
-          .map((item) => CountryModel.fromJson(item as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(CountryModel.fromJson)
           .toList();
     } else if (data is List) {
       return data
-          .map((item) => CountryModel.fromJson(item as Map<String, dynamic>))
+          .whereType<Map<String, dynamic>>()
+          .map(CountryModel.fromJson)
           .toList();
     }
     return [];
   }
 
   @override
-  Future<List<GenderEntity>> fetchGenders() async {
-    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.genders);
-    final data = response.data;
-    if (data is Map<String, dynamic> && data['data'] is List) {
-      return (data['data'] as List)
-          .map((item) => GenderModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-    } else if (data is List) {
-      return data
-          .map((item) => GenderModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-    }
-    return [];
-  }
-
-  @override
-  Future<CandidateProfileDetailEntity> fetchCandidateProfile({
+  Future<CandidateProfileDetailModel> fetchCandidateProfile({
     CancelToken? cancelToken,
   }) async {
     final response = await _dioClient.dio.get<dynamic>(
@@ -192,12 +175,12 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
         response.data as Map<String, dynamic>,
       );
     }
-    throw const ServerException(500, 'Invalid response from server', null);
+    throw const FormatException('Invalid candidate profile payload');
   }
 
   @override
-  Future<CandidateProfileDetailEntity> updateCandidateProfile(
-    CandidateProfileUpdateRequest request,
+  Future<CandidateProfileDetailModel> updateCandidateProfile(
+    CandidateProfileUpdateRequestModel request,
   ) async {
     final response = await _dioClient.dio.put<dynamic>(
       ApiEndpoints.candidateUpdateDocument,
@@ -208,33 +191,36 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
         response.data as Map<String, dynamic>,
       );
     }
-    throw const ServerException(500, 'Invalid response from server', null);
+    throw const FormatException('Invalid candidate profile payload');
   }
 
   @override
-  Future<CandidateDocumentEntity> uploadDocument({
+  Future<CandidateDocumentModel> uploadDocument({
     required String documentType,
     required File file,
-    void Function(int sent, int total)? onSendProgress,
+    UploadProgressCallback? onProgress,
+    CancelToken? cancelToken,
   }) async {
-    final fileName = _extractFileName(file.path);
-    final formData = FormData.fromMap({
-      'document_type': documentType,
-      'file': await MultipartFile.fromFile(
-        file.path,
-        filename: fileName,
-        contentType: _mediaTypeForFile(fileName),
-      ),
-    });
+    final formData = await CandidateUploadFormData.forDocument(
+      documentType: documentType,
+      file: file,
+    );
 
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.candidateDocuments,
       data: formData,
+      cancelToken: cancelToken,
       options: Options(
         sendTimeout: const Duration(minutes: 5),
         receiveTimeout: const Duration(minutes: 5),
       ),
-      onSendProgress: onSendProgress,
+      onSendProgress: onProgress == null
+          ? null
+          : (sent, total) {
+              if (total > 0) {
+                onProgress((sent / total).clamp(0.0, 1.0));
+              }
+            },
     );
 
     if (response.data is Map<String, dynamic>) {
@@ -244,40 +230,36 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
           : map;
       return CandidateDocumentModel.fromJson(docData);
     }
-    throw const ServerException(500, 'Failed to upload document', null);
+    throw const FormatException('Invalid document upload payload');
   }
 
   @override
-  Future<CandidateDocumentEntity> uploadIntroVideo({
+  Future<CandidateDocumentModel> uploadIntroVideo({
     required File videoFile,
     int? durationSeconds,
-    void Function(int sent, int total)? onSendProgress,
+    UploadProgressCallback? onProgress,
+    CancelToken? cancelToken,
   }) async {
-    final fileName = _extractFileName(videoFile.path);
-    final mapData = <String, dynamic>{
-      'video': await MultipartFile.fromFile(
-        videoFile.path,
-        filename: fileName,
-        contentType: _mediaTypeForFile(
-          fileName,
-          fallback: DioMediaType('video', 'mp4'),
-        ),
-      ),
-    };
-    if (durationSeconds != null) {
-      mapData['duration_seconds'] = durationSeconds;
-    }
-
-    final formData = FormData.fromMap(mapData);
+    final formData = await CandidateUploadFormData.forIntroVideo(
+      videoFile: videoFile,
+      durationSeconds: durationSeconds,
+    );
 
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.candidateVideo,
       data: formData,
+      cancelToken: cancelToken,
       options: Options(
         sendTimeout: const Duration(minutes: 10),
         receiveTimeout: const Duration(minutes: 10),
       ),
-      onSendProgress: onSendProgress,
+      onSendProgress: onProgress == null
+          ? null
+          : (sent, total) {
+              if (total > 0) {
+                onProgress((sent / total).clamp(0.0, 1.0));
+              }
+            },
     );
 
     if (response.data is Map<String, dynamic>) {
@@ -287,7 +269,7 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
           : map;
       return CandidateDocumentModel.fromJson(videoData);
     }
-    throw const ServerException(500, 'Failed to upload video', null);
+    throw const FormatException('Invalid video upload payload');
   }
 
   @override
@@ -329,7 +311,7 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
   }
 
   @override
-  Future<PaginatedCompaniesEntity> fetchCompanies({
+  Future<PaginatedCompaniesModel> fetchCompanies({
     int page = 1,
     int perPage = 10,
     CancelToken? cancelToken,
@@ -339,11 +321,15 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
       queryParameters: {'page': page, 'per_page': perPage},
       cancelToken: cancelToken,
     );
-    return _parsePaginatedCompanies(response.data, page, perPage);
+    return PaginatedCompaniesModel.fromApiResponse(
+      response.data,
+      requestedPage: page,
+      requestedPerPage: perPage,
+    );
   }
 
   @override
-  Future<CompanyListingEntity> fetchCompanyDetail(
+  Future<CompanyListingModel> fetchCompanyDetail(
     int id, {
     CancelToken? cancelToken,
   }) async {
@@ -361,109 +347,6 @@ class JobSeekerRemoteDataSourceImpl implements JobSeekerRemoteDataSource {
         return CompanyListingModel.fromJson(data);
       }
     }
-    throw const ServerException(500, 'Invalid response from server', null);
-  }
-
-  PaginatedCompaniesEntity _parsePaginatedCompanies(
-    Object? data,
-    int requestedPage,
-    int requestedPerPage,
-  ) {
-    var companies = <CompanyListingEntity>[];
-    var currentPage = requestedPage;
-    int? lastPage;
-    int? total;
-    bool? hasNextPage;
-
-    if (data is Map<String, dynamic>) {
-      final dataField = data['data'];
-      final nestedData = dataField is Map<String, dynamic> ? dataField : null;
-
-      if (dataField is List) {
-        companies = dataField
-            .whereType<Map<String, dynamic>>()
-            .map(CompanyListingModel.fromJson)
-            .toList();
-      } else if (nestedData != null && nestedData['data'] is List) {
-        companies = (nestedData['data'] as List)
-            .whereType<Map<String, dynamic>>()
-            .map(CompanyListingModel.fromJson)
-            .toList();
-      }
-
-      final pagination = data['pagination'] is Map<String, dynamic>
-          ? data['pagination'] as Map<String, dynamic>
-          : (data['meta'] is Map<String, dynamic>
-                ? data['meta'] as Map<String, dynamic>
-                : nestedData ?? data);
-
-      currentPage =
-          int.tryParse(pagination['current_page']?.toString() ?? '') ??
-          requestedPage;
-      lastPage = int.tryParse(pagination['last_page']?.toString() ?? '');
-      total = int.tryParse(pagination['total']?.toString() ?? '');
-
-      final links = data['links'];
-      if (links is Map<String, dynamic>) {
-        hasNextPage = links['next'] != null;
-      } else if (pagination['next_page_url'] != null) {
-        hasNextPage = true;
-      }
-    } else if (data is List) {
-      companies = data
-          .whereType<Map<String, dynamic>>()
-          .map(CompanyListingModel.fromJson)
-          .toList();
-    }
-
-    final bool hasMore;
-    if (hasNextPage != null) {
-      hasMore = hasNextPage;
-    } else if (lastPage != null) {
-      hasMore = currentPage < lastPage;
-    } else {
-      hasMore = companies.isNotEmpty && companies.length >= requestedPerPage;
-    }
-
-    return PaginatedCompaniesEntity(
-      companies: companies,
-      currentPage: currentPage,
-      lastPage: lastPage,
-      total: total,
-      hasMore: hasMore,
-    );
-  }
-
-  static String _extractFileName(String path) =>
-      path.split(RegExp(r'[/\\]')).last;
-
-  static DioMediaType? _mediaTypeForFile(
-    String fileName, {
-    DioMediaType? fallback,
-  }) {
-    final dot = fileName.lastIndexOf('.');
-    if (dot == -1 || dot == fileName.length - 1) return fallback;
-    final ext = fileName.substring(dot + 1).toLowerCase();
-    return switch (ext) {
-      'jpg' || 'jpeg' => DioMediaType('image', 'jpeg'),
-      'png' => DioMediaType('image', 'png'),
-      'webp' => DioMediaType('image', 'webp'),
-      'gif' => DioMediaType('image', 'gif'),
-      'heic' => DioMediaType('image', 'heic'),
-      'heif' => DioMediaType('image', 'heif'),
-      'pdf' => DioMediaType('application', 'pdf'),
-      'doc' => DioMediaType('application', 'msword'),
-      'docx' => DioMediaType(
-        'application',
-        'vnd.openxmlformats-officedocument.wordprocessingml.document',
-      ),
-      'mp4' || 'm4v' => DioMediaType('video', 'mp4'),
-      'mov' => DioMediaType('video', 'quicktime'),
-      'avi' => DioMediaType('video', 'x-msvideo'),
-      'webm' => DioMediaType('video', 'webm'),
-      '3gp' => DioMediaType('video', '3gpp'),
-      'mkv' => DioMediaType('video', 'x-matroska'),
-      _ => fallback,
-    };
+    throw const FormatException('Invalid company detail payload');
   }
 }

@@ -1,22 +1,29 @@
+import 'package:dio/dio.dart';
 import 'package:m_kemet/core/error/exceptions.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/network/dio_client.dart';
 import 'package:m_kemet/shared/data/models/candidate_model.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
 
-abstract class BookmarksRemoteDataSource {
-  Future<List<CandidateEntity>> getBookmarks();
-  Future<CandidateEntity> toggleBookmark(String candidateId);
+abstract interface class BookmarksRemoteDataSource {
+  Future<List<CandidateEntity>> getBookmarks({CancelToken? cancelToken});
+  Future<CandidateEntity> toggleBookmark(
+    String candidateId, {
+    CancelToken? cancelToken,
+  });
 }
 
-class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
+final class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
   final DioClient _dioClient;
 
   BookmarksRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<List<CandidateEntity>> getBookmarks() async {
-    final response = await _dioClient.dio.get<dynamic>(ApiEndpoints.bookmarks);
+  Future<List<CandidateEntity>> getBookmarks({CancelToken? cancelToken}) async {
+    final response = await _dioClient.dio.get<dynamic>(
+      ApiEndpoints.bookmarks,
+      cancelToken: cancelToken,
+    );
     final body = response.data;
     if (body is Map<String, dynamic>) {
       final rawData = body['data'];
@@ -63,9 +70,13 @@ class BookmarksRemoteDataSourceImpl implements BookmarksRemoteDataSource {
   }
 
   @override
-  Future<CandidateEntity> toggleBookmark(String candidateId) async {
+  Future<CandidateEntity> toggleBookmark(
+    String candidateId, {
+    CancelToken? cancelToken,
+  }) async {
     final response = await _dioClient.dio.post<dynamic>(
       ApiEndpoints.jobSeekerBookmark(candidateId),
+      cancelToken: cancelToken,
     );
 
     var isBookmarked = false;

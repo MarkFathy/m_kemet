@@ -1,9 +1,9 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:m_kemet/core/error/failure.dart';
-import 'package:m_kemet/features/onboarding/domain/entities/onboarding_entity.dart';
+import 'package:m_kemet/features/onboarding/domain/entities/onboarding/onboarding_entity.dart';
+import 'package:m_kemet/features/onboarding/domain/entities/shared/onboarding_failure.dart';
 
-abstract class OnboardingRepository {
-  Future<Either<Failure, List<OnboardingEntity>>> getOnboardingData();
-  Future<Either<Failure, void>> setOnboardingCompleted();
-  Future<Either<Failure, bool>> isOnboardingCompleted();
+abstract interface class OnboardingRepository {
+  Future<Either<OnboardingFailure, List<OnboardingEntity>>> getOnboardingData();
+  Future<Either<OnboardingFailure, void>> setOnboardingCompleted();
+  Future<Either<OnboardingFailure, bool>> isOnboardingCompleted();
 }

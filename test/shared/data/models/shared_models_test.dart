@@ -62,6 +62,12 @@ void main() {
       expect(json['id'], '42');
       expect(json['name'], 'Ahmed Ali');
       expect(json['target_country_names'], ['Saudi Arabia', 'UAE']);
+
+      final roundTripped = CandidateModel.fromJson(json);
+      expect(roundTripped.currentCountryFlag, '🇪🇬');
+      expect(roundTripped.videoThumbnailUrl, 'https://cdn.example.com/thumb.jpg');
+      expect(roundTripped.isContactRequested, isTrue);
+      expect(roundTripped.contactRequestStatus, 'pending');
     });
 
     test('treats rejected contact request as not requested', () {
@@ -101,6 +107,12 @@ void main() {
         'code': 'EG',
         'flag': '🇪🇬',
       });
+    });
+
+    test('parses string id defensively', () {
+      final entity = CountryModel.fromJson({'id': '42', 'name': 'Egypt'});
+      expect(entity.id, 42);
+      expect(entity.name, 'Egypt');
     });
   });
 

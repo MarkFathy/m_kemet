@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/features/auth/data/models/auth_response_model.dart';
-import 'package:m_kemet/features/auth/data/models/gender_model.dart';
-import 'package:m_kemet/features/auth/data/models/term_model.dart';
-import 'package:m_kemet/features/auth/data/models/user_model.dart';
-import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:m_kemet/features/auth/data/models/auth/auth_response_model.dart';
+import 'package:m_kemet/features/auth/data/models/auth/user_model.dart';
+import 'package:m_kemet/features/auth/data/models/lookups/gender_model.dart';
+import 'package:m_kemet/features/auth/data/models/terms/term_model.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type/user_type.dart';
 
 void main() {
   group('AuthResponseModel', () {

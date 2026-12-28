@@ -444,5 +444,27 @@
   "salaryCurrencyHint": "Select currency",
   "searchCurrencyHint": "Search by country or currency...",
   "cameraPermissionDenied": "Camera access was denied. Please enable camera permission from app settings.",
-  "galleryPermissionDenied": "Photo library access was denied. Please enable permission from app settings."
+  "galleryPermissionDenied": "Photo library access was denied. Please enable permission from app settings.",
+  "fileSizeLimitExceeded": "File is larger than {maxMb} MB",
+  "@fileSizeLimitExceeded": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "videoSizeLimitExceeded": "Video is larger than {maxMb} MB",
+  "@videoSizeLimitExceeded": {
+    "placeholders": {
+      "maxMb": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidServerResponse": "Invalid response from server",
+  "documentUploadFailed": "Failed to upload document",
+  "videoUploadFailed": "Failed to upload video",
+  "fileReadFailed": "Could not read the selected file",
+  "noSearchResultsFound": "No matching results found",
+  "croppingInProgress": "Cropping..."
 }

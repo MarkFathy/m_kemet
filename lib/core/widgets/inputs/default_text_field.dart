@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/theme/app_sizes.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
-import 'package:m_kemet/core/utils/validators.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DefaultTextField extends StatefulWidget {
@@ -16,7 +14,6 @@ class DefaultTextField extends StatefulWidget {
   final FormFieldValidator<String?>? validator;
   final String? label;
   final TextStyle? labelStyle;
-  final bool? isOptional;
   final bool? isPhone;
   final void Function(String?)? onSubmitted;
   final Color? fillColor;
@@ -45,7 +42,6 @@ class DefaultTextField extends StatefulWidget {
   final EdgeInsets? padding;
   final BorderRadius? borderRadius;
   final AutovalidateMode? autoValidateMode;
-  final ValueNotifier<bool?>? validityNotifier;
   final BoxConstraints? prefixIconConstraints;
   final bool enableShake;
 
@@ -63,7 +59,6 @@ class DefaultTextField extends StatefulWidget {
     this.validator,
     this.label,
     this.labelStyle,
-    this.isOptional = false,
     this.isPhone = false,
     this.onSubmitted,
     this.isPassword = false,
@@ -87,7 +82,6 @@ class DefaultTextField extends StatefulWidget {
     this.borderRadius,
     this.autoValidateMode,
     this.hintStyle,
-    this.validityNotifier,
     this.prefixIconConstraints,
     this.enableShake = true,
   });
@@ -99,7 +93,7 @@ class DefaultTextField extends StatefulWidget {
 class DefaultTextFieldState extends State<DefaultTextField>
     with SingleTickerProviderStateMixin {
   late bool _isSecure;
-  late final AnimationController _shakeController;
+  AnimationController? _shakeController;
   late FocusNode _focusNode;
   bool _isSelfCreatedFocusNode = false;
   AutovalidateMode _autoValidateMode = AutovalidateMode.disabled;
@@ -108,10 +102,6 @@ class DefaultTextFieldState extends State<DefaultTextField>
   void initState() {
     super.initState();
     _isSecure = widget.isPassword ?? false;
-    _shakeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 400),
-    );
     if (widget.focusNode != null) {
       _focusNode = widget.focusNode!;
     } else {
@@ -146,7 +136,7 @@ class DefaultTextFieldState extends State<DefaultTextField>
     if (_isSelfCreatedFocusNode) {
       _focusNode.dispose();
     }
-    _shakeController.dispose();
+    _shakeController?.dispose();
     super.dispose();
   }
 
@@ -161,23 +151,21 @@ class DefaultTextFieldState extends State<DefaultTextField>
   }
 
   void shake() {
-    if (widget.enableShake && mounted) {
-      unawaited(_shakeController.forward(from: 0));
-    }
-  }
-
-  void _validateInput(String value) {
-    if (widget.validityNotifier == null) return;
-
-    if (value.isEmpty) {
-      widget.validityNotifier!.value = false;
+    if (!widget.enableShake || !mounted) return;
+    if (_shakeController == null) {
+      _shakeController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 400),
+      );
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          unawaited(_shakeController?.forward(from: 0));
+        }
+      });
       return;
     }
-
-    final valid =
-        Validators.validatePhone(widget.controller?.text ?? '') == null;
-
-    widget.validityNotifier!.value = valid;
+    unawaited(_shakeController!.forward(from: 0));
   }
 
   void _handleSubmitted(String value) {
@@ -208,133 +196,138 @@ class DefaultTextFieldState extends State<DefaultTextField>
         ? TextInputAction.newline
         : widget.action;
 
-    Widget fieldWidget = Padding(
-      padding: widget.padding ?? EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (widget.label != null) ...[
-            Text(
-              widget.label!,
-              style:
-                  widget.labelStyle ??
-                  inputTheme.labelStyle ??
-                  theme.textTheme.labelLarge,
-            ),
-            const SizedBox(height: AppSize.sH8),
-          ],
-
-          TextFormField(
-            controller: widget.controller,
-            focusNode: _focusNode,
-            canRequestFocus: !widget.readOnly,
-            autofocus: widget.autoFocus,
-            textInputAction: effectiveAction,
-            onFieldSubmitted: _handleSubmitted,
-            onTapOutside: widget.closeWhenTapOutSide
-                ? (_) => FocusManager.instance.primaryFocus?.unfocus()
-                : null,
-            autovalidateMode: widget.autoValidateMode ?? _autoValidateMode,
-            validator: widget.validator,
-            onChanged: widget.onChanged ?? _validateInput,
-            onTap: widget.onTap,
-            obscureText: widget.isPassword ?? false ? _isSecure : widget.secure,
-            keyboardType: widget.isPhone ?? false
-                ? TextInputType.phone
-                : widget.inputType,
-            inputFormatters:
-                widget.inputFormatters ??
-                (widget.isPhone ?? false
-                    ? [FilteringTextInputFormatter.digitsOnly]
-                    : null),
-            maxLength: widget.maxLength,
-            maxLines: widget.inputType == TextInputType.multiline
-                ? widget.maxLines ?? 7
-                : 1,
-            readOnly: widget.readOnly,
-            textAlign: widget.textAlign!,
-            textDirection: (widget.isPhone ?? false) ? TextDirection.ltr : null,
-            style: widget.style ?? theme.textTheme.titleMedium,
-            contextMenuBuilder: (context, editableTextState) =>
-                AdaptiveTextSelectionToolbar.editableText(
-                  editableTextState: editableTextState,
-                ),
-            decoration: InputDecoration(
-              contentPadding: widget.contentPadding,
-              counterText: '',
-              filled: widget.filled,
-              fillColor: widget.fillColor,
-              hintText: widget.hint,
-              hintStyle: widget.hintStyle,
-              errorMaxLines: 3,
-
-              prefixIcon: widget.prefixIcon,
-              prefixIconConstraints: widget.prefixIconConstraints,
-              prefix: widget.prefixWidget,
-
-              suffixText: widget.suffixText,
-              suffixIcon: widget.isPassword ?? false
-                  ? ExcludeFocus(
-                      child: IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _isSecure = !_isSecure;
-                          });
-                        },
-                        icon: Icon(
-                          _isSecure
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: context.colors.onSurfaceVariant,
-                        ),
-                      ),
-                    )
-                  : widget.suffixIcon,
-
-              enabledBorder: hasCustomBorder
-                  ? OutlineInputBorder(
-                      borderRadius: customRadius,
-                      borderSide: BorderSide(
-                        color: (widget.hasBorderColor ?? false)
-                            ? (widget.borderColor ?? context.colors.outline)
-                            : context.colors.outline,
-                      ),
-                    )
-                  : null,
-              focusedBorder: widget.borderRadius != null
-                  ? OutlineInputBorder(
-                      borderRadius: customRadius,
-                      borderSide: const BorderSide(
-                        color: AppColors.darkNavy,
-                        width: 1.5,
-                      ),
-                    )
-                  : null,
-              errorBorder: widget.borderRadius != null
-                  ? OutlineInputBorder(
-                      borderRadius: customRadius,
-                      borderSide: const BorderSide(
-                        color: AppColors.errorRed,
-                        width: 1.5,
-                      ),
-                    )
-                  : null,
-              focusedErrorBorder: widget.borderRadius != null
-                  ? OutlineInputBorder(
-                      borderRadius: customRadius,
-                      borderSide: const BorderSide(
-                        color: AppColors.errorRed,
-                        width: 1.5,
-                      ),
-                    )
-                  : null,
-            ),
+    Widget fieldWidget = TextFormField(
+      controller: widget.controller,
+      focusNode: _focusNode,
+      canRequestFocus: !widget.readOnly,
+      autofocus: widget.autoFocus,
+      textInputAction: effectiveAction,
+      onFieldSubmitted: _handleSubmitted,
+      onTapOutside: widget.closeWhenTapOutSide
+          ? (_) => FocusManager.instance.primaryFocus?.unfocus()
+          : null,
+      autovalidateMode: widget.autoValidateMode ?? _autoValidateMode,
+      validator: widget.validator,
+      onChanged: widget.onChanged,
+      onTap: widget.onTap,
+      obscureText: widget.isPassword ?? false ? _isSecure : widget.secure,
+      keyboardType: widget.isPhone ?? false
+          ? TextInputType.phone
+          : widget.inputType,
+      inputFormatters:
+          widget.inputFormatters ??
+          (widget.isPhone ?? false
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null),
+      maxLength: widget.maxLength,
+      maxLines: widget.inputType == TextInputType.multiline
+          ? widget.maxLines ?? 7
+          : 1,
+      readOnly: widget.readOnly,
+      textAlign: widget.textAlign!,
+      textDirection: (widget.isPhone ?? false) ? TextDirection.ltr : null,
+      style: widget.style ?? theme.textTheme.titleMedium,
+      contextMenuBuilder: (context, editableTextState) =>
+          AdaptiveTextSelectionToolbar.editableText(
+            editableTextState: editableTextState,
           ),
-        ],
+      decoration: InputDecoration(
+        contentPadding: widget.contentPadding,
+        counterText: '',
+        filled: widget.filled,
+        fillColor: widget.fillColor,
+        hintText: widget.hint,
+        hintStyle: widget.hintStyle,
+        errorMaxLines: 3,
+
+        prefixIcon: widget.prefixIcon,
+        prefixIconConstraints: widget.prefixIconConstraints,
+        prefix: widget.prefixWidget,
+
+        suffixText: widget.suffixText,
+        suffixIcon: widget.isPassword ?? false
+            ? ExcludeFocus(
+                child: IconButton(
+                  onPressed: () {
+                    setState(() {
+                      _isSecure = !_isSecure;
+                    });
+                  },
+                  icon: Icon(
+                    _isSecure
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              )
+            : widget.suffixIcon,
+
+        enabledBorder: hasCustomBorder
+            ? OutlineInputBorder(
+                borderRadius: customRadius,
+                borderSide: BorderSide(
+                  color: (widget.hasBorderColor ?? false)
+                      ? (widget.borderColor ?? context.colors.outline)
+                      : context.colors.outline,
+                ),
+              )
+            : null,
+        focusedBorder: widget.borderRadius != null
+            ? OutlineInputBorder(
+                borderRadius: customRadius,
+                borderSide: BorderSide(
+                  color: context.colors.primary,
+                  width: 1.5,
+                ),
+              )
+            : null,
+        errorBorder: widget.borderRadius != null
+            ? OutlineInputBorder(
+                borderRadius: customRadius,
+                borderSide: BorderSide(
+                  color: context.colors.error,
+                  width: 1.5,
+                ),
+              )
+            : null,
+        focusedErrorBorder: widget.borderRadius != null
+            ? OutlineInputBorder(
+                borderRadius: customRadius,
+                borderSide: BorderSide(
+                  color: context.colors.error,
+                  width: 1.5,
+                ),
+              )
+            : null,
       ),
     );
 
-    if (widget.enableShake) {
+    if (widget.label != null) {
+      fieldWidget = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSize.sH8,
+        children: [
+          Text(
+            widget.label!,
+            style:
+                widget.labelStyle ??
+                inputTheme.labelStyle ??
+                theme.textTheme.labelLarge,
+          ),
+          fieldWidget,
+        ],
+      );
+    }
+
+    if (widget.padding != null) {
+      fieldWidget = Padding(
+        padding: widget.padding!,
+        child: fieldWidget,
+      );
+    }
+
+    if (widget.enableShake && _shakeController != null) {
       fieldWidget = fieldWidget
           .animate(controller: _shakeController, autoPlay: false)
           .shake(duration: 400.ms, hz: 4, offset: const Offset(8, 0));

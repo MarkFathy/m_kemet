@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/core/services/internet_connection_service.dart';
+import 'package:m_kemet/core/network/internet_connection_service.dart';
 
 void main() {
   late HttpServer server;

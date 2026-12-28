@@ -41,7 +41,8 @@ class CandidateLocalDataSourceImpl implements CandidateLocalDataSource {
       final val = CacheStorage.read(
         '$_contactStatusPrefix${identifier.trim()}',
       );
-      return val?.toString();
+      final str = val?.toString().trim();
+      return (str != null && str.isNotEmpty) ? str : null;
     } on Object catch (_) {}
     return null;
   }

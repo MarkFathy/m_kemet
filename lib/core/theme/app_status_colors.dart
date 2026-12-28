@@ -13,12 +13,18 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
     required this.successContainer,
     required this.warning,
     required this.warningContainer,
+    this.maleContainer = AppColors.maleBg,
+    this.female = AppColors.femaleAccent,
+    this.femaleContainer = AppColors.femaleBg,
   });
 
   final Color success;
   final Color successContainer;
   final Color warning;
   final Color warningContainer;
+  final Color maleContainer;
+  final Color female;
+  final Color femaleContainer;
 
   static const AppStatusColors light = AppStatusColors(
     success: AppColors.successGreen,
@@ -33,11 +39,17 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
     Color? successContainer,
     Color? warning,
     Color? warningContainer,
+    Color? maleContainer,
+    Color? female,
+    Color? femaleContainer,
   }) => AppStatusColors(
     success: success ?? this.success,
     successContainer: successContainer ?? this.successContainer,
     warning: warning ?? this.warning,
     warningContainer: warningContainer ?? this.warningContainer,
+    maleContainer: maleContainer ?? this.maleContainer,
+    female: female ?? this.female,
+    femaleContainer: femaleContainer ?? this.femaleContainer,
   );
 
   @override
@@ -52,6 +64,12 @@ class AppStatusColors extends ThemeExtension<AppStatusColors> {
       warningContainer:
           Color.lerp(warningContainer, other.warningContainer, t) ??
           warningContainer,
+      maleContainer:
+          Color.lerp(maleContainer, other.maleContainer, t) ?? maleContainer,
+      female: Color.lerp(female, other.female, t) ?? female,
+      femaleContainer:
+          Color.lerp(femaleContainer, other.femaleContainer, t) ??
+          femaleContainer,
     );
   }
 }

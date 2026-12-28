@@ -21,12 +21,16 @@ class EmptyState extends StatelessWidget {
   /// Optional widget below the subtitle (e.g. a retry button).
   final Widget? action;
 
+  /// Optional outer padding around the centered column.
+  final EdgeInsetsGeometry padding;
+
   const EmptyState({
     super.key,
     required this.icon,
     required this.title,
     this.subtitle,
     this.action,
+    this.padding = const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
   });
 
   @override
@@ -35,7 +39,7 @@ class EmptyState extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
+        padding: padding,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -53,9 +57,8 @@ class EmptyState extends StatelessWidget {
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: muted,
-                  fontSize: 13,
                 ),
               ),
             ],

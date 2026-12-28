@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/network/auth_headers.dart';
-import 'package:m_kemet/core/responsive/responsive.dart';
 import 'package:m_kemet/core/theme/color_manager.dart';
+import 'package:m_kemet/core/theme/responsive.dart';
 import 'package:m_kemet/core/widgets/media/video_player_area.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +54,7 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
   String? _seekFeedback;
   bool _isDragging = false;
   double _dragPositionMs = 0.0;
+  Timer? _seekFeedbackTimer;
 
   @override
   void initState() {
@@ -92,6 +93,7 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
 
   @override
   void dispose() {
+    _seekFeedbackTimer?.cancel();
     unawaited(_controller?.dispose());
     super.dispose();
   }
@@ -126,7 +128,8 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
           : S.of(context).seconds5Backward;
     });
 
-    Future.delayed(const Duration(milliseconds: 700), () {
+    _seekFeedbackTimer?.cancel();
+    _seekFeedbackTimer = Timer(const Duration(milliseconds: 700), () {
       if (mounted) {
         setState(() {
           _seekFeedback = null;
@@ -158,13 +161,15 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
 
   void _onScrubEnd(double value) {
     unawaited(
-      _controller?.seekTo(Duration(milliseconds: value.toInt())).then((_) {
-        if (mounted) {
-          setState(() {
-            _isDragging = false;
-          });
-        }
-      }),
+      _controller
+          ?.seekTo(Duration(milliseconds: value.toInt()))
+          .whenComplete(() {
+            if (mounted) {
+              setState(() {
+                _isDragging = false;
+              });
+            }
+          }),
     );
   }
 
@@ -176,22 +181,22 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: Responsive.modalMaxWidth),
-        child: ClipRRect(
+      child: Container(
+        width: double.infinity,
+        constraints: BoxConstraints(
+          maxWidth: Responsive.modalMaxWidth,
+          maxHeight: maxModalHeight,
+        ),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.darkModalSurface,
           borderRadius: BorderRadius.circular(24),
-          child: Container(
-            width: double.infinity,
-            constraints: BoxConstraints(maxHeight: maxModalHeight),
-            decoration: BoxDecoration(
-              color: AppColors.darkModalSurface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.12),
-                width: 1,
-              ),
-            ),
-            child: Column(
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 1,
+          ),
+        ),
+        child: Column(
               children: [
                 // ── Top Header ──────────────────────────────────────────
                 Container(
@@ -271,13 +276,13 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
+                              spacing: 4,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.refresh_rounded,
-                                  color: AppColors.skyBlue,
+                                  color: context.colors.tertiary,
                                   size: 16,
                                 ),
-                                const SizedBox(width: 4),
                                 Text(
                                   S.of(context).changeMedia,
                                   style: context.textTheme.labelLarge?.copyWith(
@@ -319,8 +324,6 @@ class _VideoPreviewModalState extends State<VideoPreviewModal> {
                 ),
               ],
             ),
-          ),
-        ),
       ),
     );
   }

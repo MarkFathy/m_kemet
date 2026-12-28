@@ -2,29 +2,28 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:m_kemet/core/responsive/responsive.dart';
 import 'package:m_kemet/core/theme/app_theme.dart';
+import 'package:m_kemet/core/theme/responsive.dart';
 import 'package:m_kemet/core/widgets/buttons/custom_button.dart';
 import 'package:m_kemet/core/widgets/display/profile_detail_row.dart';
 import 'package:m_kemet/core/widgets/display/setting_action_tile.dart';
 import 'package:m_kemet/core/widgets/display/status_badge.dart';
 import 'package:m_kemet/core/widgets/inputs/custom_pin_input.dart';
 import 'package:m_kemet/core/widgets/inputs/default_text_field.dart';
-import 'package:m_kemet/core/widgets/layout/app_scaffold.dart';
 import 'package:m_kemet/core/widgets/layout/floating_bottom_nav_bar.dart';
-import 'package:m_kemet/core/widgets/skeleton/skeleton_dummies.dart';
-import 'package:m_kemet/features/candidate_search/presentation/widgets/candidate_card.dart';
-import 'package:m_kemet/features/company/presentation/widgets/candidate_detail/candidate_detail_summary_card.dart';
-import 'package:m_kemet/features/company/presentation/widgets/candidate_detail/candidate_qualifications_card.dart';
-import 'package:m_kemet/features/job_seeker/presentation/widgets/request_status/approved_status_card.dart';
-import 'package:m_kemet/features/job_seeker/presentation/widgets/request_status/pending_status_card.dart';
-import 'package:m_kemet/features/job_seeker/presentation/widgets/request_status/rejected_status_card.dart';
-import 'package:m_kemet/features/notifications/domain/entities/notification_entity.dart';
-import 'package:m_kemet/features/notifications/presentation/widgets/notification_card.dart';
-import 'package:m_kemet/features/notifications/presentation/widgets/notification_detail_bottom_sheet.dart';
-import 'package:m_kemet/features/user_type_selection/presentation/widgets/user_type_option_card.dart';
+import 'package:m_kemet/features/candidate_search/presentation/search/widgets/candidate_card.dart';
+import 'package:m_kemet/features/company/presentation/candidate_detail/widgets/candidate_detail_summary_card.dart';
+import 'package:m_kemet/features/company/presentation/candidate_detail/widgets/candidate_qualifications_card.dart';
+import 'package:m_kemet/features/job_seeker/presentation/request_status/widgets/approved_status_card.dart';
+import 'package:m_kemet/features/job_seeker/presentation/request_status/widgets/pending_status_card.dart';
+import 'package:m_kemet/features/job_seeker/presentation/request_status/widgets/rejected_status_card.dart';
+import 'package:m_kemet/features/notifications/domain/entities/notifications/notification_entity.dart';
+import 'package:m_kemet/features/notifications/presentation/notifications/widgets/notification_card.dart';
+import 'package:m_kemet/features/notifications/presentation/notifications/widgets/notification_detail_bottom_sheet.dart';
+import 'package:m_kemet/features/user_type_selection/presentation/selection/widgets/user_type_option_card.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:m_kemet/shared/domain/entities/candidate_entity.dart';
+import 'package:m_kemet/shared/presentation/skeleton_dummies.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -114,6 +113,28 @@ void main() {
       expect(Responsive.gridColumnsForWidth(768), 2);
       expect(Responsive.gridColumnsForWidth(1280), 3);
     });
+
+    test('exposes canonical breakpoint and max-width constants', () {
+      expect(Responsive.compactPhoneMax, 360.0);
+      expect(Responsive.standardPhoneMax, 600.0);
+      expect(Responsive.tabletMax, 840.0);
+      expect(Responsive.formMaxWidth, 540.0);
+      expect(Responsive.contentMaxWidth, 720.0);
+    });
+
+    test('computes contentHorizontalPadding across viewports and max widths', () {
+      expect(Responsive.contentHorizontalPadding(320), 8.0);
+      expect(Responsive.contentHorizontalPadding(390), 12.0);
+      expect(Responsive.contentHorizontalPadding(768), 24.0);
+      expect(Responsive.contentHorizontalPadding(1280), 280.0);
+      expect(
+        Responsive.contentHorizontalPadding(
+          1280,
+          maxWidth: Responsive.formMaxWidth,
+        ),
+        370.0,
+      );
+    });
   });
 
   group('Responsive UI matrix (viewports, RTL/LTR, text scale)', () {
@@ -127,8 +148,10 @@ void main() {
 
         await tester.pumpWidget(
           _wrapTestApp(
-            child: AppScaffold(
-              bottomNavigationBar: FloatingBottomNavBar(
+            child: Scaffold(
+              bottomNavigationBar: SafeArea(
+                top: false,
+                child: FloatingBottomNavBar(
                 currentIndex: 0,
                 onTap: (_) {},
                 items: const [
@@ -147,7 +170,10 @@ void main() {
                   ),
                 ],
               ),
-              body: SingleChildScrollView(
+            ),
+              body: SafeArea(
+                child: ResponsiveConstrainedBox(
+                  child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -187,7 +213,6 @@ void main() {
                     UserTypeOptionCard(
                       isSelected: true,
                       onTap: () {},
-                      iconContainerColor: const Color(0xFFD0E8FF),
                       iconWidget: const Icon(
                         Icons.person_search_rounded,
                         size: 24,
@@ -197,10 +222,6 @@ void main() {
                       features: const [
                         'إنشاء ملف احترافي متكامل',
                         'متابعة حالة طلبك لحظة بلحظة',
-                      ],
-                      featureIcons: const [
-                        Icons.search_rounded,
-                        Icons.assignment_ind_rounded,
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -242,7 +263,9 @@ void main() {
                         ],
                       ),
                     ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -267,8 +290,10 @@ void main() {
               _wrapTestApp(
                 locale: locale,
                 textScale: scale,
-                child: AppScaffold(
-                      bottomNavigationBar: FloatingBottomNavBar(
+                child: Scaffold(
+                  bottomNavigationBar: SafeArea(
+                    top: false,
+                    child: FloatingBottomNavBar(
                     currentIndex: 0,
                     onTap: (_) {},
                     items: const [
@@ -290,7 +315,10 @@ void main() {
                       ),
                     ],
                   ),
-                  body: SingleChildScrollView(
+                ),
+                  body: SafeArea(
+                    child: ResponsiveConstrainedBox(
+                      child: SingleChildScrollView(
                     child: Column(
                       children: [
                         const CustomPinInput(autofocus: false),
@@ -316,6 +344,8 @@ void main() {
                   ),
                 ),
               ),
+            ),
+            ),
             );
             await tester.pump();
 
@@ -326,7 +356,7 @@ void main() {
     }
 
     testWidgets(
-      'AppScaffold constrains body width on tablet/expanded screens',
+      'ResponsiveConstrainedBox constrains body width on tablet/expanded screens',
       (tester) async {
         tester.view.physicalSize = const Size(1280, 800);
         tester.view.devicePixelRatio = 1.0;
@@ -335,8 +365,12 @@ void main() {
         const key = Key('constrained_body');
         await tester.pumpWidget(
           _wrapTestApp(
-            child: const AppScaffold(
-              body: SizedBox(key: key, width: double.infinity, height: 100),
+            child: const Scaffold(
+              body: SafeArea(
+                child: ResponsiveConstrainedBox(
+                  child: SizedBox(key: key, width: double.infinity, height: 100),
+                ),
+              ),
             ),
           ),
         );

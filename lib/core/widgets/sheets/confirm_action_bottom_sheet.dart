@@ -1,6 +1,6 @@
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
+import 'package:m_kemet/core/widgets/sheets/bottom_sheet_drag_handle.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A standardized bottom sheet for destructive or important confirmation actions.
@@ -83,15 +83,7 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag Handle
-          Container(
-            width: 44,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.lightGrey,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
+          const BottomSheetDragHandle(width: 44),
 
           16.szH,
 
@@ -110,9 +102,7 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontSize: 18),
+            style: context.textTheme.titleLarge,
           ),
 
           8.szH,
@@ -120,8 +110,8 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colors.onSurfaceVariant,
               height: 1.5,
             ),
           ),
@@ -130,14 +120,13 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
 
           // Action Buttons
           Row(
+            spacing: 12,
             children: [
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                    side: BorderSide(color: context.colors.outline),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -145,14 +134,12 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
                   ),
                   child: Text(
                     cancelLabel,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    style: context.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontSize: 14,
                     ),
                   ),
                 ),
               ),
-              12.szW,
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {
@@ -165,10 +152,9 @@ class _ConfirmActionBottomSheet extends StatelessWidget {
                   ),
                   child: Text(
                     confirmLabel,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    style: context.textTheme.titleSmall?.copyWith(
                       color: context.colors.onPrimary,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14,
                     ),
                   ),
                 ),

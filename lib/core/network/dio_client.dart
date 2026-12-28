@@ -52,22 +52,87 @@ class DioClient {
     // 3. Pretty Logger — debug builds only, with credentials redacted.
     if (kDebugMode) {
       dio.interceptors.add(
-        PrettyDioLogger(requestBody: true, logPrint: _redactedLog),
+        PrettyDioLogger(
+          requestBody: true,
+          compact: false,
+          logPrint: _redactedLog,
+        ),
       );
     }
   }
 
-  static final RegExp _secretPattern = RegExp(
-    r'("(?:password|password_confirmation|code|otp|token|access_token|refresh_token|fcm_token|id_token|jwt|authorization|api_key|secret)"\s*:\s*)"[^"]*"',
+  final LogRedactor _redactor = LogRedactor();
+
+  void _redactedLog(Object object) {
+    for (final line in object.toString().split('\n')) {
+      debugPrint(_redactor.redact(line));
+    }
+  }
+}
+
+/// Stateful line-by-line redactor for [PrettyDioLogger] output.
+///
+/// Handles single-line quoted JSON fields, multiline wrapped quoted values
+/// (such as long JWTs), compact unquoted maps, and header lines.
+@visibleForTesting
+class LogRedactor {
+  static const String _sensitiveKeys =
+      'password|password_confirmation|code|otp|token|access_token|'
+      'refresh_token|fcm_token|id_token|jwt|authorization|api_key|secret';
+
+  static final RegExp _quotedSingleLinePattern = RegExp(
+    '("(?:$_sensitiveKeys)"\\s*:\\s*)"(?:\\\\.|[^"\\\\])*"',
     caseSensitive: false,
   );
 
-  static void _redactedLog(Object object) {
-    debugPrint(
-      object.toString().replaceAllMapped(
-        _secretPattern,
-        (match) => '${match[1]}"***"',
-      ),
+  static final RegExp _quotedMultilineStartPattern = RegExp(
+    '("(?:$_sensitiveKeys)"\\s*:\\s*)"(?:\\\\.|[^"\\\\])*\$',
+    caseSensitive: false,
+  );
+
+  static final RegExp _unquotedPattern = RegExp(
+    '((?<!")\\b(?:$_sensitiveKeys)\\b(?!")\\s*:\\s*)(?!")([^,}\\]\\r\\n]+)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _nextKeyOrBorderPattern = RegExp(
+    r'^(?:[╚╔╟╠╣═]|[║\s]*"[^"]+"\s*:)',
+  );
+
+  static final RegExp _leadingPrefixPattern = RegExp(r'^([║\s]*)');
+
+  static final RegExp _closingQuotePattern = RegExp(r'(?<!\\)"');
+
+  bool _inRedactedMultilineValue = false;
+
+  String redact(String line) {
+    if (_inRedactedMultilineValue) {
+      if (_nextKeyOrBorderPattern.hasMatch(line)) {
+        _inRedactedMultilineValue = false;
+      } else {
+        if (_closingQuotePattern.hasMatch(line)) {
+          _inRedactedMultilineValue = false;
+        }
+        final prefix = _leadingPrefixPattern.firstMatch(line)?.group(1) ?? '';
+        return '$prefix***';
+      }
+    }
+
+    if (_quotedMultilineStartPattern.hasMatch(line)) {
+      _inRedactedMultilineValue = true;
+      return line.replaceFirstMapped(
+        _quotedMultilineStartPattern,
+        (match) => '${match[1]}"***",',
+      );
+    }
+
+    final result = line.replaceAllMapped(
+      _quotedSingleLinePattern,
+      (match) => '${match[1]}"***"',
+    );
+    return result.replaceAllMapped(
+      _unquotedPattern,
+      (match) => '${match[1]}***',
     );
   }
 }

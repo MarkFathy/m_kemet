@@ -17,10 +17,10 @@ void main() {
   });
 
   group('AppBloc', () {
-    test('initial state defaults to Arabic locale', () {
+    test('initial state defaults to Arabic locale', () async {
       final bloc = AppBloc();
       expect(bloc.state.locale, const Locale('ar'));
-      bloc.close();
+      await bloc.close();
     });
 
     blocTest<AppBloc, AppState>(

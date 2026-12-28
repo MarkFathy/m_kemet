@@ -1,7 +1,7 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:m_kemet/core/extensions/sized_box_helper.dart';
-import 'package:m_kemet/core/theme/color_manager.dart';
+import 'package:m_kemet/core/widgets/sheets/bottom_sheet_drag_handle.dart';
 import 'package:m_kemet/generated/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,8 +47,8 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final s = S.of(context);
+    final colors = context.colors;
 
     return SafeArea(
       top: false,
@@ -57,122 +57,39 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // ── Drag Handle Pill ─────────────────────────────────────
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.switchActiveTrack,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const BottomSheetDragHandle(),
             16.szH,
-
-            // ── Title ────────────────────────────────────────────────
             Text(
-              title ?? S.of(context).chooseImageSourceTitle,
+              title ?? s.chooseImageSourceTitle,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(fontSize: 18),
+              style: context.textTheme.titleLarge,
             ),
             20.szH,
-
-            // ── Options Row (Camera & Gallery) ───────────────────────
             Row(
+              spacing: 16,
               children: [
-                // ── Camera Option ─────────────────────────────────────
                 Expanded(
-                  child: InkWell(
+                  child: _ImageSourceOptionTile(
+                    icon: cameraIcon ?? Icons.camera_alt_rounded,
+                    iconBgColor: colors.secondaryContainer,
+                    iconColor: colors.primary,
+                    label: cameraLabel ?? s.camera,
                     onTap: () {
                       Navigator.pop(context);
                       onSourceSelected(ImageSource.camera);
                     },
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 18,
-                        horizontal: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: colors.outline, width: 1.5),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: const BoxDecoration(
-                              color: AppColors.softBlueBg,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              cameraIcon ?? Icons.camera_alt_rounded,
-                              size: 26,
-                              color: colors.primary,
-                            ),
-                          ),
-                          10.szH,
-                          Text(
-                            cameraLabel ?? S.of(context).camera,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
-                16.szW,
-
-                // ── Gallery Option ────────────────────────────────────
                 Expanded(
-                  child: InkWell(
+                  child: _ImageSourceOptionTile(
+                    icon: galleryIcon ?? Icons.photo_library_rounded,
+                    iconBgColor: colors.surfaceContainerHighest,
+                    iconColor: colors.secondary,
+                    label: galleryLabel ?? s.gallery,
                     onTap: () {
                       Navigator.pop(context);
                       onSourceSelected(ImageSource.gallery);
                     },
-                    borderRadius: BorderRadius.circular(14),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 18,
-                        horizontal: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: colors.outline, width: 1.5),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            decoration: const BoxDecoration(
-                              color: AppColors.chipBg,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              galleryIcon ?? Icons.photo_library_rounded,
-                              size: 26,
-                              color: colors.secondary,
-                            ),
-                          ),
-                          10.szH,
-                          Text(
-                            galleryLabel ?? S.of(context).gallery,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ),
               ],
@@ -183,4 +100,56 @@ class ImageSourceSelectionBottomSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ImageSourceOptionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconBgColor;
+  final Color iconColor;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ImageSourceOptionTile({
+    required this.icon,
+    required this.iconBgColor,
+    required this.iconColor,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(14),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: context.colors.outline, width: 1.5),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 10,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: iconBgColor,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 26, color: iconColor),
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: context.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

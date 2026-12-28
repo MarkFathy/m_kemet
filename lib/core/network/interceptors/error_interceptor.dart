@@ -93,23 +93,13 @@ class ErrorInterceptor extends Interceptor {
           isHostLookup
               ? NetworkErrorKind.hostUnreachable
               : NetworkErrorKind.unknown,
-          message: 'لا يوجد اتصال بالإنترنت',
         );
       case DioExceptionType.connectionTimeout:
-        return const NetworkException(
-          NetworkErrorKind.connectionTimeout,
-          message: 'انتهت مهلة الاتصال',
-        );
+        return const NetworkException(NetworkErrorKind.connectionTimeout);
       case DioExceptionType.receiveTimeout:
-        return const NetworkException(
-          NetworkErrorKind.receiveTimeout,
-          message: 'انتهت مهلة استجابة الخادم',
-        );
+        return const NetworkException(NetworkErrorKind.receiveTimeout);
       case DioExceptionType.sendTimeout:
-        return const NetworkException(
-          NetworkErrorKind.sendTimeout,
-          message: 'انتهت مهلة إرسال البيانات',
-        );
+        return const NetworkException(NetworkErrorKind.sendTimeout);
       default:
         return null;
     }
@@ -117,14 +107,15 @@ class ErrorInterceptor extends Interceptor {
 
   /// Extracts a human-readable message from the response body.
   String? _extractMessage(Response<dynamic>? response) {
-    try {
-      final data = response?.data;
-      if (data is Map<String, dynamic>) {
-        return data['message'] as String? ??
-            data['error'] as String? ??
-            data['title'] as String?;
+    final data = response?.data;
+    if (data is Map<String, dynamic>) {
+      for (final key in const ['message', 'error', 'title']) {
+        final value = data[key];
+        if (value is String && value.trim().isNotEmpty) {
+          return value;
+        }
       }
-    } on Object catch (_) {}
+    }
     return null;
   }
 

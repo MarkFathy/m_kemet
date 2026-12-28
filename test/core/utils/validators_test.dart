@@ -3,25 +3,6 @@ import 'package:m_kemet/core/utils/validators.dart';
 
 void main() {
   group('Validators', () {
-    test('validateEmailOrNull accepts null and empty without throwing', () {
-      expect(Validators.validateEmailOrNull(null), isNull);
-      expect(Validators.validateEmailOrNull(''), isNull);
-      expect(Validators.validateEmailOrNull('   '), isNull);
-      expect(
-        Validators.validateEmailOrNull('user+tag@company.solutions'),
-        isNull,
-      );
-      expect(Validators.validateEmailOrNull('not-an-email'), isNotNull);
-    });
-
-    test('validatePhoneOrNull accepts null and empty without throwing', () {
-      expect(Validators.validatePhoneOrNull(null), isNull);
-      expect(Validators.validatePhoneOrNull(''), isNull);
-      expect(Validators.validatePhoneOrNull('   '), isNull);
-      expect(Validators.validatePhoneOrNull('501234567'), isNull);
-      expect(Validators.validatePhoneOrNull('123'), isNotNull);
-    });
-
     test('validateEmail accepts plus tags and long TLDs', () {
       expect(Validators.validateEmail('alice+jobs@kemet.academy'), isNull);
       expect(
@@ -32,19 +13,26 @@ void main() {
       expect(Validators.validateEmail('invalid@'), isNotNull);
     });
 
+    test('validatePhone requires at least 8 actual digits', () {
+      expect(Validators.validatePhone('1-------'), isNotNull);
+      expect(Validators.validatePhone('+(  )---'), isNotNull);
+      expect(Validators.validatePhone('+20 100 123 4567'), isNull);
+      expect(Validators.validatePhone('01001234567'), isNull);
+    });
+
+    test('validatePassword uses English fallback message', () {
+      final msg = Validators.validatePassword('');
+      expect(msg, isNotNull);
+      expect(msg, contains('Password must be at least 8 characters'));
+    });
+
     test('fallback messages never return raw LocaleKeys strings', () {
       expect(Validators.validateEmpty(''), isNot(contains('LocaleKeys')));
       expect(Validators.validateName('a'), isNot(contains('LocaleKeys')));
-      expect(Validators.validateNote('short'), isNot(contains('LocaleKeys')));
       expect(
         Validators.validatePasswordConfirm('a', 'b'),
         isNot(contains('LocaleKeys')),
       );
-      expect(
-        Validators.validateDropDown<int>(null),
-        isNot(contains('LocaleKeys')),
-      );
-      expect(Validators.validateUrl(null), isNot(contains('LocaleKeys')));
     });
   });
 }

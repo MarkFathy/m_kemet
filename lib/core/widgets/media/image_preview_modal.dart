@@ -111,19 +111,17 @@ class ImagePreviewModal extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 constraints: BoxConstraints(maxHeight: maxImageHeight),
+                clipBehavior: Clip.antiAlias,
                 decoration: const BoxDecoration(
                   color: AppColors.midnightNavy,
                   borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(16),
                   ),
                 ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(16),
-                  ),
-                  child: InteractiveViewer(
-                    maxScale: 4.0,
-                    child: Center(child: _buildImage(context)),
+                child: InteractiveViewer(
+                  maxScale: 4.0,
+                  child: Center(
+                    child: _PreviewImageBody(file: file, imageUrl: imageUrl),
                   ),
                 ),
               ),
@@ -133,8 +131,16 @@ class ImagePreviewModal extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildImage(BuildContext context) {
+class _PreviewImageBody extends StatelessWidget {
+  final File? file;
+  final String? imageUrl;
+
+  const _PreviewImageBody({this.file, this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
     if (file != null && file!.existsSync()) {
       return Image.file(file!, fit: BoxFit.contain);
     }
@@ -148,24 +154,24 @@ class ImagePreviewModal extends StatelessWidget {
         httpHeaders: authHeaders(imageUrl!),
         memCacheWidth: maxMemWidth,
         fit: BoxFit.contain,
-        placeholder: (context, url) => const Center(
-          child: CircularProgressIndicator(color: AppColors.skyBlue),
+        placeholder: (context, url) => Center(
+          child: CircularProgressIndicator(color: context.colors.tertiary),
         ),
         errorWidget: (context, url, error) => Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 8,
           children: [
             const Icon(
               Icons.broken_image_rounded,
               color: Colors.white54,
               size: 48,
             ),
-            const SizedBox(height: 8),
             Text(
               S.of(context).failedToLoadImage,
               style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onPrimary,
-          fontWeight: FontWeight.w500,
-        ),
+                color: context.colors.onPrimary,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),

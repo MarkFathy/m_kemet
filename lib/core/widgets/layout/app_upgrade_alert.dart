@@ -15,32 +15,17 @@ class AppUpgradeAlert extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).copyWith(
-      dialogTheme: DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: context.colors.secondary,
-          textStyle: context.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+  Widget build(BuildContext context) => UpgradeAlert(
+    upgrader: _upgrader,
+    // Sits above the Navigator (MaterialApp.builder), so the dialog
+    // context must be resolved through the navigator key.
+    navigatorKey: Go.navigatorKey,
+    barrierDismissible: true,
+    showIgnore: false,
+    cupertinoButtonTextStyle: context.textTheme.titleSmall?.copyWith(
+      color: context.colors.secondary,
+      fontWeight: FontWeight.w700,
     ),
-    child: UpgradeAlert(
-      upgrader: _upgrader,
-      // Sits above the Navigator (MaterialApp.builder), so the dialog
-      // context must be resolved through the navigator key.
-      navigatorKey: Go.navigatorKey,
-      barrierDismissible: true,
-      showIgnore: false,
-      cupertinoButtonTextStyle: context.textTheme.titleSmall?.copyWith(
-        color: context.colors.secondary,
-        fontWeight: FontWeight.w700,
-      ),
-      child: child,
-    ),
+    child: child,
   );
 }

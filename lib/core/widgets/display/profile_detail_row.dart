@@ -1,4 +1,4 @@
-import 'package:m_kemet/core/extensions/sized_box_helper.dart';
+import 'package:m_kemet/core/extensions/context_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A reusable icon + label/value row used in profile and settings detail cards.
@@ -20,6 +20,7 @@ class ProfileDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    spacing: 12,
     children: [
       Container(
         padding: const EdgeInsets.all(8),
@@ -29,21 +30,20 @@ class ProfileDetailRow extends StatelessWidget {
         ),
         child: Icon(icon, color: iconColor, size: 20),
       ),
-      12.szW,
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
           children: [
             Text(
               label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              style: context.textTheme.bodySmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
             ),
-            2.szH,
             Text(
               value,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              style: context.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),

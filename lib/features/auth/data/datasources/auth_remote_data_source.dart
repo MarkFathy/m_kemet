@@ -2,14 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:m_kemet/core/error/exceptions.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/network/dio_client.dart';
-import 'package:m_kemet/features/auth/data/models/auth_response_model.dart';
-import 'package:m_kemet/features/auth/data/models/gender_model.dart';
-import 'package:m_kemet/features/auth/data/models/term_model.dart';
-import 'package:m_kemet/features/auth/data/models/user_model.dart';
-import 'package:m_kemet/features/auth/domain/entities/auth_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/gender_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/term_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/user_entity.dart';
+import 'package:m_kemet/features/auth/data/models/auth/auth_response_model.dart';
+import 'package:m_kemet/features/auth/data/models/auth/user_model.dart';
+import 'package:m_kemet/features/auth/data/models/lookups/gender_model.dart';
+import 'package:m_kemet/features/auth/data/models/terms/term_model.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/auth_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/user_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/lookups/gender_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/terms/term_entity.dart';
 import 'package:m_kemet/shared/data/models/country_model.dart';
 import 'package:m_kemet/shared/domain/entities/country_entity.dart';
 
@@ -103,7 +103,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     if (response.data is Map<String, dynamic>) {
-      return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      return AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -134,7 +136,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     if (response.data is Map<String, dynamic>) {
-      return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      return AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -155,7 +159,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     if (response.data is Map<String, dynamic>) {
-      return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      return AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -171,7 +177,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     if (response.data is Map<String, dynamic>) {
-      return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      return AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -264,7 +272,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       } else {
         userMap = map;
       }
-      return UserModel.fromJson(userMap);
+      return UserModel.fromJson(userMap).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -295,7 +303,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     );
 
     if (response.data is Map<String, dynamic>) {
-      return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
+      return AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      ).toEntity();
     }
     throw const ServerException(500, 'Invalid response from server', null);
   }
@@ -309,7 +319,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final list = data['data'] as List<dynamic>? ?? [];
       return list
           .whereType<Map<String, dynamic>>()
-          .map(GenderModel.fromJson)
+          .map((item) => GenderModel.fromJson(item).toEntity())
           .toList();
     }
     throw const ServerException(500, 'Invalid genders response', null);
@@ -339,7 +349,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       final list = data['data'] as List<dynamic>? ?? [];
       return list
           .whereType<Map<String, dynamic>>()
-          .map(TermModel.fromJson)
+          .map((item) => TermModel.fromJson(item).toEntity())
           .toList();
     }
     throw const ServerException(500, 'Invalid terms response', null);

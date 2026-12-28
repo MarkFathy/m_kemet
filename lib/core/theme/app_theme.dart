@@ -1,110 +1,108 @@
-import 'package:m_kemet/core/navigation/navigator.dart';
-import 'package:m_kemet/core/responsive/responsive.dart';
 import 'package:m_kemet/core/theme/app_sizes.dart';
 import 'package:m_kemet/core/theme/app_status_colors.dart';
 import 'package:m_kemet/core/theme/color_manager.dart';
-import 'package:m_kemet/core/theme/font_manager.dart';
+import 'package:m_kemet/core/theme/responsive.dart';
 import 'package:m_kemet/core/theme/status_bar_and_orientations_theme.dart';
+import 'package:m_kemet/gen/fonts.gen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-class AppTheme {
-  BuildContext context = Go.navigatorKey.currentContext!;
+abstract final class AppTheme {
 
   static const TextTheme _textTheme = TextTheme(
     displayLarge: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 32,
       fontWeight: FontWeight.w700,
       height: 1.25,
       color: AppColors.darkNavy,
     ),
     displayMedium: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 26,
       fontWeight: FontWeight.w700,
       height: 1.25,
       color: AppColors.darkNavy,
     ),
     displaySmall: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 24,
       fontWeight: FontWeight.w700,
       height: 1.3,
       color: AppColors.darkNavy,
     ),
     headlineMedium: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 28,
       fontWeight: FontWeight.w700,
       height: 1.3,
       color: AppColors.darkNavy,
     ),
     headlineSmall: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 22,
       fontWeight: FontWeight.w700,
       height: 1.3,
       color: AppColors.darkNavy,
     ),
     titleLarge: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 20,
       fontWeight: FontWeight.w700,
       height: 1.35,
       color: AppColors.darkNavy,
     ),
     titleMedium: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 16,
       fontWeight: FontWeight.w600,
       height: 1.45,
       color: AppColors.darkNavy,
     ),
     titleSmall: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 14,
       fontWeight: FontWeight.w600,
       height: 1.4,
       color: AppColors.darkNavy,
     ),
     bodyLarge: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 16,
       fontWeight: FontWeight.w400,
       height: 1.5,
       color: AppColors.darkNavy,
     ),
     bodyMedium: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 14,
       fontWeight: FontWeight.w400,
       height: 1.45,
       color: AppColors.darkNavy,
     ),
     bodySmall: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 12,
       fontWeight: FontWeight.w400,
       height: 1.35,
       color: AppColors.greyColor,
     ),
     labelLarge: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 13,
       fontWeight: FontWeight.w600,
       height: 1.3,
       color: AppColors.darkNavy,
     ),
     labelMedium: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 12,
       fontWeight: FontWeight.w600,
       height: 1.25,
       color: AppColors.darkNavy,
     ),
     labelSmall: TextStyle(
-      fontFamily: FontManager.fontFamilyCairo,
+      fontFamily: FontFamily.cairo,
       fontSize: 11,
       fontWeight: FontWeight.w600,
       height: 1.2,
@@ -112,8 +110,8 @@ class AppTheme {
     ),
   );
 
-  static ThemeData get light => ThemeData(
-    fontFamily: FontManager.fontFamilyCairo,
+  static final ThemeData light = ThemeData(
+    fontFamily: FontFamily.cairo,
     brightness: Brightness.light,
     scaffoldBackgroundColor: AppColors.pageBg,
     primaryColor: AppColors.darkNavy,
@@ -223,6 +221,20 @@ class AppTheme {
         borderRadius: BorderRadius.circular(AppCircular.r20),
       ),
     ),
+    // AppTheme currently defines light mode only; dark theme switchTheme will
+    // be added alongside AppTheme.dark when introduced.
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.darkNavy
+            : AppColors.switchInactiveThumb,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.switchActiveTrack
+            : AppColors.switchInactiveTrack,
+      ),
+    ),
     iconTheme: const IconThemeData(color: AppColors.darkNavy),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -230,19 +242,19 @@ class AppTheme {
       isDense: true,
       prefixIconColor: AppColors.greyColor,
       hintStyle: const TextStyle(
-        fontFamily: FontManager.fontFamilyCairo,
+        fontFamily: FontFamily.cairo,
         color: AppColors.greyColor,
         fontSize: 14,
         fontWeight: FontWeight.w400,
       ),
       labelStyle: const TextStyle(
-        fontFamily: FontManager.fontFamilyCairo,
+        fontFamily: FontFamily.cairo,
         color: AppColors.darkNavy,
         fontSize: 13,
         fontWeight: FontWeight.w600,
       ),
       errorStyle: const TextStyle(
-        fontFamily: FontManager.fontFamilyCairo,
+        fontFamily: FontFamily.cairo,
         color: AppColors.errorRed,
         fontSize: 12,
         fontWeight: FontWeight.w500,

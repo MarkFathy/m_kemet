@@ -1,17 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:m_kemet/core/di/company_di.dart';
+import 'package:m_kemet/core/di/job_seeker_di.dart';
+import 'package:m_kemet/core/di/notifications_di.dart';
 import 'package:m_kemet/core/di/service_locator.dart';
 import 'package:m_kemet/core/navigation/named_routes.dart';
 import 'package:m_kemet/core/services/cache_service.dart';
 import 'package:m_kemet/core/services/notification_service.dart';
 import 'package:m_kemet/features/bookmarks/data/datasources/bookmarks_local_data_source.dart';
-import 'package:m_kemet/features/bookmarks/presentation/bloc/bookmarks_bloc.dart';
-import 'package:m_kemet/features/bookmarks/presentation/bloc/bookmarks_event.dart';
 import 'package:m_kemet/features/company/data/datasources/candidate_local_data_source.dart';
-import 'package:m_kemet/features/company/presentation/bloc/company_requests_bloc.dart';
-import 'package:m_kemet/features/company/presentation/bloc/company_requests_event.dart';
-import 'package:m_kemet/features/job_seeker/domain/usecases/get_candidate_profile_usecase.dart';
-import 'package:m_kemet/features/notifications/presentation/bloc/notifications_bloc.dart';
-import 'package:m_kemet/features/notifications/presentation/bloc/notifications_event.dart';
+import 'package:m_kemet/features/job_seeker/domain/entities/shared/job_seeker_failure.dart';
+import 'package:m_kemet/features/job_seeker/domain/usecases/profile/get_candidate_profile_usecase.dart';
 
 class SessionManager {
   SessionManager._();
@@ -34,6 +33,12 @@ class SessionManager {
   static void updateCachedAccessToken(String? token) {
     _cachedAccessToken = token;
     _accessTokenPrimed = true;
+  }
+
+  @visibleForTesting
+  static void resetAccessTokenCacheForTest() {
+    _cachedAccessToken = null;
+    _accessTokenPrimed = false;
   }
 
   static Future<void> primeAccessTokenCache() async {
@@ -108,7 +113,7 @@ class SessionManager {
       final result = await sl<GetCandidateProfileUseCase>()();
       return await result.fold(
         (failure) async {
-          if (failure.serverException.statusCode == 404) {
+          if (failure is NotFoundJobSeekerFailure) {
             await setJobSeekerProfileCompleted(false);
             return (route: NamedRoutes.jobSeekerProfileSetup, tabIndex: null);
           }
@@ -162,15 +167,10 @@ class SessionManager {
     } on Object catch (_) {}
 
     // Reset account-scoped singletons & caches to prevent cross-account leaks
-    if (sl.isRegistered<BookmarksBloc>()) {
-      sl<BookmarksBloc>().add(const BookmarksSessionReset());
-    }
-    if (sl.isRegistered<CompanyRequestsBloc>()) {
-      sl<CompanyRequestsBloc>().add(const CompanyRequestsSessionReset());
-    }
-    if (sl.isRegistered<NotificationsBloc>()) {
-      sl<NotificationsBloc>().add(const NotificationsSessionReset());
-    }
+    resetBookmarksSessionIfActive();
+    resetCompanyRequestsSessionIfActive();
+    resetNotificationsSessionIfActive();
+    resetJobSeekerProfileSessionIfActive();
     if (sl.isRegistered<BookmarksLocalDataSource>()) {
       await sl<BookmarksLocalDataSource>().clearAll();
     }

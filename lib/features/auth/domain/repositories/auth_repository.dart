@@ -1,10 +1,10 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:m_kemet/core/error/failure.dart';
-import 'package:m_kemet/features/auth/domain/entities/auth_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/gender_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/term_entity.dart';
-import 'package:m_kemet/features/auth/domain/entities/user_entity.dart';
-import 'package:m_kemet/features/user_type_selection/domain/entities/user_type.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/auth_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/auth/user_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/lookups/gender_entity.dart';
+import 'package:m_kemet/features/auth/domain/entities/terms/term_entity.dart';
+import 'package:m_kemet/features/user_type_selection/domain/entities/user_type/user_type.dart';
 import 'package:m_kemet/shared/domain/entities/country_entity.dart';
 
 abstract class AuthRepository {

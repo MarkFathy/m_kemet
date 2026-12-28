@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:m_kemet/core/navigation/named_routes.dart';
 import 'package:m_kemet/core/navigation/navigator.dart';
+import 'package:m_kemet/core/services/session_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomBackButton extends StatelessWidget {
@@ -11,6 +12,19 @@ class CustomBackButton extends StatelessWidget {
 
   const CustomBackButton({super.key, this.onPressed, this.color, this.size});
 
+  Future<void> _navigateFallback() async {
+    final token = SessionManager.cachedAccessToken;
+    if (token != null && token.isNotEmpty) {
+      final userType = await SessionManager.getUserType();
+      final route = userType == 'employer'
+          ? NamedRoutes.companyMain
+          : NamedRoutes.jobSeekerMain;
+      await Go.offAllNamed(route);
+      return;
+    }
+    await Go.offAllNamed(NamedRoutes.userTypeSelection);
+  }
+
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed:
@@ -19,7 +33,7 @@ class CustomBackButton extends StatelessWidget {
           if (Go.canPop) {
             Go.back();
           } else {
-            unawaited(Go.offAllNamed(NamedRoutes.userTypeSelection));
+            unawaited(_navigateFallback());
           }
         },
     icon: Icon(

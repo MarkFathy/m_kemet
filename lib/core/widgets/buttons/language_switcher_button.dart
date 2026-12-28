@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:m_kemet/core/bloc/app_bloc.dart';
 import 'package:m_kemet/core/bloc/app_state.dart';
-import 'package:m_kemet/core/extensions/sized_box_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LanguageSwitcherButton extends StatelessWidget {
@@ -29,13 +28,13 @@ class LanguageSwitcherButton extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            spacing: 6,
             children: [
               Icon(
                 Icons.language_rounded,
                 color: theme.colorScheme.primary,
                 size: 18,
               ),
-              6.szW,
               Text(
                 isArabic ? 'EN' : 'عربي',
                 style: theme.textTheme.labelLarge?.copyWith(

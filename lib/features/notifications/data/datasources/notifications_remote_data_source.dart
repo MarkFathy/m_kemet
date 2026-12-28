@@ -1,11 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:m_kemet/core/network/api_endpoints.dart';
 import 'package:m_kemet/core/network/dio_client.dart';
-import 'package:m_kemet/features/notifications/data/models/notification_model.dart';
-import 'package:m_kemet/features/notifications/domain/entities/notification_entity.dart';
+import 'package:m_kemet/features/notifications/data/models/notifications/notification_model.dart';
 
-abstract class NotificationsRemoteDataSource {
-  Future<List<NotificationEntity>> getNotifications({CancelToken? cancelToken});
+abstract interface class NotificationsRemoteDataSource {
+  Future<List<NotificationModel>> getNotifications({CancelToken? cancelToken});
   Future<void> markAsRead(String id);
   Future<void> markAllAsRead();
   Future<void> deleteNotification(String id);
@@ -15,14 +14,14 @@ abstract class NotificationsRemoteDataSource {
   Future<bool> turnOffNotifications();
 }
 
-class NotificationsRemoteDataSourceImpl
+final class NotificationsRemoteDataSourceImpl
     implements NotificationsRemoteDataSource {
   final DioClient _dioClient;
 
   NotificationsRemoteDataSourceImpl(this._dioClient);
 
   @override
-  Future<List<NotificationEntity>> getNotifications({
+  Future<List<NotificationModel>> getNotifications({
     CancelToken? cancelToken,
   }) async {
     final response = await _dioClient.dio.get<dynamic>(

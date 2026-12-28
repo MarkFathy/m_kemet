@@ -54,18 +54,17 @@ class VideoPlayerArea extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: 12,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
-                color: AppColors.errorRed,
+                color: context.colors.error,
                 size: 48,
               ),
-              const SizedBox(height: 12),
               Text(
                 S.of(context).cannotPlayVideo,
                 style: context.textTheme.titleSmall?.copyWith(
                   color: context.colors.onPrimary,
-                  fontSize: 15,
                 ),
               ),
             ],
@@ -78,9 +77,9 @@ class VideoPlayerArea extends StatelessWidget {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: 14,
           children: [
-            const CircularProgressIndicator(color: AppColors.skyBlue),
-            const SizedBox(height: 14),
+            CircularProgressIndicator(color: context.colors.tertiary),
             Text(
               S.of(context).preparingVideoPlayer,
               style: context.textTheme.bodyMedium?.copyWith(
@@ -189,31 +188,13 @@ class VideoPlayerArea extends StatelessWidget {
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
+                          spacing: 18,
                           children: [
                             // Rewind 5 seconds
-                            InkWell(
+                            _SeekCircleButton(
+                              icon: Icons.replay_5_rounded,
                               onTap: () => onSeekRelative(-5),
-                              borderRadius: BorderRadius.circular(25),
-                              child: Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.replay_5_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
                             ),
-                            const SizedBox(width: 18),
 
                             // Big Center Play/Pause/Replay
                             InkWell(
@@ -222,6 +203,7 @@ class VideoPlayerArea extends StatelessWidget {
                               child: Container(
                                 width: 62,
                                 height: 62,
+                                alignment: Alignment.center,
                                 decoration: BoxDecoration(
                                   color: context.colors.tertiary,
                                   shape: BoxShape.circle,
@@ -235,43 +217,22 @@ class VideoPlayerArea extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                child: Center(
-                                  child: Icon(
-                                    isCompleted
-                                        ? Icons.replay_rounded
-                                        : (isPlaying
-                                              ? Icons.pause_rounded
-                                              : Icons.play_arrow_rounded),
-                                    color: AppColors.midnightNavy,
-                                    size: 34,
-                                  ),
+                                child: Icon(
+                                  isCompleted
+                                      ? Icons.replay_rounded
+                                      : (isPlaying
+                                            ? Icons.pause_rounded
+                                            : Icons.play_arrow_rounded),
+                                  color: AppColors.midnightNavy,
+                                  size: 34,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 18),
 
                             // Forward 5 seconds
-                            InkWell(
+                            _SeekCircleButton(
+                              icon: Icons.forward_5_rounded,
                               onTap: () => onSeekRelative(5),
-                              borderRadius: BorderRadius.circular(25),
-                              child: Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.12),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.forward_5_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
                             ),
                           ],
                         ),
@@ -368,4 +329,28 @@ class VideoPlayerArea extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SeekCircleButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _SeekCircleButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(25),
+    child: Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      child: Icon(icon, color: Colors.white, size: 24),
+    ),
+  );
 }

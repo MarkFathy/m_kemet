@@ -40,8 +40,6 @@ class ApiEndpoints {
       '/api/candidate/update-document';
   static const String candidateDocuments = '/api/candidate/documents';
   static const String candidateVideo = '/api/candidate/video';
-  static String candidateDocumentFile(int id) =>
-      '/api/candidate/documents/$id/file';
 
   // Companies (for Job Seekers)
   static const String companies = '/api/companies';
@@ -52,7 +50,6 @@ class ApiEndpoints {
   static const String jobSeekersSearch = '/api/job-seekers/search';
   static const String jobSeekersFilter = '/api/job-seekers/filter';
   static const String bookmarks = '/api/bookmarks';
-  static String jobSeekerDetail(dynamic id) => '/api/job-seekers/$id';
   static String jobSeekerContactRequest(dynamic id) =>
       '/api/job-seekers/$id/contact-request';
   static String jobSeekerBookmark(dynamic id) =>

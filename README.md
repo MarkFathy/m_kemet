@@ -55,6 +55,8 @@
 
 ## 🏗️ الهيكلية المعمارية (Architecture & Tech Stack)
 
+> For the reference feature blueprint (folder template, layer/BLoC/UI rules, migration playbook, and DoD checklist), see [`docs/architecture/feature-blueprint.md`](docs/architecture/feature-blueprint.md).
+
 تم بناء المشروع باتباع أفضل الممارسات البرمجية عبر **Clean Architecture** مع الالتزام بمبادئ **SOLID**:
 
 ```

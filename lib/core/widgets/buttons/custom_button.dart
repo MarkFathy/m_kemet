@@ -32,41 +32,36 @@ class CustomButton extends StatelessWidget {
         ? context.colors.outline
         : (backgroundColor ?? context.colors.primary);
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: width ?? double.infinity,
-        maxWidth: width ?? double.infinity,
-        minHeight: height ?? AppSize.sH48,
+    return ElevatedButton(
+      onPressed: isLoading ? null : onPressed,
+      style: ElevatedButton.styleFrom(
+        minimumSize: Size(width ?? double.infinity, height ?? AppSize.sH48),
+        maximumSize: width != null ? Size(width!, double.infinity) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        backgroundColor: buttonColor,
+        disabledBackgroundColor: context.colors.outline,
+        shape: borderRadius != null
+            ? RoundedRectangleBorder(borderRadius: borderRadius!)
+            : null,
       ),
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          backgroundColor: buttonColor,
-          disabledBackgroundColor: context.colors.outline,
-          shape: borderRadius != null
-              ? RoundedRectangleBorder(borderRadius: borderRadius!)
-              : null,
-        ),
-        child: isLoading
-            ? AppProgressIndicator.small(
-                size: 24,
-                strokeWidth: 2.5,
-                color: context.colors.onPrimary,
-              )
-            : Text(
-                text,
-                textAlign: TextAlign.center,
-                style:
-                    textStyle ??
-                    context.textTheme.titleMedium?.copyWith(
-                      color: isDisabled
-                          ? context.colors.onSurfaceVariant
-                          : context.colors.onPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-      ),
+      child: isLoading
+          ? AppProgressIndicator.small(
+              size: 24,
+              strokeWidth: 2.5,
+              color: context.colors.onPrimary,
+            )
+          : Text(
+              text,
+              textAlign: TextAlign.center,
+              style:
+                  textStyle ??
+                  context.textTheme.titleMedium?.copyWith(
+                    color: isDisabled
+                        ? context.colors.onSurfaceVariant
+                        : context.colors.onPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
     );
   }
 }
